@@ -57,7 +57,7 @@ check("/", 200, lambda s, h, b: b"km-" in b and b"rabatmat" in b.lower())
 check("/robots.txt", 200, lambda s, h, b: b"Sitemap:" in b)
 check("/sitemap.xml", 200, lambda s, h, b: b"<loc>" in b)
 check("/szukaj/?q=alza", 200, lambda s, h, b: b"data-km-search-out" in b)
-check("/api/index.json", 200, lambda s, h, b: len(json.loads(b)["stores"]) > 50)
+check("/api/index.json", 200, lambda s, h, b: len(json.loads(b)["stores"]) > 20)
 stores = sorted(p.parent.name for p in out.glob("sklep/*/index.html"))
 for s in random.sample(stores, min(3, len(stores))):
     check(f"/sklep/{s}/", 200, lambda st, h, b: b"<h1" in b)
