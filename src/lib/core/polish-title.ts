@@ -51,6 +51,8 @@ function discountPhrase(ctx: TitleCtx): string | null {
 export function normalizeTitle(raw: string, ctx: TitleCtx = {}): string {
   let t = raw.replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
   if (!t) return t;
+  const sec = /^Sekcja promocji\s+(.+)$/i.exec(t);
+  if (sec) return `Promocje i wyprzedaż w ${sec[1]}`;
 
   // "Termin: … - Warunki promocji: … - Kod rabatowy: … - Minimalna wartość zakupów: …"
   const st = /(?:Termin:\s*.+?\s[-–]\s*)?Warunki promocji:\s*(.+?)(?:\s[-–]\s*Kod rabatowy:\s*\S+)?(?:\s[-–]\s*Minimalna wartość zakupów:\s*(.+))?$/i.exec(t);

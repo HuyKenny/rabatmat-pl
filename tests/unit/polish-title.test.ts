@@ -40,3 +40,9 @@ describe('normalizeTitle (real production titles)', () => {
     expect(n('')).toBe('');
   });
 });
+
+import { normalizeTitle as nt } from '../../src/lib/core/polish-title';
+import { it as it2, expect as ex } from 'vitest';
+it2('rewrites generated section titles', () => {
+  ex(nt('Sekcja promocji Bonami')).toBe('Promocje i wyprzedaż w Bonami');
+});
