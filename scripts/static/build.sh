@@ -7,7 +7,7 @@
 #     quick  export D1 -> render -> freeze -> deploy   (CSS/JS/template fixes: no feed fetch, no D1 writes)
 #
 # Env: CLOUDFLARE_API_TOKEN (or CLOUDFLARE_EMAIL + CLOUDFLARE_API_KEY), CLOUDFLARE_ACCOUNT_ID, network secrets for
-# imports (see run-imports.ts), KSK_WORK (work dir, default .static-work), KSK_PORT (default 8795).
+# imports (see run-imports.ts), KSK_WORK (work dir, default .static-work), KSK_PORT (default: a free port).
 # D1 cost per full run: ~90 k rows read (one export) + the changed rows written (~1–3 k, capped by d1-diff --max-rows).
 set -euo pipefail
 MODE=${1:-full}
@@ -16,7 +16,8 @@ DEPLOY=1
 cd "$(dirname "$0")/../.."
 ROOT=$PWD
 WORK=$(realpath -m "${KSK_WORK:-.static-work}")
-PORT=${KSK_PORT:-8795}
+# a free port by default: other projects run dev servers on this machine and a fixed port silently renders THEIR site
+PORT=${KSK_PORT:-$(python3 -c 'import socket;s=socket.socket();s.bind(("127.0.0.1",0));print(s.getsockname()[1])')}
 OUT=$ROOT/dist-static
 DB_NAME=rabatmat-pl-production
 WR="pnpm exec wrangler"

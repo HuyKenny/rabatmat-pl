@@ -3,3 +3,9 @@ allowBuilds:
   esbuild: true
   workerd: true
   sharp: true
+
+# 30. 11. 2026 security overrides (transitive dependencies with published fixes; pnpm audit --prod must stay clean in CI)
+overrides:
+  "undici@>=8.0.0 <8.12.2": "8.12.2"
+  "fast-uri@<3.1.9": "3.1.9"
+  "@vitest/mocker@<4.1.12": "4.1.12"

@@ -32,8 +32,8 @@
     "fetch:logos": "tsx scripts/fetch-logos.ts"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "14.3.4",
-    "astro": "7.3.8",
+    "@astrojs/cloudflare": "14.4.9",
+    "astro": "7.4.13",
     "zod": "4.6.7"
   },
   "devDependencies": {
@@ -47,6 +47,6 @@
     "typescript": "6.0.3",
     "typescript-eslint": "8.71.0",
     "vitest": "4.1.11",
-    "wrangler": "4.151.0"
+    "wrangler": "4.169.1"
   }
 }

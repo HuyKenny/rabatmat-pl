@@ -4,13 +4,13 @@
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, writeFileSync, mkdtempSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { SqliteDb } from './sqlite-db';
 import type { Db, Param, RunResult } from '../../src/lib/db/types';
 
 export const ROOT = new URL('../../', import.meta.url).pathname;
-const NODE_BIN = '/home/kenny/.nvm/versions/node/v22.23.1/bin';
+const NODE_BIN = dirname(process.execPath);   // the Node that runs this script (Astro 7.4+ needs Node ≥ 22.23.4; on Malina use ~/.nvm/versions/node/v24.22.3)
 
 export type TargetName = 'local' | 'staging' | 'production';
 
