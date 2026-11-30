@@ -9,7 +9,7 @@
   "packageManager": "pnpm@11.15.1",
   "scripts": {
     "dev": "astro dev",
-    "check": "wrangler types --env-interface CloudflareEnv >/dev/null && astro check && tsc -p workers/import/tsconfig.json --noEmit",
+    "check": "wrangler types --env-interface CloudflareEnv >/dev/null && astro check && tsc -p workers/import/tsconfig.json --noEmit && tsc -p workers/votes/tsconfig.json --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
     "test:e2e": "playwright test",

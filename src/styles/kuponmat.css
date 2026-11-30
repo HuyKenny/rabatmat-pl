@@ -4187,3 +4187,15 @@ img.km-logo {
 .km-gpref-txt strong { font-size: 14px; }
 .km-gpref-txt small { font-size: 12px; color: var(--ink-3); font-weight: 500; }
 .km-gpref-arr { flex: none; margin-left: 2px; }
+
+/* "Użyto N razy" under a coupon and in the code modal (numbers come from the counter Worker; hidden until real) */
+.km-stat,
+.km-modal-stat {
+  margin: 6px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted, #5b5b5b);
+}
+.km-modal-stat {
+  text-align: center;
+}

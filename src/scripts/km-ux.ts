@@ -28,6 +28,9 @@ const PL = {
   go: (s: string) => `Przejdź do sklepu ${s}`,
   all: (s: string) => `Wszystkie kupony ${s}`,
   thanks: 'Dziękujemy za ocenę.',
+  voteError: 'Nie udało się zapisać oceny.',
+  used: (n: number) => `Użyto ${n} ${plural(n, 'raz', 'razy', 'razy')}`,
+  worksFor: (up: number, total: number) => `Działa dla ${up} z ${total} osób`,
   conditions: 'Warunki',
   validity: 'Ważność',
   minOrder: 'Minimalne zamówienie',
@@ -203,7 +206,9 @@ async function openModal(id: number): Promise<void> {
   set('nocode')!.hidden = true;
   set('meta')!.textContent = '';
   set('logo')!.textContent = '';
-  m.querySelectorAll<HTMLButtonElement>('[data-km-vote]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+  const prev = votedIds()[String(id)];
+  m.querySelectorAll<HTMLButtonElement>('[data-km-vote]').forEach((b) => b.setAttribute('aria-pressed', String(prev !== undefined && Number(b.dataset.kmVote) === prev)));
+  set('stat')!.hidden = true;
   m.hidden = false;
   if (backdrop) backdrop.hidden = false;
   document.documentElement.classList.add('km-modal-open');
@@ -223,6 +228,14 @@ async function openModal(id: number): Promise<void> {
     if (o.code) {
       set('code-wrap')!.hidden = false;
       (set('code') as HTMLInputElement).value = o.code;
+      void postCounter('use', { o: id });
+      void loadStats().then((all) => {
+        const t = statText(all[String(id)], true);
+        if (t && modalOfferId === id) {
+          set('stat')!.textContent = t;
+          set('stat')!.hidden = false;
+        }
+      });
     } else set('nocode')!.hidden = false;
     const go = set('go') as HTMLAnchorElement;
     go.href = o.goUrl;
@@ -268,6 +281,58 @@ async function copyText(text: string, input: HTMLInputElement | null): Promise<b
   } catch {
     return false;
   }
+}
+
+/* USAGE COUNTERS + VOTES (own tiny Worker, /api/v/*; every failure is silent — the page just shows no numbers) ---- */
+const STAT_MIN = 5; // shown only from 5 uses / 5 votes, so a new coupon never says "0"
+type Stat = [uses: number, up: number, down: number];
+let statsPromise: Promise<Record<string, Stat>> | null = null;
+function loadStats(): Promise<Record<string, Stat>> {
+  statsPromise ??= fetch('/api/v/stats/')
+    .then((r) => (r.ok ? (r.json() as Promise<Record<string, Stat>>) : {}))
+    .catch(() => ({}));
+  return statsPromise;
+}
+function statText(s: Stat | undefined, withVotes: boolean): string {
+  if (!s) return '';
+  const parts: string[] = [];
+  if (s[0] >= STAT_MIN) parts.push(PL.used(s[0]));
+  if (withVotes && s[1] + s[2] >= STAT_MIN) parts.push(PL.worksFor(s[1], s[1] + s[2]));
+  return parts.join(' · ');
+}
+function postCounter(kind: 'use' | 'vote', body: Record<string, number>): Promise<boolean> {
+  return fetch(`/api/v/${kind}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), keepalive: true })
+    .then((r) => r.ok)
+    .catch(() => false);
+}
+function votedIds(): Record<string, number> {
+  try {
+    return JSON.parse(localStorage.getItem('km_voted') ?? '{}') as Record<string, number>;
+  } catch {
+    return {};
+  }
+}
+function rememberVote(id: number, v: number): void {
+  try {
+    localStorage.setItem('km_voted', JSON.stringify({ ...votedIds(), [String(id)]: v }));
+  } catch { /* private mode: the vote is still sent */ }
+}
+function initStats(): void {
+  const els = document.querySelectorAll<HTMLElement>('[data-km-stat]');
+  if (!els.length) return;
+  const run = () =>
+    void loadStats().then((all) =>
+      els.forEach((el) => {
+        const id = el.closest<HTMLElement>('[data-km-id]')?.dataset.kmId;
+        const t = id ? statText(all[id], false) : '';
+        if (t) {
+          el.textContent = t;
+          el.hidden = false;
+        }
+      }),
+    );
+  if ('requestIdleCallback' in window) (window as unknown as { requestIdleCallback: (cb: () => void) => void }).requestIdleCallback(run);
+  else setTimeout(run, 1200);
 }
 
 function initModal(): void {
@@ -332,12 +397,22 @@ function initModal(): void {
   };
   copyBtn?.addEventListener('click', doCopy);
   codeInput?.addEventListener('click', doCopy);
-  // "works / does not work" votes: GA4 event only (static site, no own endpoint)
+  // "works / does not work" votes: own counter + GA4 event; one vote per offer per browser
   m.querySelectorAll<HTMLButtonElement>('[data-km-vote]').forEach((b) =>
     b.addEventListener('click', () => {
-      ga('coupon_vote', { coupon_id: String(modalOfferId), vote: Number(b.dataset.kmVote) });
+      const v = Number(b.dataset.kmVote);
+      const id = modalOfferId;
+      const status = m.querySelector<HTMLElement>('[data-km-m="status"]')!;
+      if (votedIds()[String(id)] !== undefined) {
+        status.textContent = PL.thanks;
+        return;
+      }
+      ga('coupon_vote', { coupon_id: String(id), vote: v });
       m.querySelectorAll('[data-km-vote]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      m.querySelector<HTMLElement>('[data-km-m="status"]')!.textContent = PL.thanks;
+      void postCounter('vote', { o: id, v }).then((ok) => {
+        if (ok) rememberVote(id, v);
+        status.textContent = ok ? PL.thanks : PL.voteError;
+      });
     }),
   );
   const fromHash = /^#o-(\d+)$/.exec(location.hash);
@@ -657,6 +732,7 @@ function init(): void {
   initFilter();
   initAutocomplete();
   initModal();
+  initStats();
   initExpiry();
   initLightbox();
   initHeader();

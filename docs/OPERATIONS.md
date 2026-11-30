@@ -126,3 +126,6 @@ Ověření: `gh workflow run flyers.yml -R HuyKenny/rabatmat-pl -f dry=true` (st
 - Texty obchodů: `scripts/data/store-texts-pl/*.json` → `validate-store-texts.ts` → `apply-store-texts.ts --apply`.
 - Stránky: `scripts/data/pages-pl/*.html` (+ `orig/` zálohy) → `apply-pages.ts [--restore]`.
 - Magazyn: `scripts/data/articles-pl/*.json`; fotky `article-cover.py` (Pexels, kandidáti do `tmp/covers`) → `apply-articles.ts --picks '{slug:n}'`.
+
+## Čítače „Użyto N razy“ + hlasy „Działa / Nie działa“ (1. 12. 2026)
+Web je statický, proto čítače běží v samostatném Workeru `rabatmat-pl-votes` (`workers/votes/`, route `rabatmat.pl/api/v/*`, vlastní D1 `rabatmat-pl-votes`, secret `IP_HASH_SALT`). Endpointy `GET /api/v/stats/` (cache 5 min), `POST /api/v/use {o}` (odkrytí kódu), `POST /api/v/vote {o,v}`; dedup 1×/návštěvník/offer/den, 30 požadavků/min/IP, boti ignorováni. Front-end `km-ux.ts` (`initStats`, `postCounter`), statistika se zobrazí od ≥ 5 použití / ≥ 5 hlasů. „Użyto“ = odkrytí kódu na Rabatmatu, ne nákup. Nasazení Workeru: `wrangler deploy -c workers/votes/wrangler.jsonc --env production` (CF API občas vrací 503 → opakovat). Vynulování: `wrangler d1 execute rabatmat-pl-votes --remote --command "DELETE FROM offer_stats"`.

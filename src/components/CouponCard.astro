@@ -16,6 +16,7 @@ const { offer, now, placement } = Astro.props;
     </a>
     <h3>{polishTitle(offer)}</h3>
     <div class="km-coupon-card-badges"><OfferBits offer={offer} now={now} part="meta" /></div>
+    {offer.type === 'code' && <p class="km-stat" data-km-stat hidden></p>}
   </div>
   <div class="km-coupon-card-bottom km-cut km-cut--h">
     <OfferBits offer={offer} now={now} part="value" />

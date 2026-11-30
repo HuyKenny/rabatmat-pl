@@ -1,0 +1,20 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  // Counters for the static site: "used N times" + works / does-not-work votes. Own D1, no connection to the main database.
+  // Setup once: wrangler d1 create rabatmat-pl-votes; wrangler d1 migrations apply DB --remote -c workers/votes/wrangler.jsonc --env production;
+  //             wrangler secret put IP_HASH_SALT -c workers/votes/wrangler.jsonc --env production; wrangler deploy -c workers/votes/wrangler.jsonc --env production
+  "name": "rabatmat-pl-votes-local",
+  "main": "./src/index.ts",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "d1_databases": [{ "binding": "DB", "database_name": "rabatmat-pl-votes-local", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "./migrations" }],
+  "env": {
+    "production": {
+      "name": "rabatmat-pl-votes",
+      "workers_dev": false,
+      "routes": [{ "pattern": "rabatmat.pl/api/v/*", "zone_name": "rabatmat.pl" }],
+      "d1_databases": [{ "binding": "DB", "database_name": "rabatmat-pl-votes", "database_id": "28a51e24-a871-4da5-b78f-9c835701e812", "migrations_dir": "./migrations" }]
+    }
+  }
+}
