@@ -47,7 +47,7 @@ export function dognetOffer(c: DognetCoupon): OfferDraft | { skip: string } {
   const countries = rawCountries.map((x) => (typeof x === 'string' ? x : (x as { code?: string } | null)?.code ?? '')).filter(Boolean);
   const dest = destOf(c.url) ?? c.campaign?.url ?? null;
   const market = judgePl({ targetedCountries: countries.length ? countries : null, destinationUrl: dest, campaignName: c.campaign?.name, text, currency: parseDiscount(text)?.currency ?? null });
-  if (market.status === 'rejected') return { skip: `nie dla PL: ${market.reasons.join('; ')}` };
+  if (market.status === 'rejected') return { skip: `nie dla PL (pominięto): ${market.reasons.join('; ')}` };
   const camp: CampaignDraft = {
     externalId: String(c.campaign_id),
     name: plainText(c.campaign?.name ?? String(c.campaign_id), 200).replace(/\s*\(oryginaln[a-z]*[^)]*\)/i, ''),
@@ -124,7 +124,7 @@ export const dognetAdapter: Adapter = {
       if (!c.url || !(codes.includes('PL') || host.endsWith('.pl'))) continue;
       const market = judgePl({ targetedCountries: codes.length ? codes : null, destinationUrl: c.url, campaignName: c.name });
       if (market.status === 'rejected') {
-        skipped.push({ externalId: String(c.id), reason: `nie dla PL: ${market.reasons.join('; ')}` });
+        skipped.push({ externalId: String(c.id), reason: `nie dla PL (pominięto): ${market.reasons.join('; ')}` });
         continue;
       }
       let tracking: string | null = null;

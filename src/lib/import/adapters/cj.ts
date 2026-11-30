@@ -36,7 +36,7 @@ export function cjOffer(l: Record<string, string>): OfferDraft | { skip: string 
     deeplinkTemplate: null,
   };
   const market = judgePl({ targetedCountries: targeted, destinationUrl: l['destination'], campaignName: camp.name, text, currency: parseDiscount(text)?.currency ?? null });
-  if (market.status === 'rejected') return { skip: `nie dla PL: ${market.reasons.join('; ')}` };
+  if (market.status === 'rejected') return { skip: `nie dla PL (pominięto): ${market.reasons.join('; ')}` };
   const code = l['coupon-code']?.trim() || null;
   const start = parseFeedDate(l['promotion-start-date'], 'UTC', false);
   const end = parseFeedDate(l['promotion-end-date'], 'UTC', true);
@@ -103,7 +103,7 @@ export const cjAdapter: Adapter = {
       const url = a['program-url'] ?? '';
       const market = judgePl({ destinationUrl: url, campaignName: a['advertiser-name'], campaignCountry: /(^|[\s/(-])PL($|[\s/)-])/.test(a['advertiser-name'] ?? '') ? 'PL' : null });
       if (market.status === 'rejected') {
-        skipped.push({ externalId: id, reason: `nie dla PL: ${market.reasons.join('; ')}` });
+        skipped.push({ externalId: id, reason: `nie dla PL (pominięto): ${market.reasons.join('; ')}` });
         continue;
       }
       let click: string | null = null;

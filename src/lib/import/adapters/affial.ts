@@ -22,7 +22,7 @@ export function affialOffer(c: Record<string, string>, aid: string | undefined):
   const description = plainText(c.description ?? '', 1500) || null;
   const text = [name, description, c.value].filter(Boolean).join(' ');
   const market = judgePl({ locale: c.locale, destinationUrl: c.url, campaignName: c.offerName, text, currency: parseDiscount(text)?.currency ?? null });
-  if (market.status === 'rejected') return { skip: `nie dla PL: ${market.reasons.join('; ')}` };
+  if (market.status === 'rejected') return { skip: `nie dla PL (pominięto): ${market.reasons.join('; ')}` };
   let affiliateUrl: string | null = null;
   if (aid && c.url && isSafeOutboundUrl(c.url)) {
     const u = new URL(c.url);
@@ -81,7 +81,7 @@ export const affialAdapter: Adapter = {
       if ((c.locale ?? '').toLowerCase() !== 'pl' || !c.url || !c.offerName) continue;
       const market = judgePl({ locale: 'pl', destinationUrl: c.url, campaignName: c.offerName });
       if (market.status === 'rejected') {
-        skipped.push({ externalId: c.id ?? '', reason: `nie dla PL: ${market.reasons.join('; ')}` });
+        skipped.push({ externalId: c.id ?? '', reason: `nie dla PL (pominięto): ${market.reasons.join('; ')}` });
         continue;
       }
       const key = c.offerName.toLowerCase().trim();

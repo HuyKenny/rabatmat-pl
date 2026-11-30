@@ -40,7 +40,7 @@ export function apOffer(c: ApCoupon, partnerId: string | undefined): OfferDraft 
   const conditions = plainText(c.conditions ?? '', 1000) || null;
   const text = [name, c.value, conditions].filter(Boolean).join(' ');
   const market = judgePl({ locale: c.locale, destinationUrl: c.url, campaignName: c.offerName, text, currency: parseDiscount(text)?.currency ?? null });
-  if (market.status === 'rejected') return { skip: `nie dla PL: ${market.reasons.join('; ')}` };
+  if (market.status === 'rejected') return { skip: `nie dla PL (pominięto): ${market.reasons.join('; ')}` };
   const code = c.code?.trim() || null;
   const start = parseFeedDate(c.validFrom, TZ, false);
   const end = parseFeedDate(c.validTill, TZ, true);
@@ -110,7 +110,7 @@ export function apCatalogEntry(o: ScaleoOffer): CatalogEntry | { skip: string } 
   const approval: Approval = avail === 'approved' ? 'approved' : avail === 'pending' ? 'pending' : avail === 'rejected' ? 'rejected' : 'not_joined';
   const name = plainText(o.title ?? host, 160).replace(/\s+(PL|CZ\/PL)$/i, '');
   const market = judgePl({ campaignCountry: plGeo ? 'PL' : null, destinationUrl: url, campaignName: o.title });
-  if (market.status === 'rejected') return { skip: `nie dla PL: ${market.reasons.join('; ')}` };
+  if (market.status === 'rejected') return { skip: `nie dla PL (pominięto): ${market.reasons.join('; ')}` };
   return {
     campaign: { externalId: String(o.id), name, webUrl: url, country: plGeo ? 'PL' : null, approval, couponAllowed: 'unknown', restrictions: null, trackingUrl: o.tracking_link ?? null, deeplinkTemplate: null },
     name,

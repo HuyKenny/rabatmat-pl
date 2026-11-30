@@ -78,7 +78,7 @@ export function ehubOffer(v: EhubVoucher, camp: CampaignDraft): OfferDraft | { s
   const rules = plainText(v.rules ?? '', 1500);
   if (!rules) return { skip: 'brak tekstu oferty' };
   const market = judgePl({ campaignCountry: camp.country, destinationUrl: v.destinationUrl || camp.webUrl, campaignName: camp.name, text: rules, currency: parseDiscount(rules)?.currency ?? null });
-  if (market.status === 'rejected') return { skip: `nie dla PL: ${market.reasons.join('; ')}` };
+  if (market.status === 'rejected') return { skip: `nie dla PL (pominięto): ${market.reasons.join('; ')}` };
   const start = parseFeedDate(v.validFrom, TZ, false);
   const end = parseFeedDate(v.validTill, TZ, true);
   const title = firstSentence(rules, 140);
@@ -123,7 +123,7 @@ export function ehubCatalogEntry(c: EhubCampaign): CatalogEntry | { skip: string
   const pl = (c.country ?? '').toUpperCase() === 'PL' || host.endsWith('.pl');
   if (!pl || !c.web) return { skip: 'nie jest PL' };
   const market = judgePl({ campaignCountry: c.country, destinationUrl: c.web, campaignName: camp.name });
-  if (market.status === 'rejected') return { skip: `nie dla PL: ${market.reasons.join('; ')}` };
+  if (market.status === 'rejected') return { skip: `nie dla PL (pominięto): ${market.reasons.join('; ')}` };
   return { campaign: camp, name: camp.name, homepage: c.web, logoUrl: c.logoUrl ?? null, categories: (c.categories ?? []).map((x) => x.name ?? '').filter(Boolean), market };
 }
 
