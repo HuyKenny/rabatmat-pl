@@ -1,10 +1,12 @@
 /** Runtime-agnostic text helpers (Worker, Node scripts, tests). */
 
-/** Lower-case, strip diacritics, collapse whitespace: "Ľahké Ťahy" → "lahke tahy". */
+/** Lower-case, strip diacritics (incl. Polish ł, which NFKD does not decompose), collapse whitespace: "Łódź Żółć" → "lodz zolc". */
 export function normalize(s: string): string {
   return s
     .normalize('NFKD')
     .replace(/[̀-ͯ]/g, '')
+    .replace(/ł/g, 'l')
+    .replace(/Ł/g, 'L')
     .toLowerCase()
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim();

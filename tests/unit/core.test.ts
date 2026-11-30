@@ -133,12 +133,12 @@ describe('sanitizer (XSS)', () => {
 
 describe('text helpers (scenario 12 basis)', () => {
   it('normalises diacritics for search', () => {
-    expect(normalize('Ľahké Ťahy – ČAJ')).toBe('lahke tahy caj');
+    expect(normalize('Łódź Żółć – ŚWIĘTA')).toBe('lodz zolc swieta');
     expect(compact('Dr.Max')).toBe('drmax');
-    expect(slugify('Kupóny & Zľavy.pl')).toBe('kupony-zlavy-sk');
+    expect(slugify('Kupony & Rabaty Łódź.pl')).toBe('kupony-rabaty-lodz-pl');
   });
   it('Polish plural', () => {
-    expect(plural(1, 'kupón', 'kupóny', 'kupónov')).toBe('kupón');
+    expect(plural(1, 'kupon', 'kupony', 'kuponów')).toBe('kupon');
     expect(plural(3, 'kupón', 'kupóny', 'kupónov')).toBe('kupóny');
     expect(plural(5, 'kupón', 'kupóny', 'kupónov')).toBe('kupónov');
     expect(plural(12, 'kupón', 'kupóny', 'kupónov')).toBe('kupónov');
@@ -155,22 +155,22 @@ describe('offer presentation (scenario 5)', () => {
     expect(offerState({ starts_at: now - 10, ends_at: now + 10 }, now)).toBe('active');
   });
   it('expiry labels use only real dates; import time is never "verified"', () => {
-    expect(expiryLabel({ ends_at: null }, now).text).toBe('Platnosť neuvedená');
-    expect(expiryLabel({ ends_at: null, verify_status: 'verified', verified_at: now }, now).text).toBe('Overené 15. 10.');
-    expect(expiryLabel({ ends_at: now - 60 }, now).text).toMatch(/^Skončilo/);
-    expect(expiryLabel({ ends_at: now + 3 * 3600 }, now).text).toBe('Končí o 3 h');
-    expect(expiryLabel({ ends_at: ts('2026-10-17T10:00:00Z') }, now).text).toBe('Končí o 2 dni');
-    expect(expiryLabel({ ends_at: ts('2026-12-31T22:59:59Z') }, now).text).toBe('Platí do 31. 12.');
+    expect(expiryLabel({ ends_at: null }, now).text).toBe('Brak daty ważności');
+    expect(expiryLabel({ ends_at: null, verify_status: 'verified', verified_at: now }, now).text).toBe('Sprawdzono 15. 10.');
+    expect(expiryLabel({ ends_at: now - 60 }, now).text).toMatch(/^Zakończono/);
+    expect(expiryLabel({ ends_at: now + 3 * 3600 }, now).text).toBe('Kończy się za 3 godz.');
+    expect(expiryLabel({ ends_at: ts('2026-10-17T10:00:00Z') }, now).text).toBe('Kończy się za 2 dni');
+    expect(expiryLabel({ ends_at: ts('2026-12-31T22:59:59Z') }, now).text).toBe('Ważny do 31. 12.');
   });
   it('value stub never invents numbers', () => {
-    expect(valueStub({ title: 'Akcia na jeseň', type: 'deal' }).big).toBe('Akcia');
+    expect(valueStub({ title: 'Promocja jesienna', type: 'deal' }).big).toBe('Promocja');
     expect(valueStub({ title: 'x', type: 'code', discount_kind: 'percent', discount_value: 1500 }).big).toBe('15 %');
-    expect(valueStub({ title: 'Zľava 200 Kč', type: 'code' }).big).toBe('Kód');
+    expect(valueStub({ title: 'Rabat 200 Kč', type: 'code' }).big).toBe('Kod');
   });
   it('groups like the CZ store page (≥ 6 offers, ≥ 2 groups)', () => {
     const offers = [
-      { code: 'A', title: 'x' }, { code: 'B', title: 'y' }, { code: null, title: 'Doprava zadarmo' },
-      { code: null, title: 'Doprava zadarmo nad 50 zł' }, { code: null, title: 'Newsletter zľava' }, { code: null, title: 'Výpredaj' },
+      { code: 'A', title: 'x' }, { code: 'B', title: 'y' }, { code: null, title: 'Darmowa dostawa' },
+      { code: null, title: 'Darmowa dostawa od 50 zł' }, { code: null, title: 'Newsletter rabat' }, { code: null, title: 'Wyprzedaż' },
     ];
     const g = groupOffers(offers)!;
     expect(g.map((x) => x.key)).toEqual(['kody', 'doprava', 'ostatne']);
@@ -178,9 +178,9 @@ describe('offer presentation (scenario 5)', () => {
   });
   it('groups holding a percentage/PLN discount come before shipping and the other groups, codes stay first', () => {
     const offers = [
-      { code: 'A', title: 'x' }, { code: null, title: 'Doprava zadarmo' }, { code: null, title: 'Doprava zadarmo nad 50 zł' },
-      { code: null, title: 'Newsletter zľava 10 %', discount_kind: 'percent', discount_value: 1000 }, { code: null, title: 'Newsletter zľava' },
-      { code: null, title: 'Klub vernosti' }, { code: null, title: 'Klub body' },
+      { code: 'A', title: 'x' }, { code: null, title: 'Darmowa dostawa' }, { code: null, title: 'Darmowa dostawa od 50 zł' },
+      { code: null, title: 'Newsletter rabat 10 %', discount_kind: 'percent', discount_value: 1000 }, { code: null, title: 'Newsletter rabat' },
+      { code: null, title: 'Program lojalnościowy' }, { code: null, title: 'Klub punkty' },
     ];
     expect(groupOffers(offers)!.map((x) => x.key)).toEqual(['kody', 'newsletter', 'doprava', 'klub']);
   });

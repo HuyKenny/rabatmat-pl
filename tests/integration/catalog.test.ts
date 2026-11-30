@@ -98,11 +98,11 @@ describe('catalog import', () => {
   });
 
   it('restricted shops: adult, gambling, dating', () => {
-    expect(restrictedReason('Seznamka EliteDate', 'elitedate.pl')).toBe('randki');
-    expect(restrictedReason('Tipsport kasino', 'tipsport.pl')).toBe('hazard');
+    expect(restrictedReason('Randki EliteDate', 'elitedate.pl')).toBe('randki');
+    expect(restrictedReason('Kasyno Online', 'kasyno.pl')).toBe('hazard');
     expect(restrictedReason('Vimax.pl', 'vimax.pl')).toBe('treści dla dorosłych');
     expect(restrictedReason('Isexshop', 'isexshop.pl')).toBe('treści dla dorosłych');
-    expect(restrictedReason('Footshop.pl', 'footshop.pl', ['Móda'])).toBeNull();
+    expect(restrictedReason('Footshop.pl', 'footshop.pl', ['Moda'])).toBeNull();
     expect(restrictedReason('Kondela', 'kondela.pl')).toBeNull();
   });
 });
