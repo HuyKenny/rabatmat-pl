@@ -77,6 +77,10 @@ kill $DEV 2>/dev/null || true
 trap - EXIT
 endstep
 
+step "seo audit (technical SEO regression gate)"
+python3 scripts/static/seo-audit.py --out "$OUT"
+endstep
+
 if [[ $DEPLOY == 1 ]]; then
   step "deploy assets-only Worker rabatmat-pl"
   $WR deploy -c wrangler.static.jsonc 2>&1 | grep -v -i -E 'token|key' | tail -8

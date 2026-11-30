@@ -607,7 +607,7 @@ function initSearchPage(): void {
     if (st.length) {
       const sec = el('section', 'km-section');
       const head = el('div', 'km-section-header');
-      head.appendChild(el('h2', undefined, 'Obchody'));
+      head.appendChild(el('h2', undefined, 'Sklepy'));
       sec.appendChild(head);
       const grid = el('div', 'km-store-grid');
       for (const x of st) {

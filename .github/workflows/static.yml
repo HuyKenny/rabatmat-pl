@@ -43,30 +43,30 @@ jobs:
       KSK_WORK: ${{ github.workspace }}/.static-work
       KSK_FREEZE_WORKERS: '8'
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       # logos + flyer pages: content-addressed, so a rolling cache only ever grows by the new files
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: .static-work/media-cache
           key: media-${{ github.run_id }}
           restore-keys: media-
       - name: Build, freeze, deploy
         run: scripts/static/build.sh ${{ github.event_name == 'schedule' && 'full' || inputs.mode }}
-      - uses: actions/cache/save@v4
+      - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         if: always()
         with:
           path: .static-work/media-cache
           key: media-${{ github.run_id }}
-      - name: IndexNow (flyers)
+      - name: IndexNow (all sitemap URLs, daily full run)
         if: github.event_name == 'schedule' || inputs.mode == 'full'
         continue-on-error: true
-        run: pnpm exec tsx scripts/indexnow.ts --submit --only /letak
+        run: pnpm exec tsx scripts/indexnow.ts --submit
       - name: Render stats
         if: always()
         run: cat dist-static.meta.json 2>/dev/null || true

@@ -45,7 +45,7 @@ const twitterCard = ogImage ? 'summary' : 'summary_large_image';
 // SERP titles are cut at ~60 characters: drop the trailing " | month" / site suffix instead of letting Google cut mid-word
 const seoTitle = title.length > 62 && title.includes(' | ') ? title.slice(0, title.lastIndexOf(' | ')) : title;
 const organization = isHome
-  ? { '@context': 'https://schema.org', '@type': 'Organization', name: 'Rabatmat.pl', url: s.siteUrl + '/', logo: s.siteUrl + '/assets/icon-512.png', email: 'info@rabatmat.pl', sameAs: ['https://kuponmat.cz/'], founder: { '@type': 'Person', '@id': 'https://huy.cz/#kenny', name: 'Ha Duy Huy', alternateName: 'Kenny', url: 'https://huy.cz/', jobTitle: 'Konsultant SEO' } }
+  ? { '@context': 'https://schema.org', '@type': 'Organization', name: 'Rabatmat.pl', url: s.siteUrl + '/', logo: s.siteUrl + '/assets/icon-512.png', email: 'info@rabatmat.pl', contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: 'info@rabatmat.pl', availableLanguage: 'pl' }, founder: { '@type': 'Person', '@id': 'https://huy.cz/#kenny', name: 'Ha Duy Huy', alternateName: 'Kenny', url: 'https://huy.cz/', jobTitle: 'Konsultant SEO' } }
   : null;
 ---
 <!doctype html>
@@ -66,14 +66,20 @@ const organization = isHome
     <link rel="manifest" href="/assets/site.webmanifest" />
     <meta name="theme-color" content="#FFF8EE" />
     <script type="speculationrules" is:inline set:html={JSON.stringify({ prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: ['/go/*', '/admin/*', '/api/*', '/szukaj/*', '/*?*'] } }] }, eagerness: 'moderate' }] })}></script>
-    <meta property="og:locale" content="sk_SK" />
+    <meta property="og:locale" content="pl_PL" />
     <meta property="og:site_name" content="Rabatmat.pl" />
     <meta property="og:type" content={ogType} />
     <meta property="og:title" content={seoTitle} />
     {description && <meta property="og:description" content={description} />}
     {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
     <meta property="og:image" content={og} />
+    {!ogImage && <meta property="og:image:width" content="1200" />}
+    {!ogImage && <meta property="og:image:height" content="630" />}
+    <meta property="og:image:alt" content={ogImage ? `${seoTitle} — logo` : 'Rabatmat.pl — kody rabatowe i promocje'} />
     <meta name="twitter:card" content={twitterCard} />
+    <meta name="twitter:title" content={seoTitle} />
+    {description && <meta name="twitter:description" content={description} />}
+    <meta name="twitter:image" content={og} />
     {organization && <JsonLd data={organization} />}
     {jsonLd.map((d) => <JsonLd data={d} />)}
     {analytics && <script is:inline src="/assets/ga-init.js?v=1" data-id={s.env.GA4_ID} data-page-type={pageType} data-merchant={merchant}></script>}

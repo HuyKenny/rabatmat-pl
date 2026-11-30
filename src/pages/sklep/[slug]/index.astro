@@ -42,7 +42,7 @@ const groups = data ? groupOffers(data.active) : null;
 const labels = t.store.groups(name);
 const faq = store && data ? storeFaq(store, data.active) : [];
 // SERP title/description are generated from live data (brand + "kod rabatowy" + month + count) — the editorial seo_title/seo_description
-// rarely contain the money query. The editorial title is used only for casino stores; the editorial description also when the store has no live offer.
+// rarely contain the money query. The editorial title is used only for casino stores; the editorial description also for stores with no / very few offers.
 const bestPct = data ? Math.max(0, ...data.active.filter((o) => o.discount_kind === 'percent' && o.discount_value).map((o) => Math.round(Number(o.discount_value) / 100))) : 0;
 const nCodes = data ? data.active.filter((o) => o.type === 'code').length : 0;
 const shipOffer = data ? data.active.filter((o) => o.discount_kind === 'free_shipping' && o.min_order_minor && o.currency === 'PLN').map((o) => o.min_order_minor!)
@@ -56,7 +56,8 @@ const topOffer = bfOffer ?? concrete.find((o) => o.type === 'code') ?? concrete.
 const fresh = data?.updated && s.now - data.updated < 14 * 86_400 ? dmy(data.updated) : null;
 const facts: SerpFacts = { n: data?.active.length ?? 0, codes: nCodes, bestPct, shipEur: shipOffer ? Math.round(shipOffer / 100) : null, bf: !!bfOffer, year: new Date(s.now * 1000).getUTCFullYear(), topTitle: topOffer ? cleanTitle(topOffer.title) : null, updated: fresh, domain: (store?.domain ?? '').replace(/^www\./, '') || null };
 const title = store ? (casino && store.seo_title ? store.seo_title : t.store.serpTitle(name, monthYear(s.now), facts)) : '';
-const desc = store ? ((casino || facts.n === 0) && store.seo_description ? store.seo_description : t.store.serpDesc(name, facts)) : '';
+// thin generated snippets ("1 aktualna oferta…") lose to the editorial description when a shop has ≤ 2 offers and no code
+const desc = store ? ((casino || facts.n === 0 || (facts.n <= 2 && facts.codes === 0)) && store.seo_description ? store.seo_description : t.store.serpDesc(name, facts)) : '';
 const nDeals = data ? data.active.length - nCodes : 0;
 const bestFixed = data ? Math.max(0, ...data.active.filter((o) => o.discount_kind === 'amount' && o.currency === 'PLN' && o.discount_value).map((o) => Math.round(Number(o.discount_value) / 100))) : 0;
 const nShip = data ? data.active.filter((o) => o.type !== 'code' && o.discount_kind === 'free_shipping').length : 0;

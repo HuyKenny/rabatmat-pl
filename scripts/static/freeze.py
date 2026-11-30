@@ -371,6 +371,23 @@ CSP = ("default-src 'self'; script-src 'self' 'inline-speculation-rules' https:/
        "object-src 'none'; upgrade-insecure-requests")
 
 
+HTML_CACHE = "public, max-age=300, stale-while-revalidate=3600"
+
+
+def html_rules(out):
+    """Browser cache + Early Hints (Link preload) for the HTML pages ONLY.
+    Duplicate headers in `_headers` are JOINED, so a `/*` Cache-Control would be merged with the immutable rules of /_astro, /media, /fonts and
+    /go. The HTML sections are therefore listed explicitly (taken from the rendered output, so a new section needs no manual change)."""
+    skip = {"_astro", "api", "assets", "fonts", "go", "media", ".well-known"}
+    segs = sorted(d.name for d in out.iterdir() if d.is_dir() and d.name not in skip and any(d.rglob("index.html")))
+    css = sorted((out / "_astro").glob("Base.*.css")) if (out / "_astro").is_dir() else []
+    link = ['Link: </fonts/bricolage-km.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin']
+    if css:
+        link.append(f"Link: </_astro/{css[0].name}>; rel=preload; as=style")
+    body = "".join(f"  {h}\n" for h in [f"Cache-Control: {HTML_CACHE}"] + link)
+    return "".join(f"\n{path}\n{body}" for path in ["/"] + [f"/{s}/*" for s in segs])
+
+
 def cf_auth():
     """R2 REST fallback for media: scoped token in CI (CLOUDFLARE_API_TOKEN), global key on Kenny's machine."""
     acc = os.environ.get("CLOUDFLARE_ACCOUNT_ID")
@@ -421,7 +438,7 @@ def main():
         fz.save("404.html", body)
     fz.write_go_pages()
     nred, ngo = fz.write_redirects(a.db)
-    (out / "_headers").write_text(HEADERS.format(csp=CSP), encoding="utf-8")
+    (out / "_headers").write_text(HEADERS.format(csp=CSP) + html_rules(out), encoding="utf-8")
     nfiles = sum(1 for p in out.rglob("*") if p.is_file())
     pages = sum(1 for f in fz.files if f.endswith(".html"))
     meta = {"files": nfiles, "html": pages, "offers_json": sum(1 for f in fz.files if f.startswith("api/offer/")),
