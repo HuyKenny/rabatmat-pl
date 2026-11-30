@@ -49,14 +49,14 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       # logos + flyer pages: content-addressed, so a rolling cache only ever grows by the new files
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@v6
         with:
           path: .static-work/media-cache
           key: media-${{ github.run_id }}
           restore-keys: media-
       - name: Build, freeze, deploy
         run: scripts/static/build.sh ${{ github.event_name == 'schedule' && 'full' || inputs.mode }}
-      - uses: actions/cache/save@v4
+      - uses: actions/cache/save@v6
         if: always()
         with:
           path: .static-work/media-cache
