@@ -118,3 +118,11 @@ Ověření: `gh workflow run flyers.yml -R HuyKenny/rabatmat-pl -f dry=true` (st
 - **Brána SEO**: `scripts/static/seo-audit.py` běží v `build.sh` před nasazením; chyba = build se nenasadí (lang, canonical, h1, og:locale pl_PL, JSON-LD, sitemapa, rozbité odkazy, slovenská slova, duplicitní titulky).
 - **Lokální build**: Astro 7.4+ vyžaduje Node ≥ 22.23.4 → Node 24 (`~/.nvm/versions/node/v24.22.3`); `build.sh` vybírá volný port.
 - **Závislosti**: `pnpm audit --prod` musí být čistý (CI); přepisy v `pnpm-workspace.yaml` (`overrides`).
+
+## Copy a obsah (30. 11. 2026)
+- Příručka: `docs/COPY.md`; kontrola `python3 scripts/copy-lint.py` (rodové tvary, „zniżki“, CZ/SK, AI klišé).
+- Assety s verzí: `src/lib/core/assets.ts` (`ASSET_V`, `asset()`); při změně loga/ikon zvýšit `ASSET_V` a přejmenovat og soubor.
+- Názvy nabídek: `normalizeTitle`/`polishTitle` (`src/lib/core/polish-title.ts`, testy) – čistí syrové feed tituly při zobrazení.
+- Texty obchodů: `scripts/data/store-texts-pl/*.json` → `validate-store-texts.ts` → `apply-store-texts.ts --apply`.
+- Stránky: `scripts/data/pages-pl/*.html` (+ `orig/` zálohy) → `apply-pages.ts [--restore]`.
+- Magazyn: `scripts/data/articles-pl/*.json`; fotky `article-cover.py` (Pexels, kandidáti do `tmp/covers`) → `apply-articles.ts --picks '{slug:n}'`.
