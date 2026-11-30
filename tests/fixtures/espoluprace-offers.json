@@ -1,0 +1,49 @@
+{
+ "response": {
+  "status": 1,
+  "data": {
+   "data": {
+    "1384": {
+     "Offer": {
+      "id": "1384",
+      "name": "Seznamka EliteDate | PL",
+      "preview_url": "https://www.elitedate.pl",
+      "approval_status": "approved",
+      "status": "active",
+      "is_expired": "0"
+     }
+    },
+    "1183": {
+     "Offer": {
+      "id": "1183",
+      "name": "Seznamka Flirtkontakt.pl | PL",
+      "preview_url": "http://flirtkontakt.pl/",
+      "approval_status": "approved",
+      "status": "active",
+      "is_expired": "0"
+     }
+    },
+    "893": {
+     "Offer": {
+      "id": "893",
+      "name": "Chytrá půjčka | Dlouhodobé půjčky CPA",
+      "preview_url": "https://www.pujcka.cz/",
+      "approval_status": "approved",
+      "status": "active",
+      "is_expired": "0"
+     }
+    },
+    "891": {
+     "Offer": {
+      "id": "891",
+      "name": "Chytrá půjčka | Dlouhodobé půjčky CPL",
+      "preview_url": "http://www.pujcky.cz/rychla-pujcka/",
+      "approval_status": "approved",
+      "status": "active",
+      "is_expired": "0"
+     }
+    }
+   }
+  }
+ }
+}

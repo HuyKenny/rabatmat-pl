@@ -1,0 +1,109 @@
+> Zkopírováno z kuponmat.sk (30. 11. 2026); SK zmínky platí pro PL jako analogie.
+
+# Provoz
+
+## Denní chod
+- **Importy:** cron import Workeru každých 30 min (UTC) spustí zdroje, kterým uplynul interval (eHUB/CJ/AffiliatePort 6 h, Affial 12 h,
+  Dognet vypnutý), max. 2 zdroje a 10 stránek na běh. Přerušený běh pokračuje od checkpointu.
+- **Kontrola:** `/admin/kontrola/` — co se nepublikovalo automaticky (nejasný SK trh, neschválená kampaň, český/anglický text,
+  zakázané kupónové weby). „Publikovať“ vyžaduje potvrzení SK; rozhodnutí se zamkne proti importu.
+- **Schválení kampaní:** `/admin/e/kampane/` — ruční „Schválené“ u AffiliatePort/Affial kampaní, kde víme, že náš účet je přijatý;
+  pak se jejich potvrzené SK ponuky publikují samy.
+- **Hlasy „nefunguje“:** dashboard ukazuje ponuky s převahou negativních hlasů → otestovat, případně `verify_status = Nefunguje` a skrýt.
+- **Úklid:** cron maže denní součty prokliků starší 14 měsíců a běhy importu starší 180 dní.
+
+- **Katalog:** `*-catalog-sk` zdroje běží denně (cron), mění kampaně/obchody/značky a zdroje log; po schválení kampaně v síti se obchod sám zveřejní.
+  Loga se stahují ručně po novém katalogu: `pnpm tsx scripts/fetch-logos.ts --target production --apply` (idempotentní, ~3 min).
+- **AffiliatePort katalog** ručně z malinny.
+- **Názvy/loga/nabídky (16. 10.):** `scripts/normalize-store-names.ts`, `scripts/fetch-logos.ts`, `scripts/apply-translations.ts` (+ `scripts/data/translations-sk.json`),
+  `scripts/restrict-stores.ts` (hazard/erotika/seznamky → skryje), `scripts/site-facts.ts` (doslovné „doprava zadarmo od X €“ / „až X %“ z webu obchodu → **ruční ponuky ve stavu `review`**,
+  publikuje je editor v `/admin/kontrola/` po ověření citované věty; 15 položek 16. 10.). **Texty obchodů (16. 10.):** `store-facts.ts` (podklady z webů → `tmp/store-facts/`), texty v `scripts/data/store-texts-sk/`, `validate-store-texts.ts`, `apply-store-texts.ts` (zamyká intro/popis/FAQ/SEO) — 66 obchodů; 9 bez čitelného webu zůstává na generovaném textu (autodielyonline24, autodoc, colorway, dedoma, ecosupplements, electrolux, intelligentlabs, manboxeo, merkury-market, nature-s-finest, new-balance, notino, portu, remixshop, vivantis).
+  **Hreflang:** `build-hreflang-pairs.ts` → `export-hreflang-cz.ts` → nasadit mapu na CZ → `verify-hreflang.ts --apply`.
+  Všechny mají dry-run jako výchozí, produkce vyžaduje `KSK_PRODUCTION_APPROVED=yes`.
+
+## Záloha a obnova
+```bash
+pnpm backup -- --env staging                     # SQL export D1 → backups/ (gitignored)
+# JSON export: admin → Nastavenia → „Stiahnuť export dát“ (/api/admin/export/)
+pnpm restore -- --target local --file backup.json   # obnova do lokální/testovací DB (scénář 17 testován integračně)
+```
+D1 Time Travel drží 30 dní historie (bod v čase obnovíte příkazem v [DEPLOYMENT.md](DEPLOYMENT.md#návrat-k-předchozí-verzi)).
+Obnovu vždy nejdřív do lokální nebo staging DB, ne přímo do produkce.
+
+## Naměřená spotřeba (staging, 15. 10. 2026, `scripts/measure.ts`)
+Staging nemá edge cache (celý host je za Access), takže je to **horní odhad na požadavek**:
+- 50 požadavků (homepage, 2 obchody, kategorie, adresář, hub, hledání, našeptávač, sitemap, kategorie) →
+  **221 dotazů D1, 10 810 přečtených řádků, 0 zápisů**, tj. ~216 řádků a ~4,4 dotazu na stránku.
+- CPU Workeru p50 **5,7 ms**, p99 **42 ms** (první požadavek izolátu).
+- Latence (malina → staging, medián): homepage 142 ms, obchod ~258 ms, hledání 118 ms, našeptávač 47 ms.
+- Import (eHUB+CJ+AP+Affial, 882 položek): CJ potřebuje 7 requestů na API, celé importy desítky sekund wall time;
+  zápisy ~1 řádek na novou/změněnou ponuku + 1 na nezměněnou (`fetched_at`).
+
+## Odhad nákladů (ceník ověřen 15. 10. 2026)
+Účet už platí Workers Paid (5 $/měs, sdílené se všemi projekty): 10 M požadavků, 30 M CPU-ms, D1 25 mld. čtení,
+50 M zápisů, 5 GB; statické soubory zdarma. R2: 10 GB, 1 M zápisů, 10 M čtení/měs zdarma, egress zdarma.
+
+Při 100 000 zobrazeních/měs bez cache: ~22 M čtení D1 (0,1 % zahrnutého), ~0,6 M CPU-ms (2 %), 0,1 M požadavků.
+S edge cache v produkci (TTL ≤ 300 s) bude spotřeba nižší. Prokliky = 1 zápis/proklik (denní agregace).
+**Placený provoz navíc** by vyžadovaly: miliony zobrazení denně, ruční odstranění edge cache, nebo velký archiv letáků v R2 (> 10 GB).
+Pozor: limity D1 a CPU jsou sdílené s hlidamo/pokector (viz paměť „D1 čtení účtu ~2,4 mld./den“) — rabatmat-pl k nim přidá zanedbatelně.
+
+## Kontrola před spuštěním
+- [ ] `ENVIRONMENT=production`, `REQUIRE_ACCESS_EVERYWHERE=0`, `ALLOWED_HOSTS=rabatmat.pl`, `workers_dev=false` v `dist/server/wrangler.json`
+- [ ] `curl -sI https://rabatmat.pl/ | grep -i x-robots` → nic; `<meta name="robots" content="index, follow…">`; robots.txt bez `Disallow: /`
+- [ ] `/admin/` bez přihlášení → Access login (ne 200), `rabatmat-pl.huy-kenny.workers.dev` → neexistuje
+- [ ] Žádné testovací záznamy (`SELECT COUNT(*) FROM offers WHERE title LIKE '%TEST%'` = 0, žádný `testovaci-*` leták)
+- [ ] Právní texty zkontrolované, kontaktní e-mail funkční
+- [ ] `pnpm verify:secrets`, `pnpm verify:cz-untouched`, e2e suite zelená
+- [ ] GSC property `rabatmat.pl` + odeslání sitemapy (`/sitemap.xml`)
+
+## SEO a výkon (audit 16. 10. 2026)
+Změřeno před → po (mobil, Playwright): obrázky `/obchody/` 1 473 → 485 KB, home 686 → 92 KB, obchod 267 → 11 KB; LCP 0,3–0,5 s, CLS 0. Crawl 335 URL: 0 chyb, 0 duplicit title/description.
+- Cloudflare zóna: `always_use_https=on`, `min_tls_version=1.2`, `email_obfuscation=off` (HTTP → 301 na HTTPS).
+- `public/_headers`: fonty `immutable` rok, `/assets/*` 30 dní; loga v R2 mají neměnný klíč (`immutable`).
+- Loga: `scripts/optimize-logos.py` (max 360×144, PNG/paleta), `trim-logos.py` (okraje), `upgrade-logos.ts` (ostřejší z webu obchodu). Po přidání nových log pustit všechny tři (idempotentní).
+- Sitemap má `xhtml:link` hreflang u ověřených párů; písmena s < 6 obchody a prázdné kategorie jsou `noindex` a nejsou v sitemapě; `/blog/` je `noindex`, dokud nemá článek.
+- Titulek > 62 znaků se zkrátí o koncovku „ | …“; `og:image` výchozí 1200×630 (`public/assets/og-default.png`), `twitter:card` large, `Organization` JSON-LD na homepage, `x-default` hreflang.
+- Mimo kód: GSC property `rabatmat.pl` + sitemapa, Bing Webmaster (nelze přes API bez ověření).
+
+## Letáky (16. 10. 2026)
+Zdroj dat: SK adaptéry v `scripts/kuponmat/letaky/adapters_sk/` (workspace repo) → `km-letaky-sk-sync.py --target production` (WEBP 1200 px → R2 `flyers/{řetězec}/{otisk}/s-NN.webp`, D1 `flyers`/`flyer_pages`/`media`).
+Běží (16. 10.): Kaufland, Billa, Terno, Bauhaus, Tesco, Metro, Coop Jednota, **Lidl** (jen „platný od“ → `end_derived`, web píše „platí od …“), Action, 101 drogerie, Teta, Jysk, Dr. Max, Asko, Biedronka. Dedup přes `flyers.source = 'feed:<otisk>'`; leták bez data platnosti se nepřebírá.
+Nepoužito: Pepco, Nay, Dráčik, Fresh, KIK, dm.sk, Möbelix, Koruna, Kraj, Milk Agro (bez letáku s daty / web nedostupný), OBI (stránka teď nenese odkazy na leták – adaptér vypnutý `_obi.py.disabled`), dm.sk, Makro, KIK (nedostupné/neověřeno).
+Úklid: `km-letaky-sk-uklid.py --target production --smazat` (leták skončený > 45 dní → skrýt + smazat obrázky z R2). Denní cron 5:35: `bin/rabatmat-pl-letaky.sh` (sync, úklid, warm cache, IndexNow; log `/tmp/rabatmat-pl-letaky.log`).
+
+## Rychlost a bezpečnost (16. 10. 2026, fáze 3)
+- Letáky: ke každé straně `t-NN.webp` 480 px (grid/dlaždice), plná `s-NN.webp` jen ve prohlížeči; detail Billa na pomalé 4G: LCP 16 s → 1,1 s, 5,4 → 1,3 MB. Nové letáky dostávají náhled v `km-letaky-sk-sync.py`; zpětně `km-letaky-sk-thumbs.py`.
+- Speculation Rules (prefetch moderate, mimo `/go/`, `/admin/`, `/api/`, `/hladat/`); CSP `script-src 'self' 'inline-speculation-rules'`.
+- Zahřátí cache po importu/deploy: `npx tsx scripts/warm-cache.ts`.
+- Cloudflare WAF (zóna rabatmat.pl): blok skenerů (.php, /wp-, /.env, /.git, /phpmyadmin, /cgi-bin, /vendor/), blok zápisových metod mimo /api a /admin, blok prázdného UA; rate limit `/api/*` 60/10 s; Worker `RL_GO` 40/min na `/go/*` (429). Záloha původní konfigurace: `backups/rabatmat-pl/cf-zone-before-hardening-2026-10-16.json`. Bot Fight Mode NEzapínat (na Free by zasáhl `/api`, viz paměť pixuvo).
+- `/.well-known/security.txt`; CI `.github/workflows/ci.yml` (check, lint, test, verify:secrets, `pnpm audit --prod`, týdně); Dependabot; `scripts/backup-d1.ts` (JSON export všech tabulek do `backups/rabatmat-pl/`).
+- Čeká na povolení (DNS): smazání wildcardu `*.rabatmat.pl` a WEDOS A/AAAA u `www`; DNSSEC (DS ručně v panelu WEDOS).
+- Sitemapy: `sitemap-letaky.xml` (image sitemap prvních 3 stran běžících letáků).
+
+## SEO fáze 5 (7. 11. 2026)
+- Titulek/description obchodu se skládá z doložených údajů (`t.store.serpTitle/serpDesc`, `SerpFacts`): vždy „{obchod} zľavový kód“ na začátku, pak BF nabídka v listopadu > počet kódů > „až X %“ > doprava zadarmo od X €. Datum jen když je < 14 dní.
+- Homepage „Najhľadanejšie obchody“ = `settings.top_demand_store_ids` (`scripts/set-top-demand.ts`), zobrazí se i obchod bez nabídky (kvůli indexaci).
+- Import zahazuje bannerové kreativy (`isBannerTitle`, `src/lib/core/text.ts`); jednorázově `scripts/hide-banner-offers.ts`.
+- Fronta review: `scripts/review-pass-2026-11.ts` (jen SK landing page, doslovný překlad titulku, titulek zamčený).
+- Měření: `python3 scripts/gsc-weekly.py` → `reports/rabatmat-pl/gsc-YYYY-MM-DD.md` (baseline 7. 11.: 50 kliků / 2 384 impr., indexováno 7/25 hlavních značek).
+
+## Fáze 6 (7. 11. 2026)
+- `scripts/apply-store-shipping.ts`: doslovné fakty z webů obchodů na pozici 4–20 (doprava zadarmo → `stores.free_shipping_from_minor` + nabídka, kódy BABY40 Rastlinkovo, 25WOW bonprix do 11. 11.).
+- `scripts/check-store-domains.ts`: kontrola domovských stránek všech obchodů (přebrané domény se spamem, parkování, přesměrování). 7. 11.: hairburst.sk = thajský slot spam → obchod skrytý; housebrand.sk zaparkovaná → housebrand.com/sk/sk/; skylink → Canal+ (skrytý). Pouštět měsíčně.
+- Odkazy na rabatmat.pl: kuponmat.cz patička + „Nakupujete zo Slovenska?“ u obchodů s ověřeným párem (`includes/hreflang-sk.php`), kuzelnemiesta.sk patička. Gambling weby (spiny.sk, ziveprenosy.sk) záměrně ne.
+
+## SEO fáze 7 (7. 11. 2026)
+- Content gap (Marketing Miner, vs topkody/vasekupony/tipli): 100 dotazů, skoro vše brandové; obchody už na webu jsou, brání indexace (Alza, About You, Dr. Max nejsou známé Googlu).
+- Přidány 4F Store, H&M; Lepšia TV vynechána (doména neodpovídá).
+- Nové huby `/cyber-monday/` a `/vianocne-zlavy/`: noindex a mimo sitemapu, dokud nejsou ≥ 3 nabídky, které samy zmiňují téma (`sitemap.ts` pageEntries).
+- 123 obchodů dostalo text (83 z webů obchodů, 40 z obecné znalosti bez čísel); 19 malých obchodů čeká na podklady.
+
+## Ukončené affiliate programy (25. 11. 2026)
+`scripts/unlink-ended-affiliate.ts --target production [--apply]` — publikovaný obchod bez schválené kampaně (ukončeno, zamítnuto, nepřipojeno, čeká, Affial „unknown“) vede na vlastní URL obchodu (`non_affiliate_intentional`, pole zamčená proti importu); výjimka Vimax/BreastExtra/Kloubus. Protějšek `relink-affiliate.ts` vrátí affiliate odkaz po schválení. Pouštět po každém importu / měsíčně. Nové schválené .sk kampaně publikuje `publish-stores.ts --include-adult` (pozor: nezná SK v seznamu zemí s čárkou — Dognet „AT, CZ, SK“ se publikuje ručně).
+
+**Pozor (od 23. 11. 2026): web je statický.** Worker nečte D1, takže ruční zápisy do DB (publikace obchodů, `unlink-ended-affiliate`, `relink-affiliate`, texty) se projeví až po buildu `Static site` (denně 05:15 UTC). Po zásahu pustit: `gh workflow run static.yml --repo HuyKenny/rabatmat-pl -f mode=quick` (~4 min). Zápisy do D1 samy o sobě ještě stránky nemění.
+
+**Audit ukončených programů (30. 11. 2026):** `scripts/audit-ended-affiliate.ts --target production [--apply] [--report …]` porovná approved kampaně, které síť >2 dny nevrací, s živým výpisem sítě (Dognet kanál SK, CJ joined, AffiliatePort, eHUB; jen čtení). Nevedená → `rejected` + zámek `approval_status`; poté `unlink-ended-affiliate.ts --apply` přepne odkazy na e-shop. Pořadí po novém partnerovi: `static.yml -f mode=full` (import) → `relink-affiliate.ts --apply` → `quick` build. Pozor: když import nevygeneruje Dognet tracking (429), kampaň zůstane bez `tracking_url` → doplnit přes `campaigns/links/generate` (url_type 3).
+
+**Řazení nabídek (30. 11. 2026):** `OFFER_ORDER` v `src/lib/server/repo.ts` — pin editora (featured/priority), pak % a € slevy (kódy před slevami bez kódu, větší výš, % před €), pak ostatní (doprava, dárky…). Na stránce obchodu `groupOffers()` dává za skupinu „kódy“ skupiny, které mají % nebo € slevu. Neřadí se tak `/najlepsie-zlavy/`, `/doprava-zadarmo/`, `/vypredaj/`. Změna je v kódu → projeví se po buildu `Static site` (quick).

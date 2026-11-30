@@ -1,0 +1,122 @@
+{
+ "vouchers": [
+  {
+   "id": 12206,
+   "campaignId": "91959d88",
+   "campaignName": "Futbaltour.pl",
+   "code": null,
+   "type": "action",
+   "rules": "Darujte zážitok! S FutbalTour poukážkou si obdarovaný vyberie vstupenku alebo zájazd podľa seba. DIZAJN NA MIERU ZADARMO: Objednajte si poukážku a my ju prispôsobíme podľa vás.",
+   "url": "https://ehub.cz/system/scripts/click.php?a_aid=TESTAID&a_bid=06a468a6&desturl=https%3A%2F%2Fwww.futbaltour.pl%2Fdarcekove-poukazky%2F",
+   "destinationUrl": "https://www.futbaltour.pl/darcekove-poukazky/",
+   "validFrom": "2025-12-04",
+   "validTill": "2026-12-24",
+   "isValid": true
+  },
+  {
+   "id": 12595,
+   "campaignId": "91959d88",
+   "campaignName": "Futbaltour.pl",
+   "code": null,
+   "type": "action",
+   "rules": "Nový šport v ponuke: Štartovné a zájazdy na svetové (pôl)maratóny",
+   "url": "https://ehub.cz/system/scripts/click.php?a_aid=TESTAID&a_bid=06a468a6&desturl=https%3A%2F%2Fwww.futbaltour.pl%2Fklub%2Fmaratony-a-polmaratony%2F",
+   "destinationUrl": "https://www.futbaltour.pl/klub/maratony-a-polmaratony/",
+   "validFrom": "2026-02-20",
+   "validTill": "2026-11-08",
+   "isValid": true
+  },
+  {
+   "id": 13275,
+   "campaignId": "91959d88",
+   "campaignName": "Futbaltour.pl",
+   "code": null,
+   "type": "action",
+   "rules": "Premier League 26/27: Vyberte si svoj zápas",
+   "url": "https://ehub.cz/system/scripts/click.php?a_aid=TESTAID&a_bid=06a468a6&desturl=https%3A%2F%2Fwww.futbaltour.pl%2Fliga%2Fanglicka-premier-league%2F",
+   "destinationUrl": "https://www.futbaltour.pl/liga/anglicka-premier-league/",
+   "validFrom": "2026-06-24",
+   "validTill": "2026-12-31",
+   "isValid": true
+  },
+  {
+   "id": 13484,
+   "campaignId": "91959d88",
+   "campaignName": "Futbaltour.pl",
+   "code": null,
+   "type": "action",
+   "rules": "Exkluzívne: Oficiálne vstupenky priamo od AC Miláno, ponuky VIP sektorov a ďalšie výhody",
+   "url": "https://ehub.cz/system/scripts/click.php?a_aid=TESTAID&a_bid=06a468a6&desturl=https%3A%2F%2Fwww.futbaltour.pl%2Fklub%2Fac-milan",
+   "destinationUrl": "https://www.futbaltour.pl/klub/ac-milan",
+   "validFrom": "2026-08-11",
+   "validTill": "2026-10-31",
+   "isValid": true
+  },
+  {
+   "id": 13744,
+   "campaignId": "91959d88",
+   "campaignName": "Futbaltour.pl",
+   "code": null,
+   "type": "action",
+   "rules": "NFL v Európe: Americký sen na štadiónoch, ktoré poznáte",
+   "url": "https://ehub.cz/system/scripts/click.php?a_aid=TESTAID&a_bid=06a468a6&desturl=https%3A%2F%2Fwww.futbaltour.pl%2Famericky-futbal",
+   "destinationUrl": "https://www.futbaltour.pl/americky-futbal",
+   "validFrom": "2026-10-07",
+   "validTill": "2026-10-31",
+   "isValid": true
+  },
+  {
+   "id": 7648,
+   "campaignId": "a303ed32",
+   "campaignName": "DramRoom.cz",
+   "code": "vzorek5",
+   "type": "voucher",
+   "rules": "Sleva 5 % na degustační vzorky",
+   "url": "https://ehub.cz/system/scripts/click.php?a_aid=TESTAID&a_bid=518117bc&desturl=https%3A%2F%2Fwww.dramroom.cz%2Fvzorky-alkoholu%2F",
+   "destinationUrl": "https://www.dramroom.cz/vzorky-alkoholu/",
+   "validFrom": "2026-05-17",
+   "validTill": "2026-12-31",
+   "isValid": true
+  },
+  {
+   "id": 8745,
+   "campaignId": "f8bff0bd",
+   "campaignName": "Laicaitaly.cz",
+   "code": "NEJLAICA",
+   "type": "voucher",
+   "rules": "Sleva 25% platí na kompletní sortiment",
+   "url": "https://ehub.cz/system/scripts/click.php?a_aid=TESTAID&a_bid=afb9372b&desturl=https%3A%2F%2Fwww.laicaitaly.cz%2F",
+   "destinationUrl": "https://www.laicaitaly.cz/",
+   "validFrom": "2024-02-01",
+   "validTill": "2026-12-31",
+   "isValid": true
+  },
+  {
+   "id": 9057,
+   "campaignId": "86b2750a",
+   "campaignName": "Maluna.cz",
+   "code": "AFFMAL",
+   "type": "voucher",
+   "rules": "Sleva 15% na kategorii Menstruace",
+   "url": "https://ehub.cz/system/scripts/click.php?a_aid=TESTAID&a_bid=3e250a73&desturl=https%3A%2F%2Fwww.maluna.cz%2F1279-menstruace",
+   "destinationUrl": "https://www.maluna.cz/1279-menstruace",
+   "validFrom": "2024-04-05",
+   "validTill": "2026-12-31",
+   "isValid": true
+  },
+  {
+   "id": 9394,
+   "campaignId": "3e7fbf19",
+   "campaignName": "Ariete.cz",
+   "code": "ITALY",
+   "type": "voucher",
+   "rules": "Sleva 25% platí na kompletní sortiment.",
+   "url": "https://ehub.cz/system/scripts/click.php?a_aid=TESTAID&a_bid=ffcf2387&desturl=https%3A%2F%2Fwww.ariete.cz%2F",
+   "destinationUrl": "https://www.ariete.cz/",
+   "validFrom": "2024-06-26",
+   "validTill": "2026-12-31",
+   "isValid": true
+  }
+ ],
+ "totalItems": 9
+}

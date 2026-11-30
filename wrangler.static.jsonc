@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Production rabatmat.pl since 2026-11-23 (Cloudflare Free plan): an ASSETS-ONLY Worker — no script, no D1, no R2 at
+  // request time, so every request is a free static asset request. dist-static/ is produced by scripts/static/build.sh
+  // (render the SSR app locally over a copy of the production D1, freeze it). The SSR config in wrangler.jsonc stays
+  // for local development and the render step only.
+  "name": "rabatmat-pl",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "rabatmat.pl", "custom_domain": true }],
+  "assets": {
+    "directory": "./dist-static",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}

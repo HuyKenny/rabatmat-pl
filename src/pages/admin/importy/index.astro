@@ -1,0 +1,85 @@
+---
+/**
+ * Imports: sources (enable, interval), manual run through the import Worker (service binding IMPORTER,
+ * shared secret), last runs and errors. A dry run is available too.
+ */
+import Admin from '../../../layouts/Admin.astro';
+import { site } from '../../../lib/server/site';
+import { csrfToken, verifyCsrf } from '../../../lib/server/csrf';
+import { fmtTs } from '../../../lib/admin/format';
+
+const s = site();
+const email = Astro.locals.adminEmail ?? '';
+let message = '';
+let isError = false;
+if (Astro.request.method === 'POST') {
+  const fd = await Astro.request.formData();
+  if (!(await verifyCsrf(Astro.request, email, String(fd.get('_csrf') ?? '')))) return new Response('CSRF', { status: 403 });
+  const source = String(fd.get('source') ?? '');
+  const ok = await s.db.first<{ id: string }>('SELECT id FROM import_sources WHERE id = ? AND market = ?', [source, s.market]);
+  const action = String(fd.get('action') ?? '');
+  if (!ok) {
+    message = 'Neznámy zdroj.';
+    isError = true;
+  } else if (action === 'toggle') {
+    await s.db.run('UPDATE import_sources SET enabled = 1 - enabled WHERE id = ?', [source]);
+    await s.db.run('INSERT INTO audit_log (at, actor, action, entity, entity_id, market, diff_json) VALUES (?,?,?,?,?,?,?)', [s.now, email, 'toggle', 'import_sources', source, s.market, '{}']);
+    message = `Zdroj ${source} prepnutý.`;
+  } else if (action === 'unlock') {
+    await s.db.run('UPDATE import_sources SET lock_owner = NULL, lock_until = NULL WHERE id = ?', [source]);
+    message = `Zámok zdroja ${source} uvoľnený.`;
+  } else if (action === 'run' || action === 'dry') {
+    if (!s.env.IMPORTER || !s.env.IMPORT_SHARED_SECRET) {
+      message = 'Import Worker nie je v tomto prostredí pripojený (lokálne: pnpm import:dry-run).';
+      isError = true;
+    } else {
+      const res = await s.env.IMPORTER.fetch(`https://importer.internal/run?source=${encodeURIComponent(source)}${action === 'dry' ? '&dry=1' : ''}&actor=${encodeURIComponent(email)}`, { method: 'POST', headers: { 'x-import-secret': s.env.IMPORT_SHARED_SECRET } });
+      const body = (await res.json().catch(() => ({}))) as { status?: string; message?: string; fetched?: number; inserted?: number; updated?: number; toReview?: number; deactivated?: number; skipped?: number };
+      message = `${source}: ${body.status ?? res.status} — načítané ${body.fetched ?? 0}, nové ${body.inserted ?? 0}, zmenené ${body.updated ?? 0}, na kontrolu ${body.toReview ?? 0}, preskočené ${body.skipped ?? 0}, stiahnuté ${body.deactivated ?? 0}${body.message ? ` (${body.message})` : ''}`;
+      isError = !res.ok || body.status === 'failed';
+    }
+  }
+}
+const sources = await s.db.all<Record<string, unknown>>('SELECT * FROM import_sources WHERE market = ? ORDER BY id', [s.market]);
+const runs = await s.db.all<Record<string, unknown>>('SELECT * FROM import_runs WHERE market = ? ORDER BY id DESC LIMIT 30', [s.market]);
+const errs = await s.db.all<Record<string, unknown>>('SELECT e.*, r.started_at FROM import_errors e JOIN import_runs r ON r.id = e.run_id WHERE r.market = ? ORDER BY e.id DESC LIMIT 60', [s.market]);
+const networks = await s.db.all<Record<string, unknown>>('SELECT n.id, n.name, n.status, n.subid_param, a.label, a.site_registered_sk, a.status AS account_status, a.notes FROM networks n LEFT JOIN network_accounts a ON a.network_id = n.id ORDER BY n.id');
+const token = await csrfToken(email);
+---
+<Admin title="Importy a integrácie">
+  {message && <p class={isError ? 'adm-errbox' : 'adm-ok'}>{message}</p>}
+  <h2>Siete a účty</h2>
+  <table class="adm-table">
+    <thead><tr><th>Sieť</th><th>Stav integrácie</th><th>Účet</th><th>Web rabatmat.pl registrovaný</th><th>Sub-ID</th><th>Poznámka</th></tr></thead>
+    <tbody>{networks.map((n) => <tr><td>{n.name}</td><td><span class={`adm-pill adm-pill--${n.status}`}>{n.status}</span></td><td>{n.label} ({n.account_status})</td><td>{n.site_registered_sk ? 'áno' : 'nie — blokátor'}</td><td>{n.subid_param ?? '—'}</td><td>{n.notes}</td></tr>)}</tbody>
+  </table>
+  <h2>Zdroje</h2>
+  <table class="adm-table">
+    <thead><tr><th>Zdroj</th><th>Zapnutý</th><th>Interval</th><th>Posledný úspech</th><th>Posledný úplný (počet)</th><th>Ďalší beh</th><th>Zámok</th><th>Chyba</th><th>Akcie</th></tr></thead>
+    <tbody>
+      {sources.map((r) => (
+        <tr>
+          <td>{r.id}</td><td>{r.enabled ? 'áno' : 'nie'}</td><td>{r.interval_min} min</td><td>{fmtTs(r.last_success_at)}</td><td>{fmtTs(r.last_full_success_at)} ({r.last_full_count ?? '—'})</td><td>{fmtTs(r.next_run_at)}</td><td>{r.lock_owner ? `${r.lock_owner} do ${fmtTs(r.lock_until)}` : '—'}</td><td>{r.last_error ?? '—'}</td>
+          <td>
+            <form method="post" class="adm-actions"><input type="hidden" name="_csrf" value={token} /><input type="hidden" name="source" value={String(r.id)} />
+              <button class="btn" name="action" value="run">Spustiť</button>
+              <button class="btn btn--light" name="action" value="dry">Dry run</button>
+              <button class="btn btn--light" name="action" value="toggle">{r.enabled ? 'Vypnúť' : 'Zapnúť'}</button>
+              {r.lock_owner && <button class="btn btn--light" name="action" value="unlock">Uvoľniť zámok</button>}
+            </form>
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <h2>Posledné behy</h2>
+  <table class="adm-table">
+    <thead><tr><th>ID</th><th>Zdroj</th><th>Spustil</th><th>Stav</th><th>Úplný</th><th>Začiatok</th><th>Strany</th><th>Načítané</th><th>Nové</th><th>Zmenené</th><th>Bez zmeny</th><th>Preskočené</th><th>Kontrola</th><th>Stiahnuté</th><th>Správa</th></tr></thead>
+    <tbody>{runs.map((r) => <tr><td>{r.id}</td><td>{r.source_id}</td><td>{r.trigger}{r.triggered_by ? ` (${r.triggered_by})` : ''}</td><td><span class={`adm-pill adm-pill--${r.status}`}>{r.status}</span></td><td>{r.complete ? 'áno' : 'nie'}</td><td>{fmtTs(r.started_at)}</td><td class="num">{r.pages}</td><td class="num">{r.fetched}</td><td class="num">{r.inserted}</td><td class="num">{r.updated}</td><td class="num">{r.unchanged}</td><td class="num">{r.skipped}</td><td class="num">{r.to_review}</td><td class="num">{r.deactivated}</td><td>{r.message ?? ''}</td></tr>)}</tbody>
+  </table>
+  <h2>Chyby a preskočené záznamy</h2>
+  <table class="adm-table">
+    <thead><tr><th>Beh</th><th>Zdroj</th><th>Úroveň</th><th>Externé ID</th><th>Správa</th></tr></thead>
+    <tbody>{errs.map((e) => <tr><td>{e.run_id}</td><td>{e.source_id}</td><td>{e.level}</td><td>{e.external_id ?? ''}</td><td>{e.message}</td></tr>)}</tbody>
+  </table>
+</Admin>

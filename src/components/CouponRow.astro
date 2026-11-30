@@ -1,0 +1,28 @@
+---
+/** Coupon list row — "ústřižek" (port of includes/coupon-list-item.php). */
+import type { OfferView } from '../lib/server/repo';
+import { cleanTitle, offerState, usefulDescription } from '../lib/core/offer-view';
+import StoreLogo from './StoreLogo.astro';
+import OfferBits from './OfferBits.astro';
+import CtaButton from './CtaButton.astro';
+interface Props { offer: OfferView; now: number; showStore?: boolean; placement: string }
+const { offer, now, showStore = true, placement } = Astro.props;
+const title = cleanTitle(offer.title);
+const desc = usefulDescription(title, offer.description);
+const expired = offerState(offer, now) === 'expired';
+---
+<div class={`km-coupon-list-item${expired ? ' km-coupon-expired' : ''}`} id={`kupon-${offer.id}`} data-km-id={offer.id} data-km-store={offer.store_slug} data-km-kind={offer.type === 'code' ? 'code' : offer.discount_kind === 'free_shipping' ? 'ship' : 'deal'}>
+  <div class="km-coupon-list-icon">
+    <StoreLogo logoKey={offer.logo_key} w={offer.logo_w} h={offer.logo_h} name={offer.store_name} cls="km-store-logo-coupon" />
+  </div>
+  <div class="km-coupon-list-content">
+    {showStore && <a class="km-coupon-list-store" href={`/sklep/${offer.store_slug}/`}>{offer.store_name}</a>}
+    <h3>{title}</h3>
+    {desc && <p>{desc}</p>}
+    <div class="km-coupon-list-meta"><OfferBits offer={offer} now={now} part="meta" /></div>
+  </div>
+  <div class="km-coupon-list-action km-cut km-cut--v">
+    <OfferBits offer={offer} now={now} part="value" />
+    <CtaButton offer={offer} now={now} placement={placement} />
+  </div>
+</div>

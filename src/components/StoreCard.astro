@@ -1,0 +1,16 @@
+---
+import { plural } from '../lib/core/text';
+import type { StoreView } from '../lib/server/repo';
+import StoreLogo from './StoreLogo.astro';
+interface Props { store: StoreView; unit?: 'coupon' | 'offer' }
+const { store, unit = 'offer' } = Astro.props;
+const n = store.active;
+const label = n > 0 ? `${n} ${unit === 'coupon' ? plural(n, 'kupon', 'kupony', 'kuponów') : plural(n, 'oferta', 'oferty', 'ofert')}` : 'Śledzimy oferty';
+---
+<a href={`/sklep/${store.slug}/`} class="km-store-card">
+  <StoreLogo logoKey={store.logo_key} w={store.logo_w} h={store.logo_h} name={store.name} />
+  <div>
+    <div class="store-name">{store.name}</div>
+    <div class="store-count">{label}</div>
+  </div>
+</a>

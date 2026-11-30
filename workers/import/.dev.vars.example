@@ -1,0 +1,11 @@
+# Import Worker secrets (names only). Real values live in ~/ai/credentials and are set with `wrangler secret bulk`.
+IMPORT_SHARED_SECRET=
+EHUB_PUBLISHER_ID=
+EHUB_API_KEY=
+CJ_API_KEY=
+CJ_WEBSITE_ID=
+AFFIAL_AID=
+# Dognet only with a rabatmat.pl channel:
+DOGNET_EMAIL=
+DOGNET_PASSWORD=
+DOGNET_CHANNEL_CODE=

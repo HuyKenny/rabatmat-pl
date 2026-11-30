@@ -1,0 +1,77 @@
+---
+/** Coupons hub (port of page-tpl_coupons.php): ?typ=kod|zlava filter, ?strona= pagination, sidebar. */
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import CouponRow from '../../components/CouponRow.astro';
+import Pagination from '../../components/Pagination.astro';
+import Faq from '../../components/Faq.astro';
+import NotFound from '../../components/NotFound.astro';
+import { t } from '../../i18n/pl';
+import { categoriesCached, popularStores, site } from '../../lib/server/site';
+import { pageParam, withParams } from '../../lib/server/page';
+import { dedupeOffers } from '../../lib/server/repo';
+import { monthYear } from '../../lib/core/dates';
+
+const s = site();
+const typRaw = Astro.url.searchParams.get('typ');
+const typ = typRaw === 'kod' || typRaw === 'zlava' ? typRaw : null;
+const page = pageParam(Astro.url);
+const bad = page === null || (typRaw !== null && !typ);
+if (bad) Astro.response.status = 404;
+const PER = 20;
+const where = typ === 'kod' ? "o.code IS NOT NULL AND o.code != ''" : typ === 'zlava' ? "(o.code IS NULL OR o.code = '')" : '';
+const [total, rows, popular, cats] = bad ? [0, [], [], []] : await Promise.all([s.repo.countOffers(where, []), s.repo.offers(where, [], PER, ((page ?? 1) - 1) * PER), popularStores(s, 15, false), categoriesCached(s)]);
+const pages = Math.max(1, Math.ceil(total / PER));
+const notFoundPage = !bad && (page ?? 1) > pages;
+if (notFoundPage) Astro.response.status = 404;
+const offers = dedupeOffers(rows);
+const noindex = (page ?? 1) > 1 || !!typ;
+const faq = [
+  { q: 'Czym jest kod promocyjny?', a: 'Kod promocyjny to krótki kod, który wpisujesz w sklepie internetowym przy finalizacji zamówienia. Po jego wykorzystaniu może zostać odliczony rabat procentowy, stała kwota, darmowa dostawa lub inna korzyść zgodnie z regułami promocji.' },
+  { q: 'Czy kody promocyjne są darmowe?', a: 'Tak, kody promocyjne na Rabatmat.pl pokazujemy za darmo. Przed zakupem zawsze sprawdź warunki oferty — niektóre kody obowiązują tylko dla wybranych produktów, od minimalnej wartości zamówienia lub w ograniczonym okresie.' },
+  { q: 'Dlaczego przy niektórych ofertach nie ma kodu?', a: 'W promocjach bez kodu rabat naliczy się automatycznie po przejściu do sklepu przez link, na przykład przy wyprzedaży lub darmowej dostawie.' },
+];
+---
+{bad || notFoundPage ? <NotFound /> : (
+<Base title={`Kupony rabatowe i kody ${monthYear(s.now)} – ${total} ofert${(page ?? 1) > 1 ? ` – strona ${page}` : ''}${t.seo.suffix}`} description={`${total} aktualnych kuponów rabatowych, kodów rabatowych i promocji z polskich sklepów internetowych. Ważność i warunki według sklepu, zakończone oferty ukrywamy.`} noindex={noindex} canonical={noindex ? withParams('/kody-rabatowe/', { typ, strona: page }) : '/kody-rabatowe/'} pageType="coupons">
+  <main><div class="km-container">
+    <Breadcrumbs site={s.siteUrl} items={[[t.coupons.title, '']]} />
+    <h1 class="km-page-title">Kupony rabatowe i kody rabatowe</h1>
+    <p class="km-intro-text">{t.coupons.intro}</p>
+    <div class="km-filter-bar">
+      <a href="/kody-rabatowe/" class={!typ ? 'active' : undefined}>{t.coupons.filters.all}</a>
+      <a href="/kody-rabatowe/?typ=kod" class={typ === 'kod' ? 'active' : undefined} rel="nofollow">{t.coupons.filters.kod}</a>
+      <a href="/kody-rabatowe/?typ=zlava" class={typ === 'zlava' ? 'active' : undefined} rel="nofollow">{t.coupons.filters.zlava}</a>
+    </div>
+    <div class="km-coupons-layout">
+      <div class="km-coupons-main">
+        {offers.length ? <div class="km-coupon-list">{offers.map((o) => <CouponRow offer={o} now={s.now} placement="coupons_list" />)}</div> : (
+          <div class="km-coupon-list-item km-coupon-empty"><div class="km-coupon-list-content"><h3>{t.coupons.empty}</h3></div></div>
+        )}
+        <Pagination current={page ?? 1} total={pages} href={(p) => withParams('/kody-rabatowe/', { typ, strona: p })} />
+      </div>
+      <aside class="km-sidebar">
+        {popular.length > 0 && (
+          <div class="km-sidebar-box">
+            <h3>Poszukiwane kody promocyjne</h3>
+            <ul class="km-sidebar-list">{popular.map((p) => <li><a href={`/sklep/${p.slug}/`}>{p.name} kod promocyjny <span class="count">{p.active}</span></a></li>)}</ul>
+          </div>
+        )}
+        {cats.length > 0 && (
+          <div class="km-sidebar-box">
+            <h3>{t.categories.title}</h3>
+            <ul class="km-sidebar-list">{cats.filter((c) => !c.hidden && c.active > 0).map((c) => <li><a href={`/kategoria/${c.slug}/`}>{c.name} <span class="count">{c.active}</span></a></li>)}</ul>
+          </div>
+        )}
+      </aside>
+    </div>
+    <section class="km-section">
+      <div class="km-seo-block">
+        <h2>Kody promocyjne i kupony rabatowe do zakupów online</h2>
+        <p>Na tej stronie znajdziesz przegląd aktualnych kodów promocyjnych, kuponów rabatowych i ofert promocyjnych polskich sklepów internetowych. Kod promocyjny zwykle wystarczy skopiować, przejść do sklepu i wkleić go w koszyku w polu „Kod rabatowy”, „Kod promocyjny”, „Kupon” lub „Voucher”.</p>
+      </div>
+    </section>
+    <section class="km-section"><div class="km-section-header"><h2>{t.home.faq}</h2></div><Faq items={faq} /></section>
+  </div></main>
+</Base>
+)}

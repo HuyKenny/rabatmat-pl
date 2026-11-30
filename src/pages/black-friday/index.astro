@@ -1,0 +1,55 @@
+---
+/** Evergreen Black Friday hub (port of page-tpl_blackfriday.php + bf-status.php): computed dates, stores with offers, editor notes. */
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Faq from '../../components/Faq.astro';
+import { t } from '../../i18n/pl';
+import { popularStores, site } from '../../lib/server/site';
+import { plural } from '../../lib/core/text';
+import { partsInTz } from '../../lib/core/dates';
+import CouponRow from '../../components/CouponRow.astro';
+
+const s = site();
+const p = partsInTz(s.now * 1000, 'Europe/Warsaw');
+/** Black Friday = Friday after the fourth Thursday of November. */
+function bf(year: number): Date {
+  const nov1 = new Date(Date.UTC(year, 10, 1));
+  const firstThu = 1 + ((4 - nov1.getUTCDay() + 7) % 7);
+  return new Date(Date.UTC(year, 10, firstThu + 21 + 1));
+}
+let year = p.y;
+if (Date.UTC(p.y, p.m - 1, p.d) > bf(p.y).getTime() + 3 * 86_400_000) year++;
+const day = bf(year);
+const cyber = new Date(day.getTime() + 3 * 86_400_000);
+const fmt = (d: Date) => `${d.getUTCDate()}. ${d.getUTCMonth() + 1}. ${d.getUTCFullYear()}`;
+const notes = await s.repo.settingJson<Record<string, string>>('bf_status_json', {});
+const stores = await popularStores(s, 90, false);
+// live offers that themselves say Black Friday / Black Weeks / Cyber Monday (titles from the networks or shop sites, nothing written by us)
+const bfOffers = await s.repo.offers(`(o.title LIKE '%black friday%' OR o.title LIKE '%black week%' OR o.title LIKE '%cyber monday%' OR o.title LIKE '%black days%') AND s.kind != 'casino'`, [], 40);
+const faq = [
+  { q: `Jaki jest termin Black Friday ${year} w Polsce?`, a: `Black Friday ${year} wypada w piątek ${fmt(day)}, Cyber Monday w poniedziałek ${fmt(cyber)}.` },
+  { q: 'Jak przygotować się na Black Friday?', a: 'Z wyprzedzeniem zrób listę rzeczy, których naprawdę potrzebujesz, i obserwuj zwykłą cenę produktu przez kilka tygodni. Sprawdź warunki dostawy i zwrotów oraz to, czy sklep nie oferuje też kodu rabatowego.' },
+  { q: `Kiedy jest Black Friday ${year}?`, a: `Black Friday ${year} przypada na piątek ${fmt(day)}. Cyber Monday następuje w poniedziałek ${fmt(cyber)}.` },
+  { q: 'Czy sklepy zaczynają promocje wcześniej?', a: 'Wiele sklepów internetowych uruchamia promocje już kilka dni lub tygodni przed samym piątkiem. Konkretne terminy podajemy przy sklepach, gdy sklep je opublikuje.' },
+  { q: 'Czy kupony obowiązują także podczas Black Friday?', a: 'Zależy to od warunków sklepu. Niektórych kodów nie można łączyć z innymi rabatami — przed zakupem sprawdź warunki w koszyku.' },
+];
+---
+<Base title={`Black Friday ${year} w Polsce: piątek ${day.getUTCDate()}.${day.getUTCMonth() + 1}. – promocje sklepów`} description={`Black Friday ${year} w Polsce wypada w piątek ${fmt(day)}, Cyber Monday w poniedziałek ${fmt(cyber)}.${bfOffers.length ? ` ${bfOffers.length} ${plural(bfOffers.length, 'promocja', 'promocje', 'promocji')} sklepów już trwa.` : ''} Przegląd rabatów i kuponów polskich sklepów internetowych.`} pageType="bf">
+  <main><div class="km-container">
+    <Breadcrumbs site={s.siteUrl} items={[[t.bf.title(year), '']]} />
+    <div class="km-store-header"><div class="km-store-header-info"><h1>{t.bf.h1(year)}</h1><p class="km-store-intro">{t.bf.date(fmt(day))}. {t.bf.cyber(fmt(cyber))}.</p><p class="km-store-intro">{t.bf.intro}</p></div></div>
+    {bfOffers.length > 0 && (
+      <section class="km-section">
+        <h2>Promocje Black Friday, które już trwają</h2>
+        <div class="km-coupon-list">{bfOffers.map((o) => <CouponRow offer={o} now={s.now} placement="bf_hub" />)}</div>
+      </section>
+    )}
+    {stores.length > 0 && (
+      <section class="km-section">
+        <h2>{t.bf.stores}</h2>
+        <div class="km-cat-stores-list">{stores.map((st) => <a class="km-cat-store-chip" href={`/sklep/${st.slug}/`}>{`Black Friday ${st.name}`}{notes[String(st.id)] ? ` — ${notes[String(st.id)]}` : ''}</a>)}</div>
+      </section>
+    )}
+    <section class="km-store-faq"><h2>Częste pytania o Black Friday</h2><Faq items={faq} /></section>
+  </div></main>
+</Base>

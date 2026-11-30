@@ -1,0 +1,598 @@
+{
+ "info": {
+  "offers": [
+   {
+    "id": 1987,
+    "title": "Nakupujzdravo.pl",
+    "image": "https://s3.eu-central-1.amazonaws.com/storage.scaleo.io/offers/img6a67709c98323.png",
+    "currency": "PLN",
+    "aff_epc": "23.30",
+    "ar": "100.00",
+    "cr": "20.00",
+    "traffic_types_selected": "[{\"id\":\"1\",\"title\":\"Cashbacks\"},{\"id\":\"4\",\"title\":\"Social Media\"},{\"id\":\"7\",\"title\":\"Display\"},{\"id\":\"8\",\"title\":\"Influencer\"},{\"id\":\"9\",\"title\":\"Coupon website\"},{\"id\":\"12\",\"title\":\"Content website\"},{\"id\":\"19\",\"title\":\"Discount website\"},{\"id\":\"20\",\"title\":\"Comparator and search engine\"},{\"id\":\"23\",\"title\":\"Loyalty programme\"},{\"id\":\"43\",\"title\":\"Paid Social Media\"},{\"id\":\"44\",\"title\":\"Incentive\"},{\"id\":\"46\",\"title\":\"Browser extension\"}]",
+    "targeting": {
+     "geo": {
+      "allowed": "Slovakia",
+      "denied": ""
+     },
+     "extended_targeting": []
+    },
+    "links": [
+     {
+      "id": 1560,
+      "title": "Default Landing Page",
+      "preview": "https://www.nakupujzdravo.pl/"
+     }
+    ],
+    "visible_type_selected": "[{'availability': 'pending'}]",
+    "categories": [
+     {
+      "id": 41,
+      "title": "Electronics"
+     },
+     {
+      "id": 9,
+      "title": "Health & Beauty"
+     },
+     {
+      "id": 38,
+      "title": "Other"
+     }
+    ]
+   },
+   {
+    "id": 1975,
+    "title": "Puccini PL",
+    "image": "https://s3.eu-central-1.amazonaws.com/storage.scaleo.io/offers/img6a292f4a67d1e.png",
+    "currency": "PLN",
+    "aff_epc": "0.00",
+    "ar": "0.00",
+    "cr": "0.00",
+    "traffic_types_selected": "[{\"id\":\"1\",\"title\":\"Cashbacks\"},{\"id\":\"4\",\"title\":\"Social Media\"},{\"id\":\"8\",\"title\":\"Influencer\"},{\"id\":\"9\",\"title\":\"Coupon website\"},{\"id\":\"12\",\"title\":\"Content website\"},{\"id\":\"19\",\"title\":\"Discount website\"},{\"id\":\"20\",\"title\":\"Comparator and search engine\"},{\"id\":\"23\",\"title\":\"Loyalty programme\"},{\"id\":\"1006\",\"title\":\"Email\"}]",
+    "targeting": {
+     "geo": {
+      "allowed": "Slovakia",
+      "denied": ""
+     },
+     "extended_targeting": []
+    },
+    "links": [
+     {
+      "id": 1545,
+      "title": "Default Landing Page",
+      "preview": "https://puccini.pl/"
+     }
+    ],
+    "visible_type_selected": [
+     {
+      "id": 2,
+      "title": "By Request",
+      "requests": [],
+      "availability": ""
+     }
+    ],
+    "categories": [
+     {
+      "id": 35,
+      "title": "Fashion"
+     },
+     {
+      "id": 1,
+      "title": "Travel"
+     }
+    ]
+   },
+   {
+    "id": 1959,
+    "title": "Aktuality PL",
+    "image": "https://s3.eu-central-1.amazonaws.com/storage.scaleo.io/offers/img69cb6ae79aa16.png",
+    "currency": "PLN",
+    "aff_epc": "0.00",
+    "ar": "0.00",
+    "cr": "0.00",
+    "traffic_types_selected": "[{\"id\":\"1\",\"title\":\"Cashbacks\"},{\"id\":\"2\",\"title\":\"Emails\"},{\"id\":\"4\",\"title\":\"Social Media\"},{\"id\":\"7\",\"title\":\"Display\"},{\"id\":\"8\",\"title\":\"Influencer\"},{\"id\":\"9\",\"title\":\"Coupon website\"},{\"id\":\"10\",\"title\":\"Native\"},{\"id\":\"12\",\"title\":\"Content website\"},{\"id\":\"15\",\"title\":\"Push notification\"},{\"id\":\"19\",\"title\":\"Discount website\"},{\"id\":\"23\",\"title\":\"Loyalty programme\"},{\"id\":\"46\",\"title\":\"Browser extension\"}]",
+    "targeting": {
+     "geo": {
+      "allowed": "Slovakia",
+      "denied": ""
+     },
+     "extended_targeting": []
+    },
+    "links": [
+     {
+      "id": 1509,
+      "title": "Default Landing Page",
+      "preview": "https://www.aktuality.pl/navyse/"
+     }
+    ],
+    "visible_type_selected": [
+     {
+      "id": 2,
+      "title": "By Request",
+      "requests": [],
+      "availability": ""
+     }
+    ],
+    "categories": [
+     {
+      "id": 38,
+      "title": "Other"
+     }
+    ]
+   },
+   {
+    "id": 1955,
+    "title": "ePenta PL",
+    "image": "https://s3.eu-central-1.amazonaws.com/storage.scaleo.io/offers/img69c55ac0e4a8a.png",
+    "currency": "PLN",
+    "aff_epc": "4.93",
+    "ar": "25.00",
+    "cr": "8.82",
+    "traffic_types_selected": "[{\"id\":\"1\",\"title\":\"Cashbacks\"},{\"id\":\"4\",\"title\":\"Social Media\"},{\"id\":\"7\",\"title\":\"Display\"},{\"id\":\"8\",\"title\":\"Influencer\"},{\"id\":\"12\",\"title\":\"Content website\"},{\"id\":\"20\",\"title\":\"Comparator and search engine\"},{\"id\":\"23\",\"title\":\"Loyalty programme\"},{\"id\":\"43\",\"title\":\"Paid Social Media\"},{\"id\":\"44\",\"title\":\"Incentive\"},{\"id\":\"46\",\"title\":\"Browser extension\"}]",
+    "targeting": {
+     "geo": {
+      "allowed": "Slovakia",
+      "denied": ""
+     },
+     "extended_targeting": []
+    },
+    "links": [
+     {
+      "id": 1503,
+      "title": "Default Landing Page",
+      "preview": "https://www.epenta.pl/"
+     }
+    ],
+    "visible_type_selected": [
+     {
+      "id": 2,
+      "title": "By Request",
+      "requests": [],
+      "availability": ""
+     }
+    ],
+    "categories": [
+     {
+      "id": 41,
+      "title": "Electronics"
+     },
+     {
+      "id": 17,
+      "title": "Home & Garden"
+     },
+     {
+      "id": 37,
+      "title": "Kids & Toys"
+     },
+     {
+      "id": 38,
+      "title": "Other"
+     }
+    ]
+   },
+   {
+    "id": 1926,
+    "title": " Merkury Market PL",
+    "image": "https://s3.eu-central-1.amazonaws.com/storage.scaleo.io/offers/img692056b0c0a35.png",
+    "currency": "PLN",
+    "aff_epc": "0.00",
+    "ar": "0.00",
+    "cr": "0.00",
+    "traffic_types_selected": "[{\"id\":\"1\",\"title\":\"Cashbacks\"},{\"id\":\"4\",\"title\":\"Social Media\"},{\"id\":\"8\",\"title\":\"Influencer\"},{\"id\":\"9\",\"title\":\"Coupon website\"},{\"id\":\"10\",\"title\":\"Native\"},{\"id\":\"12\",\"title\":\"Content website\"},{\"id\":\"19\",\"title\":\"Discount website\"},{\"id\":\"20\",\"title\":\"Comparator and search engine\"}]",
+    "targeting": {
+     "geo": {
+      "allowed": "",
+      "denied": ""
+     },
+     "extended_targeting": []
+    },
+    "links": [
+     {
+      "id": 1439,
+      "title": "Default Landing Page",
+      "preview": "https://www.merkurymarket.pl/"
+     }
+    ],
+    "visible_type_selected": [
+     {
+      "id": 2,
+      "title": "By Request",
+      "requests": [],
+      "availability": ""
+     }
+    ],
+    "categories": [
+     {
+      "id": 17,
+      "title": "Home & Garden"
+     },
+     {
+      "id": 38,
+      "title": "Other"
+     }
+    ]
+   },
+   {
+    "id": 1909,
+    "title": "Adidas.pl - cashback",
+    "image": "https://s3.eu-central-1.amazonaws.com/storage.scaleo.io/offers/img68c993b13bdc4.png",
+    "currency": "PLN",
+    "aff_epc": "0.00",
+    "ar": "0.00",
+    "cr": "0.00",
+    "traffic_types_selected": "[{\"id\":\"1\",\"title\":\"Cashbacks\"},{\"id\":\"46\",\"title\":\"Browser extension\"}]",
+    "targeting": {
+     "geo": {
+      "allowed": "Slovakia",
+      "denied": ""
+     },
+     "extended_targeting": []
+    },
+    "links": [
+     {
+      "id": 1404,
+      "title": "Default Landing Page",
+      "preview": "https://www.adidas.pl/"
+     }
+    ],
+    "visible_type_selected": [
+     {
+      "id": 2,
+      "title": "By Request",
+      "requests": [],
+      "availability": ""
+     }
+    ],
+    "categories": [
+     {
+      "id": 35,
+      "title": "Fashion"
+     }
+    ]
+   },
+   {
+    "id": 2008,
+    "title": "Shop.Telly.cz",
+    "advertiser_id": 834,
+    "image": "https://s3.eu-central-1.amazonaws.com/storage.scaleo.io/offers/img6ac3652e46387.png",
+    "gt_included_ids": "",
+    "gt_excluded_ids": "",
+    "is_featured": 0,
+    "timezone": "Europe/Prague",
+    "currency": "CZK",
+    "aff_epc": "0.00",
+    "ar": "0.00",
+    "cr": "0.00",
+    "visible_type": 2,
+    "ask_approval_questions": 1,
+    "tracking_domain_id": 3,
+    "traffic_types_selected": "[{\"id\":\"1\",\"title\":\"Cashbacks\"},{\"id\":\"2\",\"title\":\"Emails\"},{\"id\":\"4\",\"title\":\"Social Media\"},{\"id\":\"7\",\"title\":\"Display\"},{\"id\":\"8\",\"title\":\"Influencer\"},{\"id\":\"9\",\"title\":\"Coupon website\"},{\"id\":\"12\",\"title\":\"Content website\"},{\"id\":\"19\",\"title\":\"Discount website\"},{\"id\":\"20\",\"title\":\"Comparator and search engine\"},{\"id\":\"23\",\"title\":\"Loyalty programme\"},{\"id\":\"43\",\"title\":\"Paid Social Media\"},{\"id\":\"44\",\"title\":\"Incentive\"},{\"id\":\"46\",\"title\":\"Browser extension\"}]",
+    "traffic_types": "1,2,4,7,8,9,12,19,20,23,43,44,46",
+    "tracking_domain": "{\"id\":3,\"domain\":\"https://tracking.affiliateport.eu\"}",
+    "targeting": {
+     "geo": {
+      "allowed": "",
+      "denied": ""
+     },
+     "extended_targeting": []
+    },
+    "geo": {
+     "allowed": [],
+     "denied": []
+    },
+    "creatives_count": 0,
+    "links_count": 0,
+    "links": [
+     {
+      "id": 1585,
+      "title": "Default Landing Page",
+      "type": 1,
+      "url": "https://shop.telly.cz/",
+      "preview": "https://shop.telly.cz/",
+      "visible_to_all_affiliates": 1,
+      "visible_to_specific_affiliates_only": "",
+      "geo_allowed": "",
+      "geo_denied": "",
+      "rules": [
+       [
+        [
+         "title",
+         "offer_id",
+         "status"
+        ],
+        "required"
+       ],
+       [
+        [
+         "type",
+         "percent",
+         "status",
+         "offer_id",
+         "created",
+         "updated",
+         "visible_to_all_affiliates"
+        ],
+        "integer"
+       ],
+       [
+        [
+         "url",
+         "preview",
+         "visible_to_specific_affiliates_only",
+         "geo_allowed",
+         "geo_denied",
+         "rules",
+         "language"
+        ],
+        "string"
+       ],
+       {
+        "0": [
+         "url",
+         "preview",
+         "visible_to_specific_affiliates_only",
+         "geo_allowed",
+         "geo_denied",
+         "rules"
+        ],
+        "1": "default",
+        "value": ""
+       },
+       {
+        "0": [
+         "title"
+        ],
+        "1": "string",
+        "max": 128
+       },
+       {
+        "0": [
+         "type"
+        ],
+        "1": "unique",
+        "targetAttribute": [
+         "offer_id",
+         "type"
+        ],
+        "message": "This url type already exists for current offer.",
+        "filter": [
+         "<>",
+         "type",
+         [
+          3,
+          4
+         ]
+        ]
+       },
+       [
+        [
+         "id"
+        ],
+        "safe"
+       ],
+       {
+        "0": [
+         "language"
+        ],
+        "1": "exist",
+        "targetClass": "common\\models\\Locales",
+        "targetAttribute": "code",
+        "on": [
+         "create",
+         "update"
+        ]
+       }
+      ],
+      "percent": 0,
+      "status": 1,
+      "offer_id": 2008,
+      "created": 1791190319,
+      "updated": 1791191188,
+      "type_selected": "[{\"id\":1,\"title\":\"Default\"}]"
+     }
+    ],
+    "visible_type_selected": [
+     {
+      "id": 2,
+      "title": "By Request",
+      "requests": [
+       {
+        "id": 29353,
+        "offer_id": 2008,
+        "affiliate_id": 5453,
+        "status": 1,
+        "additional_info": "kuponmat.cz",
+        "created": 1791795440,
+        "updated": 1791799192
+       }
+      ],
+      "availability": "approved"
+     }
+    ],
+    "categories": [
+     {
+      "id": 14,
+      "title": "Entertainment"
+     }
+    ],
+    "tracking_link": "https://tracking.affiliateport.eu/click?o=2008&a=5453"
+   },
+   {
+    "id": 2004,
+    "title": "Lacoste CZ",
+    "advertiser_id": 862,
+    "image": "https://s3.eu-central-1.amazonaws.com/storage.scaleo.io/offers/img6abb6bd1da3e2.png",
+    "gt_included_ids": "3077311",
+    "gt_excluded_ids": "",
+    "is_featured": 0,
+    "timezone": "Europe/Prague",
+    "currency": "CZK",
+    "aff_epc": "0.00",
+    "ar": "0.00",
+    "cr": "0.00",
+    "visible_type": 2,
+    "ask_approval_questions": 1,
+    "tracking_domain_id": 3,
+    "traffic_types_selected": "[{\"id\":\"1\",\"title\":\"Cashbacks\"},{\"id\":\"2\",\"title\":\"Emails\"},{\"id\":\"4\",\"title\":\"Social Media\"},{\"id\":\"7\",\"title\":\"Display\"},{\"id\":\"9\",\"title\":\"Coupon website\"},{\"id\":\"10\",\"title\":\"Native\"},{\"id\":\"12\",\"title\":\"Content website\"},{\"id\":\"17\",\"title\":\"Retargeting\"},{\"id\":\"19\",\"title\":\"Discount website\"},{\"id\":\"20\",\"title\":\"Comparator and search engine\"},{\"id\":\"23\",\"title\":\"Loyalty programme\"},{\"id\":\"46\",\"title\":\"Browser extension\"}]",
+    "traffic_types": "1,2,4,7,9,10,12,17,19,20,23,46",
+    "tracking_domain": "{\"id\":3,\"domain\":\"https://tracking.affiliateport.eu\"}",
+    "targeting": {
+     "geo": {
+      "allowed": "Czech Republic",
+      "denied": ""
+     },
+     "extended_targeting": []
+    },
+    "geo": {
+     "allowed": [
+      {
+       "code": "CZ",
+       "country_title": "Czech Republic",
+       "id": 3077311,
+       "region_title": "",
+       "title": "Czech Republic",
+       "is_country": true
+      }
+     ],
+     "denied": []
+    },
+    "creatives_count": 0,
+    "links_count": 0,
+    "links": [
+     {
+      "id": 1581,
+      "title": "Default Landing Page",
+      "type": 1,
+      "url": "https://www.lacoste.cz/",
+      "preview": "https://www.lacoste.cz/",
+      "visible_to_all_affiliates": 1,
+      "visible_to_specific_affiliates_only": "",
+      "geo_allowed": "",
+      "geo_denied": "",
+      "rules": [
+       [
+        [
+         "title",
+         "offer_id",
+         "status"
+        ],
+        "required"
+       ],
+       [
+        [
+         "type",
+         "percent",
+         "status",
+         "offer_id",
+         "created",
+         "updated",
+         "visible_to_all_affiliates"
+        ],
+        "integer"
+       ],
+       [
+        [
+         "url",
+         "preview",
+         "visible_to_specific_affiliates_only",
+         "geo_allowed",
+         "geo_denied",
+         "rules",
+         "language"
+        ],
+        "string"
+       ],
+       {
+        "0": [
+         "url",
+         "preview",
+         "visible_to_specific_affiliates_only",
+         "geo_allowed",
+         "geo_denied",
+         "rules"
+        ],
+        "1": "default",
+        "value": ""
+       },
+       {
+        "0": [
+         "title"
+        ],
+        "1": "string",
+        "max": 128
+       },
+       {
+        "0": [
+         "type"
+        ],
+        "1": "unique",
+        "targetAttribute": [
+         "offer_id",
+         "type"
+        ],
+        "message": "This url type already exists for current offer.",
+        "filter": [
+         "<>",
+         "type",
+         [
+          3,
+          4
+         ]
+        ]
+       },
+       [
+        [
+         "id"
+        ],
+        "safe"
+       ],
+       {
+        "0": [
+         "language"
+        ],
+        "1": "exist",
+        "targetClass": "common\\models\\Locales",
+        "targetAttribute": "code",
+        "on": [
+         "create",
+         "update"
+        ]
+       }
+      ],
+      "percent": 0,
+      "status": 1,
+      "offer_id": 2004,
+      "created": 1790667629,
+      "updated": 1790668218,
+      "type_selected": "[{\"id\":1,\"title\":\"Default\"}]"
+     }
+    ],
+    "visible_type_selected": [
+     {
+      "id": 2,
+      "title": "By Request",
+      "requests": [
+       {
+        "id": 29354,
+        "offer_id": 2004,
+        "affiliate_id": 5453,
+        "status": 1,
+        "additional_info": "kuponmat.cz",
+        "created": 1791795454,
+        "updated": 1791799192
+       }
+      ],
+      "availability": "approved"
+     }
+    ],
+    "categories": [
+     {
+      "id": 35,
+      "title": "Fashion"
+     }
+    ],
+    "tracking_link": "https://tracking.affiliateport.eu/click?o=2004&a=5453"
+   }
+  ]
+ }
+}

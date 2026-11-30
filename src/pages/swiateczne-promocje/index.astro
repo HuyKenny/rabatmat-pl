@@ -1,0 +1,42 @@
+---
+/** Christmas hub: live offers whose own titles mention Christmas / Mikołajki / adwent. Noindex until >= 3 such offers exist. */
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Faq from '../../components/Faq.astro';
+import CouponRow from '../../components/CouponRow.astro';
+import { popularStores, site } from '../../lib/server/site';
+import { plural } from '../../lib/core/text';
+import { partsInTz } from '../../lib/core/dates';
+
+const s = site();
+const p = partsInTz(s.now * 1000, 'Europe/Warsaw');
+const year = p.m === 12 && p.d > 26 ? p.y + 1 : p.y;
+const offers = await s.repo.offers(`(o.search_norm LIKE '%swiat%' OR o.search_norm LIKE '%bozonarodzen%' OR o.search_norm LIKE '%mikolaj%' OR o.search_norm LIKE '%adwent%' OR o.search_norm LIKE '%christmas%' OR o.search_norm LIKE '%xmas%') AND s.kind != 'casino'`, [], 60);
+const stores = await popularStores(s, 40, false);
+const faq = [
+  { q: 'Gdzie znajdę świąteczne promocje?', a: 'Na tej stronie zbieramy promocje, które sklepy same oznaczają jako świąteczne, mikołajkowe lub adwentowe. Przy każdej ofercie znajdziesz link do sklepu.' },
+  { q: 'Kiedy zamawiać prezenty świąteczne?', a: 'Im wcześniej, tym lepiej. Czas dostawy przed świętami się wydłuża, dlatego sprawdź na stronie sklepu ostatni termin zamówienia z dostawą przed Bożym Narodzeniem.' },
+  { q: 'Czy kod rabatowy można łączyć ze świąteczną promocją?', a: 'Zależy od sklepu. Warunki łączenia znajdziesz przy ofercie lub w koszyku.' },
+  { q: 'Czy kody obowiązują także na karty podarunkowe?', a: 'Często nie. Sklepy zwykle wyłączają niektóre produkty z rabatów, dlatego sprawdź warunki konkretnej promocji.' },
+];
+---
+<Base title={`Świąteczne promocje ${year}: oferty sklepów na prezenty`} description={`Świąteczne promocje ${year} w Polsce.${offers.length ? ` ${offers.length} ${plural(offers.length, 'oferta', 'oferty', 'ofert')} sklepów o tematyce świątecznej.` : ''} Przegląd kuponów i promocji polskich sklepów internetowych na prezenty.`} noindex={offers.length < 3} pageType="other">
+  <main><div class="km-container">
+    <Breadcrumbs site={s.siteUrl} items={[[`Świąteczne promocje ${year}`, '']]} />
+    <div class="km-store-header"><div class="km-store-header-info"><h1>Świąteczne promocje {year}</h1><p class="km-store-intro">Promocje i kupony polskich sklepów internetowych, które sklepy oznaczają jako świąteczne, mikołajkowe lub adwentowe. Ważność i warunki sprawdź przy zamówieniu.</p></div></div>
+    {offers.length > 0 && (
+      <section class="km-section">
+        <h2>Promocje świąteczne</h2>
+        <div class="km-coupon-list">{offers.map((o) => <CouponRow offer={o} now={s.now} placement="xmas_hub" />)}</div>
+      </section>
+    )}
+    <p class="km-store-intro">Zobacz też <a href="/black-friday/">Black Friday</a>, <a href="/cyber-monday/">Cyber Monday</a> i <a href="/darmowa-dostawa/">darmową dostawę</a>.</p>
+    {stores.length > 0 && (
+      <section class="km-section">
+        <h2>Sklepy z prezentami, których rabaty śledzimy</h2>
+        <div class="km-cat-stores-list">{stores.map((st) => <a class="km-cat-store-chip" href={`/sklep/${st.slug}/`}>{`Kod rabatowy ${st.name}`}</a>)}</div>
+      </section>
+    )}
+    <section class="km-store-faq"><h2>Częste pytania o świąteczne promocje</h2><Faq items={faq} /></section>
+  </div></main>
+</Base>

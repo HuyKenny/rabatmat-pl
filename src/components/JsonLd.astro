@@ -1,0 +1,6 @@
+---
+import { jsonLdString } from '../lib/core/jsonld';
+interface Props { data: unknown }
+const json = jsonLdString(Astro.props.data);
+---
+<script type="application/ld+json" set:html={json} is:inline></script>

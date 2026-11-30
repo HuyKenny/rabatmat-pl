@@ -1,0 +1,19 @@
+---
+/** Promocje według produktu hub (port of page-tpl_akce.php hub): products with current flyer prices. */
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { t } from '../../i18n/pl';
+import { site } from '../../lib/server/site';
+import { formatPln } from '../../lib/core/money';
+const s = site();
+const products = await s.repo.productHub();
+---
+<Base title={`${t.products.h1}${t.seo.suffix}`} description={t.products.intro} noindex={products.length < 3} pageType="products">
+  <main><div class="km-container">
+    <Breadcrumbs site={s.siteUrl} items={[[t.products.title, '']]} />
+    <div class="km-letak-obchod-header"><h1>{t.products.h1}</h1><p class="km-store-intro">{t.products.intro}</p></div>
+    {products.length ? (
+      <div class="km-store-chips">{products.map((p) => <a class="km-cat-store-chip" href={`/promocje/${p.product_slug}/`}>{p.product_name} <small>od {formatPln(p.min_price)}</small></a>)}</div>
+    ) : <p class="km-letak-prazdny">{t.products.empty}</p>}
+  </div></main>
+</Base>

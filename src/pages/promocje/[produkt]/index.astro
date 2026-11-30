@@ -1,0 +1,39 @@
+---
+/** Product deals from flyers (port of page-tpl_akce.php detail). Fewer than 3 items → noindex (CZ rule). */
+import Base from '../../../layouts/Base.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import NotFound from '../../../components/NotFound.astro';
+import { t } from '../../../i18n/pl';
+import { site } from '../../../lib/server/site';
+import { formatPln } from '../../../lib/core/money';
+import { ymdToPl } from '../../../lib/core/dates';
+const s = site();
+const slug = Astro.params.produkt ?? '';
+const deals = /^[a-z0-9-]{1,90}$/.test(slug) ? await s.repo.productDeals(slug) : [];
+if (!deals.length) Astro.response.status = 404;
+const name = deals[0]?.product_name ?? '';
+---
+{!deals.length ? <NotFound /> : (
+<Base title={`${t.products.product(name)}${t.seo.suffix}`} description={`${name}: ${deals.length} aktualnych cen z gazetek, najtaniej ${formatPln(deals[0]!.price_minor)}.`} noindex={deals.length < 3} pageType="products">
+  <main><div class="km-container">
+    <Breadcrumbs site={s.siteUrl} items={[[t.products.title, '/promocje/'], [name, '']]} />
+    <div class="km-letak-obchod-header"><h1>{t.products.product(name)}</h1><p class="km-store-intro">{t.products.intro}</p></div>
+    <div class="km-akce-tabulka-wrap km-table-wrap">
+      <table class="km-akce-tabulka km-table">
+        <thead><tr><th scope="col">{t.products.table.chain}</th><th scope="col">{t.products.table.price}</th><th scope="col">{t.products.table.old}</th><th scope="col">{t.products.table.unit}</th><th scope="col">{t.products.table.validity}</th></tr></thead>
+        <tbody>
+          {deals.map((d) => (
+            <tr>
+              <td>{d.flyer_slug ? <a href={`/gazetka/${d.flyer_slug}/`}>{d.chain_name}</a> : d.chain_name}</td>
+              <td class="num">{formatPln(d.price_minor)}</td>
+              <td class="old">{d.old_price_minor ? formatPln(d.old_price_minor) : '—'}</td>
+              <td>{d.unit ?? '—'}</td>
+              <td>{ymdToPl(d.valid_from)} – {ymdToPl(d.valid_to)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div></main>
+</Base>
+)}

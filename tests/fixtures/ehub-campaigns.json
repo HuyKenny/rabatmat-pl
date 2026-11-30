@@ -1,0 +1,899 @@
+{
+ "campaigns": [
+  {
+   "id": "3e7fbf19",
+   "name": "Ariete.cz",
+   "logoUrl": "https://doc.ehub.cz/files/c_3e7fbf19_logo.png",
+   "web": "https://www.ariete.cz/",
+   "country": "CZ",
+   "categories": [
+    {
+     "id": 8,
+     "name": "Elektro a příslušenství"
+    },
+    {
+     "id": 5,
+     "name": "Dům a zahrada"
+    }
+   ],
+   "commissionGroups": [
+    {
+     "name": "Cashback + Kupón",
+     "status": null,
+     "commissions": [
+      {
+       "commissionType": "PPS",
+       "valueType": "%",
+       "value": 3.0
+      }
+     ]
+    },
+    {
+     "name": "Default commission group",
+     "status": "approved",
+     "commissions": [
+      {
+       "commissionType": "PPS",
+       "valueType": "%",
+       "value": 4.8
+      }
+     ]
+    },
+    {
+     "name": "Influenceři",
+     "status": null,
+     "commissions": [
+      {
+       "commissionType": "PPS",
+       "valueType": "%",
+       "value": 10.0
+      }
+     ]
+    }
+   ],
+   "restrictions": [
+    {
+     "name": "Emailing bez předchozího schválení",
+     "description": "Partneři nesmí rozeslat emailing bez předchozího souhlasu inzerenta nebo sítě, pokud se nejedná o pravidelný emailing s obecnou nabídkou 3 a více inzerentů či značek najednou, s jehož zasíláním uživatelé (adresáti) vyjádřili souhlas. Jakákoliv forma spamu je zakázána.",
+     "note": null
+    },
+    {
+     "name": "Klamavá reklama",
+     "description": "Partneři nesmí používat názvy domén či subdomény, které obsahují v jakékoli podobě brand inzerenta, bez jeho souhlasu. Partneři nesmí připravovat webové stránky, v jejichž rámci se nachází webová stránka nebo webové stránky řešené tak, že existuje nebezpečí záměny s webovou stránkou inzerenta. Partneři nesmí zakládat profily, stránky a skupiny na sociální sítích obsahující v názvu brand inzerenta, bez jeho souhlasu. Dále nesmí používat smyšlené a neexistující slevové kupóny či akce ani jinou formu spamu.",
+     "note": null
+    },
+    {
+     "name": "PPC na klíčová slova (vč. brandu) a přímá arbitráž",
+     "description": "Partneři nesmí inzerovat na brand inzerenta, jakékoliv jeho překlepové varianty a další definovaná klíčová slova v placených výsledcích vyhledávání a na sociálních sítích. A zároveň nesmí využívat inzerci v placených výsledcích vyhledávání a na sociálních sítích, která povede přímo na web inzerenta. Pokud partner chce využívat PPC, tak musí tuto návštěvnost směřovat na svůj web.",
+     "note": "Ariete.cz, Ariete"
+    }
+   ],
+   "restrictedWords": "Ariete.cz, Ariete",
+   "averageAmount": 878.33,
+   "cookieLifetime": 30,
+   "maxApprovalInterval": 50,
+   "tracking": "advanced",
+   "domainTracking": true,
+   "hasFeed": true,
+   "defaultLink": "https://ehub.cz/system/scripts/click.php?a_aid=TESTAID&a_bid=ffcf2387"
+  },
+  {
+   "id": "a303ed32",
+   "name": "DramRoom.cz",
+   "logoUrl": "https://doc.ehub.cz/files/c_a303ed32_logo.png",
+   "web": "https://www.dramroom.cz/",
+   "country": "CZ",
+   "categories": [
+    {
+     "id": 11,
+     "name": "Dárky a alkohol"
+    }
+   ],
+   "commissionGroups": [
+    {
+     "name": "Default commission group",
+     "status": "approved",
+     "commissions": [
+      {
+       "commissionType": "PPS",
+       "valueType": "%",
+       "value": 4.5
+      }
+     ]
+    }
+   ],
+   "restrictions": [
+    {
+     "name": "Emailing bez předchozího schválení",
+     "description": "Partneři nesmí rozeslat emailing bez předchozího souhlasu inzerenta nebo sítě, pokud se nejedná o pravidelný emailing s obecnou nabídkou 3 a více inzerentů či značek najednou, s jehož zasíláním uživatelé (adresáti) vyjádřili souhlas. Jakákoliv forma spamu je zakázána.",
+     "note": null
+    },
+    {
+     "name": "Klamavá reklama",
+     "description": "Partneři nesmí používat názvy domén či subdomény, které obsahují v jakékoli podobě brand inzerenta, bez jeho souhlasu. Partneři nesmí připravovat webové stránky, v jejichž rámci se nachází webová stránka nebo webové stránky řešené tak, že existuje nebezpečí záměny s webovou stránkou inzerenta. Partneři nesmí zakládat profily, stránky a skupiny na sociální sítích obsahující v názvu brand inzerenta, bez jeho souhlasu. Dále nesmí používat smyšlené a neexistující slevové kupóny či akce ani jinou formu spamu.",
+     "note": null
+    },
+    {
+     "name": "PPC na klíčová slova (vč. brandu) a přímá arbitráž",
+     "description": "Partneři nesmí inzerovat na brand inzerenta, jakékoliv jeho překlepové varianty a další definovaná klíčová slova v placených výsledcích vyhledávání a na sociálních sítích. A zároveň nesmí využívat inzerci v placených výsledcích vyhledávání a na sociálních sítích, která povede přímo na web inzerenta. Pokud partner chce využívat PPC, tak musí tuto návštěvnost směřovat na svůj web.",
+     "note": "dramroom.cz, dramroom, dram room"
+    }
+   ],
+   "restrictedWords": "dramroom.cz, dramroom, dram room",
+   "averageAmount": 1478.41,
+   "cookieLifetime": 30,
+   "maxApprovalInterval": 50,
+   "tracking": "advanced",
+   "domainTracking": true,
+   "hasFeed": true,
+   "defaultLink": "https://ehub.cz/system/scripts/click.php?a_aid=TESTAID&a_bid=518117bc"
+  },
+  {
+   "id": "91959d88",
+   "name": "Futbaltour.pl",
+   "logoUrl": "https://doc.ehub.cz/files/c_91959d88_logo.png",
+   "web": "https://www.futbaltour.pl/",
+   "country": "PL",
+   "categories": [
+    {
+     "id": 6,
+     "name": "Sport"
+    },
+    {
+     "id": 4,
+     "name": "Cestování"
+    }
+   ],
+   "commissionGroups": [
+    {
+     "name": "Default commission group",
+     "status": "approved",
+     "commissions": [
+      {
+       "commissionType": "PPS",
+       "valueType": "%",
+       "value": 3.0
+      }
+     ]
+    }
+   ],
+   "restrictions": [
+    {
+     "name": "CSS (Google Shopping, Bing Shopping apod.)",
+     "description": "Partneři nesmí inzerovat v systému Google Shopping, Bing Shopping a dalších, a to ani jako tzv. CSS partneři.",
+     "note": null
+    },
+    {
+     "name": "Emailing bez předchozího schválení",
+     "description": "Partneři nesmí rozeslat emailing bez předchozího souhlasu inzerenta nebo sítě, pokud se nejedná o pravidelný emailing s obecnou nabídkou 3 a více inzerentů či značek najednou, s jehož zasíláním uživatelé (adresáti) vyjádřili souhlas. Jakákoliv forma spamu je zakázána.",
+     "note": null
+    },
+    {
+     "name": "Klamavá reklama",
+     "description": "Partneři nesmí používat názvy domén či subdomény, které obsahují v jakékoli podobě brand inzerenta, bez jeho souhlasu. Partneři nesmí připravovat webové stránky, v jejichž rámci se nachází webová stránka nebo webové stránky řešené tak, že existuje nebezpečí záměny s webovou stránkou inzerenta. Partneři nesmí zakládat profily, stránky a skupiny na sociální sítích obsahující v názvu brand inzerenta, bez jeho souhlasu. Dále nesmí používat smyšlené a neexistující slevové kupóny či akce ani jinou formu spamu.",
+     "note": null
+    },
+    {
+     "name": "Plugin v prohlížeči",
+     "description": "Partneři nesmí používat notifikace skrze plugin v prohlížeči v návaznosti na příchod uživatele na web inzerenta.",
+     "note": null
+    },
+    {
+     "name": "Použití kupónů neurčených pro affiliate",
+     "description": "Provize z objednávek obsahující kupóny, které nejsou výslovně určeny pro affiliate, nemusejí být schváleny.",
+     "note": null
+    },
+    {
+     "name": "PPC (kompletně)",
+     "description": "Partneři nesmí vůbec k propagaci inzerenta využívat inzerci v placených výsledcích vyhledávání a na sociálních sítích.",
+     "note": null
+    },
+    {
+     "name": "PPC na klíčová slova (vč. brandu) a přímá arbitráž",
+     "description": "Partneři nesmí inzerovat na brand inzerenta, jakékoliv jeho překlepové varianty a další definovaná klíčová slova v placených výsledcích vyhledávání a na sociálních sítích. A zároveň nesmí využívat inzerci v placených výsledcích vyhledávání a na sociálních sítích, která povede přímo na web inzerenta. Pokud partner chce využívat PPC, tak musí tuto návštěvnost směřovat na svůj web.",
+     "note": null
+    },
+    {
+     "name": "Překlepové domény",
+     "description": "Partneři nesmí používat domény obsahující brand inzerenta a jakékoliv jeho překlepové varianty.",
+     "note": null
+    },
+    {
+     "name": "Přímé přesměrování domény",
+     "description": "Partner nesmí uživatele přesměrovat přímo na doménu inzerenta, a to ani skrze přímé přesměrování přes jeden či více vložených webů.",
+     "note": null
+    },
+    {
+     "name": "Propagace na kupónových webech",
+     "description": "Partneři nesmí propagovat inzerenta skrze své vlastní kupónové weby, a to ani v případě, že sekce kuponů a slev je součástí jiné formy propagace. V této souvislosti je zakázáno v propagaci komunikovat samotné slevové kupóny, není-li dohodnuto jinak.",
+     "note": null
+    },
+    {
+     "name": "Velkoobchodní (B2B) objednávky",
+     "description": "V případě zaznamenání provize z objednávky, která je realizována od zákazníka, který je dlouhodobým velkoobchodním odběratelem a/nebo má upravený (velkoobchodní) ceník, dojde k zamítnutí provize. Nejedná se automaticky o jakoukoliv objednávku na IČO zákazníka.",
+     "note": null
+    },
+    {
+     "name": "Využití instrumentu cashbacku",
+     "description": "Partneři mohou propagovat inzerenta skrze vlastní cashback portály, nesmí ale v rámci propagace využívat samotný instrument cashbacku, tedy poskytovat část své provize z propagace koncovému uživateli.",
+     "note": null
+    }
+   ],
+   "restrictedWords": null,
+   "averageAmount": 13093.68,
+   "cookieLifetime": 30,
+   "maxApprovalInterval": 90,
+   "tracking": "advanced",
+   "domainTracking": false,
+   "hasFeed": true,
+   "defaultLink": "https://ehub.cz/system/scripts/click.php?a_aid=TESTAID&a_bid=06a468a6"
+  },
+  {
+   "id": "f8bff0bd",
+   "name": "Laicaitaly.cz",
+   "logoUrl": "https://doc.ehub.cz/files/c_f8bff0bd_logo.png",
+   "web": "https://www.laicaitaly.cz/",
+   "country": "CZ",
+   "categories": [
+    {
+     "id": 5,
+     "name": "Dům a zahrada"
+    }
+   ],
+   "commissionGroups": [
+    {
+     "name": "Cashback + Kupón",
+     "status": null,
+     "commissions": [
+      {
+       "commissionType": "PPS",
+       "valueType": "%",
+       "value": 3.0
+      }
+     ]
+    },
+    {
+     "name": "Default commission group",
+     "status": "approved",
+     "commissions": [
+      {
+       "commissionType": "PPS",
+       "valueType": "%",
+       "value": 4.8
+      }
+     ]
+    },
+    {
+     "name": "Influenceři",
+     "status": null,
+     "commissions": [
+      {
+       "commissionType": "PPS",
+       "valueType": "%",
+       "value": 10.0
+      }
+     ]
+    }
+   ],
+   "restrictions": [
+    {
+     "name": "Emailing bez předchozího schválení",
+     "description": "Partneři nesmí rozeslat emailing bez předchozího souhlasu inzerenta nebo sítě, pokud se nejedná o pravidelný emailing s obecnou nabídkou 3 a více inzerentů či značek najednou, s jehož zasíláním uživatelé (adresáti) vyjádřili souhlas. Jakákoliv forma spamu je zakázána.",
+     "note": null
+    },
+    {
+     "name": "Klamavá reklama",
+     "description": "Partneři nesmí používat názvy domén či subdomény, které obsahují v jakékoli podobě brand inzerenta, bez jeho souhlasu. Partneři nesmí připravovat webové stránky, v jejichž rámci se nachází webová stránka nebo webové stránky řešené tak, že existuje nebezpečí záměny s webovou stránkou inzerenta. Partneři nesmí zakládat profily, stránky a skupiny na sociální sítích obsahující v názvu brand inzerenta, bez jeho souhlasu. Dále nesmí používat smyšlené a neexistující slevové kupóny či akce ani jinou formu spamu.",
+     "note": null
+    },
+    {
+     "name": "PPC na klíčová slova (vč. brandu) a přímá arbitráž",
+     "description": "Partneři nesmí inzerovat na brand inzerenta, jakékoliv jeho překlepové varianty a další definovaná klíčová slova v placených výsledcích vyhledávání a na sociálních sítích. A zároveň nesmí využívat inzerci v placených výsledcích vyhledávání a na sociálních sítích, která povede přímo na web inzerenta. Pokud partner chce využívat PPC, tak musí tuto návštěvnost směřovat na svůj web.",
+     "note": "laicaitaly.cz, laicaitaly, laica"
+    }
+   ],
+   "restrictedWords": "laicaitaly.cz, laicaitaly, laica",
+   "averageAmount": 341.35,
+   "cookieLifetime": 30,
+   "maxApprovalInterval": 50,
+   "tracking": "advanced",
+   "domainTracking": true,
+   "hasFeed": true,
+   "defaultLink": "https://ehub.cz/system/scripts/click.php?a_aid=TESTAID&a_bid=afb9372b"
+  },
+  {
+   "id": "86b2750a",
+   "name": "Maluna.cz",
+   "logoUrl": "https://doc.ehub.cz/files/c_86b2750a_logo.png",
+   "web": "https://www.maluna.cz/",
+   "country": "CZ",
+   "categories": [
+    {
+     "id": 2,
+     "name": "Móda a doplňky"
+    },
+    {
+     "id": 1,
+     "name": "Ostatní"
+    },
+    {
+     "id": 7,
+     "name": "Krása a zdraví"
+    }
+   ],
+   "commissionGroups": [
+    {
+     "name": "Default commission group",
+     "status": "approved",
+     "commissions": [
+      {
+       "commissionType": "PPS",
+       "valueType": "%",
+       "value": 5.0
+      }
+     ]
+    }
+   ],
+   "restrictions": [
+    {
+     "name": "Emailing bez předchozího schválení",
+     "description": "Partneři nesmí rozeslat emailing bez předchozího souhlasu inzerenta nebo sítě, pokud se nejedná o pravidelný emailing s obecnou nabídkou 3 a více inzerentů či značek najednou, s jehož zasíláním uživatelé (adresáti) vyjádřili souhlas. Jakákoliv forma spamu je zakázána.",
+     "note": null
+    },
+    {
+     "name": "Klamavá reklama",
+     "description": "Partneři nesmí používat názvy domén či subdomény, které obsahují v jakékoli podobě brand inzerenta, bez jeho souhlasu. Partneři nesmí připravovat webové stránky, v jejichž rámci se nachází webová stránka nebo webové stránky řešené tak, že existuje nebezpečí záměny s webovou stránkou inzerenta. Partneři nesmí zakládat profily, stránky a skupiny na sociální sítích obsahující v názvu brand inzerenta, bez jeho souhlasu. Dále nesmí používat smyšlené a neexistující slevové kupóny či akce ani jinou formu spamu.",
+     "note": null
+    },
+    {
+     "name": "Použití kupónů neurčených pro affiliate",
+     "description": "Provize z objednávek obsahující kupóny, které nejsou výslovně určeny pro affiliate, nemusejí být schváleny.",
+     "note": null
+    },
+    {
+     "name": "PPC na klíčová slova (vč. brandu) a přímá arbitráž",
+     "description": "Partneři nesmí inzerovat na brand inzerenta, jakékoliv jeho překlepové varianty a další definovaná klíčová slova v placených výsledcích vyhledávání a na sociálních sítích. A zároveň nesmí využívat inzerci v placených výsledcích vyhledávání a na sociálních sítích, která povede přímo na web inzerenta. Pokud partner chce využívat PPC, tak musí tuto návštěvnost směřovat na svůj web.",
+     "note": "maluna.cz, maluna"
+    }
+   ],
+   "restrictedWords": "maluna.cz, maluna",
+   "averageAmount": 940.57,
+   "cookieLifetime": 30,
+   "maxApprovalInterval": 80,
+   "tracking": "advanced",
+   "domainTracking": true,
+   "hasFeed": true,
+   "defaultLink": "https://ehub.cz/system/scripts/click.php?a_aid=TESTAID&a_bid=3e250a73"
+  },
+  {
+   "id": "11c467d9",
+   "name": "Actimaris.pl",
+   "logoUrl": "https://doc.ehub.cz/files/c_11c467d9_logo.png",
+   "web": "https://www.actimaris.pl/",
+   "country": "PL",
+   "categories": [
+    {
+     "id": 7,
+     "name": "Krása a zdraví"
+    }
+   ],
+   "commissionGroups": [
+    {
+     "name": "Default commission group",
+     "status": "pending",
+     "commissions": [
+      {
+       "commissionType": "PPS",
+       "valueType": "%",
+       "value": 4.0
+      }
+     ]
+    }
+   ],
+   "restrictions": [
+    {
+     "name": "Emailing bez předchozího schválení",
+     "description": "Partneři nesmí rozeslat emailing bez předchozího souhlasu inzerenta nebo sítě, pokud se nejedná o pravidelný emailing s obecnou nabídkou 3 a více inzerentů či značek najednou, s jehož zasíláním uživatelé (adresáti) vyjádřili souhlas. Jakákoliv forma spamu je zakázána.",
+     "note": null
+    },
+    {
+     "name": "Klamavá reklama",
+     "description": "Partneři nesmí používat názvy domén či subdomény, které obsahují v jakékoli podobě brand inzerenta, bez jeho souhlasu. Partneři nesmí připravovat webové stránky, v jejichž rámci se nachází webová stránka nebo webové stránky řešené tak, že existuje nebezpečí záměny s webovou stránkou inzerenta. Partneři nesmí zakládat profily, stránky a skupiny na sociální sítích obsahující v názvu brand inzerenta, bez jeho souhlasu. Dále nesmí používat smyšlené a neexistující slevové kupóny či akce ani jinou formu spamu.",
+     "note": null
+    },
+    {
+     "name": "PPC na klíčová slova (vč. brandu) a přímá arbitráž",
+     "description": "Partneři nesmí inzerovat na brand inzerenta, jakékoliv jeho překlepové varianty a další definovaná klíčová slova v placených výsledcích vyhledávání a na sociálních sítích. A zároveň nesmí využívat inzerci v placených výsledcích vyhledávání a na sociálních sítích, která povede přímo na web inzerenta. Pokud partner chce využívat PPC, tak musí tuto návštěvnost směřovat na svůj web.",
+     "note": "Actimaris.pl, actimaris, lék, liečiť, liečba, léční"
+    }
+   ],
+   "restrictedWords": "Actimaris.pl, actimaris, lék, liečiť, liečba, léční",
+   "averageAmount": 1122.22,
+   "cookieLifetime": 30,
+   "maxApprovalInterval": 50,
+   "tracking": "advanced",
+   "domainTracking": true,
+   "hasFeed": true,
+   "defaultLink": "https://ehub.cz/system/scripts/click.php?a_aid=TESTAID&a_bid=a48dd9f1"
+  },
+  {
+   "id": "59d7c1e5",
+   "name": "Adrop.pl",
+   "logoUrl": "https://doc.ehub.cz/files/c_59d7c1e5_logo.png",
+   "web": "https://www.adrop.pl/",
+   "country": "PL",
+   "categories": [
+    {
+     "id": 4,
+     "name": "Cestování"
+    },
+    {
+     "id": 11,
+     "name": "Dárky a alkohol"
+    }
+   ],
+   "commissionGroups": [
+    {
+     "name": "Default commission group",
+     "status": "approved",
+     "commissions": [
+      {
+       "commissionType": "PPS",
+       "valueType": "%",
+       "value": 7.5
+      }
+     ]
+    }
+   ],
+   "restrictions": [
+    {
+     "name": "Emailing bez předchozího schválení",
+     "description": "Partneři nesmí rozeslat emailing bez předchozího souhlasu inzerenta nebo sítě, pokud se nejedná o pravidelný emailing s obecnou nabídkou 3 a více inzerentů či značek najednou, s jehož zasíláním uživatelé (adresáti) vyjádřili souhlas. Jakákoliv forma spamu je zakázána.",
+     "note": null
+    },
+    {
+     "name": "Klamavá reklama",
+     "description": "Partneři nesmí používat názvy domén či subdomény, které obsahují v jakékoli podobě brand inzerenta, bez jeho souhlasu. Partneři nesmí připravovat webové stránky, v jejichž rámci se nachází webová stránka nebo webové stránky řešené tak, že existuje nebezpečí záměny s webovou stránkou inzerenta. Partneři nesmí zakládat profily, stránky a skupiny na sociální sítích obsahující v názvu brand inzerenta, bez jeho souhlasu. Dále nesmí používat smyšlené a neexistující slevové kupóny či akce ani jinou formu spamu.",
+     "note": null
+    },
+    {
+     "name": "PPC (kompletně)",
+     "description": "Partneři nesmí vůbec k propagaci inzerenta využívat inzerci v placených výsledcích vyhledávání a na sociálních sítích.",
+     "note": null
+    },
+    {
+     "name": "PPC na klíčová slova (vč. brandu) a přímá arbitráž",
+     "description": "Partneři nesmí inzerovat na brand inzerenta, jakékoliv jeho překlepové varianty a další definovaná klíčová slova v placených výsledcích vyhledávání a na sociálních sítích. A zároveň nesmí využívat inzerci v placených výsledcích vyhledávání a na sociálních sítích, která povede přímo na web inzerenta. Pokud partner chce využívat PPC, tak musí tuto návštěvnost směřovat na svůj web.",
+     "note": "adrop.pl, adrop"
+    },
+    {
+     "name": "Překlepové domény",
+     "description": "Partneři nesmí používat domény obsahující brand inzerenta a jakékoliv jeho překlepové varianty.",
+     "note": null
+    },
+    {
+     "name": "Propagace na kupónových webech",
+     "description": "Partneři nesmí propagovat inzerenta skrze své vlastní kupónové weby, a to ani v případě, že sekce kuponů a slev je součástí jiné formy propagace. V této souvislosti je zakázáno v propagaci komunikovat samotné slevové kupóny, není-li dohodnuto jinak.",
+     "note": null
+    },
+    {
+     "name": "Využití instrumentu cashbacku",
+     "description": "Partneři mohou propagovat inzerenta skrze vlastní cashback portály, nesmí ale v rámci propagace využívat samotný instrument cashbacku, tedy poskytovat část své provize z propagace koncovému uživateli.",
+     "note": null
+    }
+   ],
+   "restrictedWords": "adrop.pl, adrop",
+   "averageAmount": 2617.97,
+   "cookieLifetime": 30,
+   "maxApprovalInterval": 80,
+   "tracking": "advanced",
+   "domainTracking": true,
+   "hasFeed": true,
+   "defaultLink": "https://ehub.cz/system/scripts/click.php?a_aid=TESTAID&a_bid=640cdf23"
+  },
+  {
+   "id": "99e83e42",
+   "name": "AHProfi.pl",
+   "logoUrl": "https://doc.ehub.cz/files/c_99e83e42_logo.png",
+   "web": "https://www.ahprofi.pl/",
+   "country": "PL",
+   "categories": [
+    {
+     "id": 5,
+     "name": "Dům a zahrada"
+    },
+    {
+     "id": 14,
+     "name": "Automoto a kemping"
+    }
+   ],
+   "commissionGroups": [
+    {
+     "name": "Default commission group",
+     "status": "pending",
+     "commissions": [
+      {
+       "commissionType": "PPS",
+       "name": "Značka AHProfi",
+       "valueType": "%",
+       "value": 9.0
+      },
+      {
+       "commissionType": "PPS",
+       "name": "Značka Asta",
+       "valueType": "%",
+       "value": 6.0
+      },
+      {
+       "commissionType": "PPS",
+       "name": "Značka BGS",
+       "valueType": "%",
+       "value": 6.0
+      },
+      {
+       "commissionType": "PPS",
+       "name": "Značka GEKO",
+       "valueType": "%",
+       "value": 6.0
+      },
+      {
+       "commissionType": "PPS",
+       "name": "Značka Güde",
+       "valueType": "%",
+       "value": 6.0
+      },
+      {
+       "commissionType": "PPS",
+       "name": "Značka Hazet",
+       "valueType": "%",
+       "value": 6.0
+      },
+      {
+       "commissionType": "PPS",
+       "name": "Značka Hoteche",
+       "valueType": "%",
+       "value": 9.0
+      },
+      {
+       "commissionType": "PPS",
+       "name": "Značka Licota",
+       "valueType": "%",
+       "value": 9.0
+      },
+      {
+       "commissionType": "PPS",
+       "name": "Značka Shuter",
+       "valueType": "%",
+       "value": 9.0
+      },
+      {
+       "commissionType": "PPS",
+       "name": "Značka Tactix",
+       "valueType": "%",
+       "value": 9.0
+      },
+      {
+       "commissionType": "PPS",
+       "name": "Značka Vigor",
+       "valueType": "%",
+       "value": 6.0
+      },
+      {
+       "commissionType": "PPS",
+       "valueType": "%",
+       "value": 3.0
+      }
+     ]
+    }
+   ],
+   "restrictions": [
+    {
+     "name": "Emailing bez předchozího schválení",
+     "description": "Partneři nesmí rozeslat emailing bez předchozího souhlasu inzerenta nebo sítě, pokud se nejedná o pravidelný emailing s obecnou nabídkou 3 a více inzerentů či značek najednou, s jehož zasíláním uživatelé (adresáti) vyjádřili souhlas. Jakákoliv forma spamu je zakázána.",
+     "note": null
+    },
+    {
+     "name": "Klamavá reklama",
+     "description": "Partneři nesmí používat názvy domén či subdomény, které obsahují v jakékoli podobě brand inzerenta, bez jeho souhlasu. Partneři nesmí připravovat webové stránky, v jejichž rámci se nachází webová stránka nebo webové stránky řešené tak, že existuje nebezpečí záměny s webovou stránkou inzerenta. Partneři nesmí zakládat profily, stránky a skupiny na sociální sítích obsahující v názvu brand inzerenta, bez jeho souhlasu. Dále nesmí používat smyšlené a neexistující slevové kupóny či akce ani jinou formu spamu.",
+     "note": null
+    },
+    {
+     "name": "Použití kupónů neurčených pro affiliate",
+     "description": "Provize z objednávek obsahující kupóny, které nejsou výslovně určeny pro affiliate, nemusejí být schváleny.",
+     "note": null
+    },
+    {
+     "name": "PPC na klíčová slova (vč. brandu) a přímá arbitráž",
+     "description": "Partneři nesmí inzerovat na brand inzerenta, jakékoliv jeho překlepové varianty a další definovaná klíčová slova v placených výsledcích vyhledávání a na sociálních sítích. A zároveň nesmí využívat inzerci v placených výsledcích vyhledávání a na sociálních sítích, která povede přímo na web inzerenta. Pokud partner chce využívat PPC, tak musí tuto návštěvnost směřovat na svůj web.",
+     "note": "ahprofi.pl, ahprofi"
+    },
+    {
+     "name": "Velkoobchodní (B2B) objednávky",
+     "description": "V případě zaznamenání provize z objednávky, která je realizována od zákazníka, který je dlouhodobým velkoobchodním odběratelem a/nebo má upravený (velkoobchodní) ceník, dojde k zamítnutí provize. Nejedná se automaticky o jakoukoliv objednávku na IČO zákazníka.",
+     "note": null
+    }
+   ],
+   "restrictedWords": "ahprofi.pl, ahprofi",
+   "averageAmount": 3709.33,
+   "cookieLifetime": 30,
+   "maxApprovalInterval": 50,
+   "tracking": "advanced",
+   "domainTracking": true,
+   "hasFeed": true,
+   "defaultLink": "https://ehub.cz/system/scripts/click.php?a_aid=TESTAID&a_bid=ee294fc0"
+  },
+  {
+   "id": "002222e6",
+   "name": "Alza.pl",
+   "logoUrl": "https://doc.ehub.cz/files/c_002222e6_logo.png",
+   "web": "https://www.alza.pl/",
+   "country": "PL",
+   "categories": [
+    {
+     "id": 5,
+     "name": "Dům a zahrada"
+    },
+    {
+     "id": 6,
+     "name": "Sport"
+    },
+    {
+     "id": 8,
+     "name": "Elektro a příslušenství"
+    },
+    {
+     "id": 14,
+     "name": "Automoto a kemping"
+    },
+    {
+     "id": 9,
+     "name": "Děti a hry"
+    },
+    {
+     "id": 12,
+     "name": "Knihy a papírnictví"
+    },
+    {
+     "id": 7,
+     "name": "Krása a zdraví"
+    },
+    {
+     "id": 13,
+     "name": "Zvířata"
+    }
+   ],
+   "commissionGroups": [
+    {
+     "name": "Default commission group",
+     "status": "declined",
+     "commissions": [
+      {
+       "commissionType": "PPS",
+       "name": "Auto&Moto",
+       "valueType": "%",
+       "value": 4.5
+      },
+      {
+       "commissionType": "PPS",
+       "name": "Dom a domácé potreby",
+       "valueType": "%",
+       "value": 2.0
+      },
+      {
+       "commissionType": "PPS",
+       "name": "Drogéria, kozmetika a podobné",
+       "valueType": "%",
+       "value": 4.0
+      },
+      {
+       "commissionType": "PPS",
+       "name": "Elektro",
+       "valueType": "%",
+       "value": 2.0
+      },
+      {
+       "commissionType": "PPS",
+       "name": "Šport a outdoor",
+       "valueType": "%",
+       "value": 5.0
+      },
+      {
+       "commissionType": "PPS",
+       "valueType": "%",
+       "value": 1.5
+      }
+     ]
+    }
+   ],
+   "restrictions": [
+    {
+     "name": "CSS (Google Shopping, Bing Shopping apod.)",
+     "description": "Partneři nesmí inzerovat v systému Google Shopping, Bing Shopping a dalších, a to ani jako tzv. CSS partneři.",
+     "note": "Je zakázána reklama v reklamních systémech Google Ads, Seznam Sklik, Facebook Business Manager a v dalších reklamních systémech s odkazováním a/nebo přesměrováním na webové stránky obsahující výraz Alza (například Alza.cz, alza.cz, Alza.hu, Alza.at, Alza.de, Alzashop.com apod."
+    },
+    {
+     "name": "Emailing bez předchozího schválení",
+     "description": "Partneři nesmí rozeslat emailing bez předchozího souhlasu inzerenta nebo sítě, pokud se nejedná o pravidelný emailing s obecnou nabídkou 3 a více inzerentů či značek najednou, s jehož zasíláním uživatelé (adresáti) vyjádřili souhlas. Jakákoliv forma spamu je zakázána.",
+     "note": null
+    },
+    {
+     "name": "Klamavá reklama",
+     "description": "Partneři nesmí používat názvy domén či subdomény, které obsahují v jakékoli podobě brand inzerenta, bez jeho souhlasu. Partneři nesmí připravovat webové stránky, v jejichž rámci se nachází webová stránka nebo webové stránky řešené tak, že existuje nebezpečí záměny s webovou stránkou inzerenta. Partneři nesmí zakládat profily, stránky a skupiny na sociální sítích obsahující v názvu brand inzerenta, bez jeho souhlasu. Dále nesmí používat smyšlené a neexistující slevové kupóny či akce ani jinou formu spamu.",
+     "note": null
+    },
+    {
+     "name": "PPC na klíčová slova (vč. brandu) a přímá arbitráž",
+     "description": "Partneři nesmí inzerovat na brand inzerenta, jakékoliv jeho překlepové varianty a další definovaná klíčová slova v placených výsledcích vyhledávání a na sociálních sítích. A zároveň nesmí využívat inzerci v placených výsledcích vyhledávání a na sociálních sítích, která povede přímo na web inzerenta. Pokud partner chce využívat PPC, tak musí tuto návštěvnost směřovat na svůj web.",
+     "note": "alza.pl, alza, alya"
+    },
+    {
+     "name": "Překlepové domény",
+     "description": "Partneři nesmí používat domény obsahující brand inzerenta a jakékoliv jeho překlepové varianty.",
+     "note": null
+    },
+    {
+     "name": "Propagace na kupónových webech",
+     "description": "Partneři nesmí propagovat inzerenta skrze své vlastní kupónové weby, a to ani v případě, že sekce kuponů a slev je součástí jiné formy propagace. V této souvislosti je zakázáno v propagaci komunikovat samotné slevové kupóny, není-li dohodnuto jinak.",
+     "note": null
+    },
+    {
+     "name": "Využití instrumentu cashbacku",
+     "description": "Partneři mohou propagovat inzerenta skrze vlastní cashback portály, nesmí ale v rámci propagace využívat samotný instrument cashbacku, tedy poskytovat část své provize z propagace koncovému uživateli.",
+     "note": null
+    }
+   ],
+   "restrictedWords": "alza.pl, alza, alya",
+   "averageAmount": 2473.88,
+   "cookieLifetime": 1,
+   "maxApprovalInterval": 50,
+   "tracking": "server",
+   "domainTracking": false,
+   "hasFeed": true,
+   "defaultLink": "https://ehub.cz/system/scripts/click.php?a_aid=TESTAID&a_bid=4d8d02fb"
+  },
+  {
+   "id": "73f56f70",
+   "name": "Aquaangels.pl",
+   "logoUrl": "https://doc.ehub.cz/files/c_73f56f70_logo.png",
+   "web": "https://www.aquaangels.pl/",
+   "country": "PL",
+   "categories": [
+    {
+     "id": 1,
+     "name": "Ostatní"
+    }
+   ],
+   "commissionGroups": [
+    {
+     "name": "Default commission group",
+     "status": "pending",
+     "commissions": [
+      {
+       "commissionType": "PPL",
+       "valueType": "$",
+       "value": 475.0
+      }
+     ]
+    }
+   ],
+   "restrictions": [
+    {
+     "name": "Emailing bez předchozího schválení",
+     "description": "Partneři nesmí rozeslat emailing bez předchozího souhlasu inzerenta nebo sítě, pokud se nejedná o pravidelný emailing s obecnou nabídkou 3 a více inzerentů či značek najednou, s jehož zasíláním uživatelé (adresáti) vyjádřili souhlas. Jakákoliv forma spamu je zakázána.",
+     "note": null
+    },
+    {
+     "name": "Klamavá reklama",
+     "description": "Partneři nesmí používat názvy domén či subdomény, které obsahují v jakékoli podobě brand inzerenta, bez jeho souhlasu. Partneři nesmí připravovat webové stránky, v jejichž rámci se nachází webová stránka nebo webové stránky řešené tak, že existuje nebezpečí záměny s webovou stránkou inzerenta. Partneři nesmí zakládat profily, stránky a skupiny na sociální sítích obsahující v názvu brand inzerenta, bez jeho souhlasu. Dále nesmí používat smyšlené a neexistující slevové kupóny či akce ani jinou formu spamu.",
+     "note": null
+    },
+    {
+     "name": "Použití kupónů neurčených pro affiliate",
+     "description": "Provize z objednávek obsahující kupóny, které nejsou výslovně určeny pro affiliate, nemusejí být schváleny.",
+     "note": null
+    },
+    {
+     "name": "PPC na klíčová slova (vč. brandu) a přímá arbitráž",
+     "description": "Partneři nesmí inzerovat na brand inzerenta, jakékoliv jeho překlepové varianty a další definovaná klíčová slova v placených výsledcích vyhledávání a na sociálních sítích. A zároveň nesmí využívat inzerci v placených výsledcích vyhledávání a na sociálních sítích, která povede přímo na web inzerenta. Pokud partner chce využívat PPC, tak musí tuto návštěvnost směřovat na svůj web.",
+     "note": "aquaangels.pl, aquaangels"
+    },
+    {
+     "name": "Propagace na kupónových webech",
+     "description": "Partneři nesmí propagovat inzerenta skrze své vlastní kupónové weby, a to ani v případě, že sekce kuponů a slev je součástí jiné formy propagace. V této souvislosti je zakázáno v propagaci komunikovat samotné slevové kupóny, není-li dohodnuto jinak.",
+     "note": null
+    },
+    {
+     "name": "Využití instrumentu cashbacku",
+     "description": "Partneři mohou propagovat inzerenta skrze vlastní cashback portály, nesmí ale v rámci propagace využívat samotný instrument cashbacku, tedy poskytovat část své provize z propagace koncovému uživateli.",
+     "note": null
+    }
+   ],
+   "restrictedWords": "aquaangels.pl, aquaangels",
+   "averageAmount": 8120.26,
+   "cookieLifetime": 30,
+   "maxApprovalInterval": 50,
+   "tracking": "advanced",
+   "domainTracking": true,
+   "hasFeed": true,
+   "defaultLink": "https://ehub.cz/system/scripts/click.php?a_aid=TESTAID&a_bid=5ddb71e5"
+  },
+  {
+   "id": "c4857bde",
+   "name": "Ariete.pl",
+   "logoUrl": "https://doc.ehub.cz/files/c_c4857bde_logo.png",
+   "web": "https://www.ariete.pl/",
+   "country": "PL",
+   "categories": [
+    {
+     "id": 8,
+     "name": "Elektro a příslušenství"
+    },
+    {
+     "id": 5,
+     "name": "Dům a zahrada"
+    }
+   ],
+   "commissionGroups": [
+    {
+     "name": "Cashback + Kupón",
+     "status": null,
+     "commissions": [
+      {
+       "commissionType": "PPS",
+       "valueType": "%",
+       "value": 3.0
+      }
+     ]
+    },
+    {
+     "name": "Default commission group",
+     "status": "pending",
+     "commissions": [
+      {
+       "commissionType": "PPS",
+       "valueType": "%",
+       "value": 4.8
+      }
+     ]
+    },
+    {
+     "name": "Influenceři",
+     "status": null,
+     "commissions": [
+      {
+       "commissionType": "PPS",
+       "valueType": "%",
+       "value": 10.0
+      }
+     ]
+    }
+   ],
+   "restrictions": [
+    {
+     "name": "Emailing bez předchozího schválení",
+     "description": "Partneři nesmí rozeslat emailing bez předchozího souhlasu inzerenta nebo sítě, pokud se nejedná o pravidelný emailing s obecnou nabídkou 3 a více inzerentů či značek najednou, s jehož zasíláním uživatelé (adresáti) vyjádřili souhlas. Jakákoliv forma spamu je zakázána.",
+     "note": null
+    },
+    {
+     "name": "Klamavá reklama",
+     "description": "Partneři nesmí používat názvy domén či subdomény, které obsahují v jakékoli podobě brand inzerenta, bez jeho souhlasu. Partneři nesmí připravovat webové stránky, v jejichž rámci se nachází webová stránka nebo webové stránky řešené tak, že existuje nebezpečí záměny s webovou stránkou inzerenta. Partneři nesmí zakládat profily, stránky a skupiny na sociální sítích obsahující v názvu brand inzerenta, bez jeho souhlasu. Dále nesmí používat smyšlené a neexistující slevové kupóny či akce ani jinou formu spamu.",
+     "note": null
+    },
+    {
+     "name": "PPC na klíčová slova (vč. brandu) a přímá arbitráž",
+     "description": "Partneři nesmí inzerovat na brand inzerenta, jakékoliv jeho překlepové varianty a další definovaná klíčová slova v placených výsledcích vyhledávání a na sociálních sítích. A zároveň nesmí využívat inzerci v placených výsledcích vyhledávání a na sociálních sítích, která povede přímo na web inzerenta. Pokud partner chce využívat PPC, tak musí tuto návštěvnost směřovat na svůj web.",
+     "note": "Ariete.pl, Ariete."
+    }
+   ],
+   "restrictedWords": "Ariete.pl, Ariete.",
+   "averageAmount": 868.08,
+   "cookieLifetime": 30,
+   "maxApprovalInterval": 50,
+   "tracking": "advanced",
+   "domainTracking": true,
+   "hasFeed": true,
+   "defaultLink": "https://ehub.cz/system/scripts/click.php?a_aid=TESTAID&a_bid=25cacf52"
+  }
+ ],
+ "totalItems": 11
+}

@@ -1,0 +1,48 @@
+---
+/** Search (port of page-tpl_search.php): stores + offers, diacritics-insensitive; always noindex.
+ *  Static site: this page is prerendered without ?q and km-ux.ts fills [data-km-search-out] from /api/index.json. */
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import CouponRow from '../../components/CouponRow.astro';
+import StoreCard from '../../components/StoreCard.astro';
+import SearchForm from '../../components/SearchForm.astro';
+import { t } from '../../i18n/pl';
+import { site, storeIndex } from '../../lib/server/site';
+import { matchStores } from '../../lib/server/search';
+import { dedupeOffers, type OfferView } from '../../lib/server/repo';
+import { normalize } from '../../lib/core/text';
+
+const s = site();
+const q = (Astro.url.searchParams.get('q') ?? '').trim().slice(0, 80);
+const nq = normalize(q);
+let stores: Awaited<ReturnType<typeof storeIndex>> = [];
+let offers: OfferView[] = [];
+let failed = false;
+if (nq.length >= 2) {
+  try {
+    stores = matchStores(await storeIndex(s), q, 24);
+    if (stores.length === 1 && normalize(stores[0]!.name) === nq) return Astro.redirect(`/sklep/${stores[0]!.slug}/`, 302);
+    const words = nq.split(' ').filter((w) => w.length >= 2).slice(0, 4);
+    if (words.length) offers = dedupeOffers(await s.repo.offers(words.map(() => 'o.search_norm LIKE ?').join(' AND '), words.map((w) => `%${w}%`), 30));
+  } catch {
+    failed = true;
+  }
+}
+---
+<Base title={`${t.search.title(q)}${t.seo.suffix}`} noindex canonical={null} pageType="search">
+  <main><div class="km-container">
+    <Breadcrumbs site={s.siteUrl} items={[[t.search.title(''), '']]} />
+    <h1 class="km-page-title">{t.search.title(q)}</h1>
+    <SearchForm id="km-q-search" value={q} placeholder={t.search.heroPlaceholder} />
+    <div data-km-search-out>
+    {failed ? <p class="km-search-msg" role="alert">{t.search.error}</p> : nq.length < 2 ? <p class="km-search-msg">{t.search.tooShort}</p> : stores.length + offers.length === 0 ? (
+      <div class="km-search-msg"><p>{t.search.empty(q)}</p><p>{t.search.emptyHint}</p></div>
+    ) : (
+      <div class="km-search-results">
+        {stores.length > 0 && <section class="km-section"><div class="km-section-header"><h2>{t.search.stores}</h2></div><div class="km-store-grid">{stores.map((st) => <StoreCard store={st} unit="coupon" />)}</div></section>}
+        {offers.length > 0 && <section class="km-section"><div class="km-section-header"><h2>{t.search.offers}</h2></div><div class="km-coupon-list">{offers.map((o) => <CouponRow offer={o} now={s.now} placement="search" />)}</div></section>}
+      </div>
+    )}
+    </div>
+  </div></main>
+</Base>

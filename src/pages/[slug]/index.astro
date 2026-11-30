@@ -1,0 +1,64 @@
+---
+/**
+ * Root-level slug: magazine article (as on kuponmat.cz, posts live at /{slug}/) or an editable info/legal page
+ * (kontakt, regulamin, polityka-prywatnosci). Static routes win over this one.
+ */
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import NotFound from '../../components/NotFound.astro';
+import { t } from '../../i18n/pl';
+import { logoUrl, site } from '../../lib/server/site';
+import { dmy } from '../../lib/core/dates';
+import { plainText } from '../../lib/core/text';
+
+const s = site();
+const slug = Astro.params.slug ?? '';
+const valid = /^[a-z0-9-]{1,120}$/.test(slug);
+const article = valid ? await s.repo.articleBySlug(slug) : null;
+const page = valid && !article ? await s.repo.pageBySlug(slug) : null;
+const related = article ? (await s.repo.articles(4)).filter((a) => a.id !== article.id).slice(0, 3) : [];
+if (!article && !page) Astro.response.status = 404;
+const words = article ? plainText(article.body_html, 100000).split(' ').length : 0;
+const articleLd = article
+  ? { '@context': 'https://schema.org', '@type': 'Article', headline: article.title, datePublished: new Date(article.published_at * 1000).toISOString(), dateModified: new Date(article.updated_at * 1000).toISOString(), inLanguage: 'pl-PL', author: { '@type': 'Organization', name: article.author || 'Rabatmat.pl' }, publisher: { '@type': 'Organization', name: 'Rabatmat.pl' }, mainEntityOfPage: `${s.siteUrl}/${article.slug}/`, ...(article.cover_key ? { image: s.siteUrl + logoUrl(article.cover_key) } : {}) }
+  : null;
+---
+{article ? (
+<Base title={`${article.seo_title || article.title}${t.seo.suffix}`} description={article.seo_description || article.excerpt || ''} pageType="blog" current="/blog/" ogType="article" ogImage={logoUrl(article.cover_key)} jsonLd={[articleLd]}>
+  <main><div class="km-container">
+    <Breadcrumbs site={s.siteUrl} items={[[t.blog.title, '/blog/'], [article.title, '']]} />
+    <article class="km-article">
+      <header class="km-article-header">
+        {article.category_slug && <a class="km-article-cat" href={`/blog/rubrika/${article.category_slug}/`}>{article.category_name}</a>}
+        <h1>{article.title}</h1>
+        <div class="km-article-meta"><span>{dmy(article.published_at)}</span><span>&middot; {Math.max(1, Math.round(words / 200))} min czytania</span>{article.updated_at > article.published_at + 86400 && <span>&middot; {t.blog.updated(dmy(article.updated_at))}</span>}</div>
+      </header>
+      {article.cover_key && <div class="km-article-feature"><img src={logoUrl(article.cover_key)!} alt={article.cover_alt ?? ''} width={article.cover_w ?? 1200} height={article.cover_h ?? 630} /></div>}
+      <div class="km-article-body" set:html={article.body_html} />
+    </article>
+    {related.length > 0 && (
+      <section class="km-section">
+        <div class="km-section-header"><h2>{t.blog.related}</h2></div>
+        <div class="km-magazine-grid">
+          {related.map((a) => (
+            <a href={`/${a.slug}/`} class="km-magazine-card">
+              {a.cover_key ? <img class="km-magazine-card-img" src={logoUrl(a.cover_key)!} alt="" loading="lazy" width={a.cover_w ?? 380} height={a.cover_h ?? 220} /> : <div class="km-magazine-card-img"></div>}
+              <div class="km-magazine-card-body"><div class="meta">{dmy(a.published_at)}</div><h3>{a.title}</h3></div>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+  </div></main>
+</Base>
+) : page ? (
+<Base title={`${page.seo_title || page.title}${t.seo.suffix}`} description={page.seo_description ?? ''} noindex={page.noindex === 1} pageType="page">
+  <main><div class="km-container">
+    <Breadcrumbs site={s.siteUrl} items={[[page.title, '']]} />
+    <div class="km-legal">
+      <div class="km-legal-head"><h1>{page.title}</h1>{page.kind === 'legal' && <p class="km-legal-date">Ostatnia aktualizacja: {dmy(page.updated_at)}</p>}</div>
+      <div class="km-legal-body" set:html={page.body_html} />
+    </div>
+  </div></main>
+</Base>
+) : <NotFound />}

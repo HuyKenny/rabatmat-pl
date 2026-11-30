@@ -1,0 +1,87 @@
+---
+/** Category page (port of taxonomy-coupon-category.php): top stores, offers (20/page), recently ended, FAQ. */
+import Base from '../../../layouts/Base.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import CouponRow from '../../../components/CouponRow.astro';
+import Pagination from '../../../components/Pagination.astro';
+import Faq from '../../../components/Faq.astro';
+import NotFound from '../../../components/NotFound.astro';
+import { t } from '../../../i18n/pl';
+import { site } from '../../../lib/server/site';
+import { pageParam, withParams } from '../../../lib/server/page';
+import { dedupeOffers } from '../../../lib/server/repo';
+import { monthYear } from '../../../lib/core/dates';
+import { plural } from '../../../lib/core/text';
+import { cleanTitle } from '../../../lib/core/offer-view';
+import { SISTER_CATEGORY } from '../../../lib/core/network';
+
+const s = site();
+const slug = Astro.params.slug ?? '';
+const cat = /^[a-z0-9-]{1,90}$/.test(slug) ? await s.repo.categoryBySlug(slug) : null;
+const page = pageParam(Astro.url);
+const PER = 20;
+const where = 'o.store_id IN (SELECT store_id FROM store_categories WHERE category_id = ?)';
+const [total, rows, stores, ended] = cat && page ? await Promise.all([s.repo.countOffers(where, [cat.id]), s.repo.offers(where, [cat.id], PER, (page - 1) * PER), s.repo.categoryStores(cat.id, 24), s.repo.recentlyEnded(where, [cat.id])]) : [0, [], [], []];
+const pages = Math.max(1, Math.ceil(total / PER));
+const bad = !cat || page === null || page > pages;
+if (bad) Astro.response.status = 404;
+const offers = dedupeOffers(rows);
+const casino = cat?.slug === 'kasina';
+let faq: Array<{ q: string; a: string }> = [];
+if (cat?.faq_json) {
+  try {
+    faq = (JSON.parse(cat.faq_json) as Array<{ q: string; a: string }>).filter((x) => x.q && x.a);
+  } catch {
+    faq = [];
+  }
+}
+if (cat && !faq.length && !casino) {
+  faq = [
+    { q: `Gdzie znajdę kody rabatowe w kategorii ${cat.name}?`, a: `Na tej stronie zbieramy aktualne kupony i promocje sklepów z kategorii ${cat.name}. Kod wyświetlisz przyciskiem „Pokaż kod”.` },
+    { q: `Ile kuponów w kategorii ${cat.name} jest teraz ważnych?`, a: total > 0 ? `Obecnie mamy ${total} ${plural(total, 'ważną ofertę', 'ważne oferty', 'ważnych ofert')} z ${stores.filter((x) => x.active > 0).length} ${plural(stores.filter((x) => x.active > 0).length, 'sklepu', 'sklepów', 'sklepów')}.` : 'W tej chwili nie ma tu żadnej ważnej oferty. Oferty śledzimy na bieżąco.' },
+  ];
+}
+const noindex = (page ?? 1) > 1 || total === 0; // an empty category is a thin page: keep it out of the index until it has an offer
+const itemList = offers.length ? { '@context': 'https://schema.org', '@type': 'ItemList', name: cat ? t.categories.h1cat(cat.name) : '', numberOfItems: offers.length, itemListElement: offers.map((o, i) => ({ '@type': 'ListItem', position: i + 1, name: cleanTitle(o.title) })) } : null;
+---
+{bad || !cat ? <NotFound /> : (
+<Base title={`${cat.seo_title || t.categories.seoTitle(cat.name, monthYear(s.now))}${(page ?? 1) > 1 ? ` – strona ${page}` : ''}`} description={cat.seo_description || `${total > 0 ? t.categories.seoDesc(cat.name, total) : `Kategoria ${cat.name}: kody rabatowe i promocje sklepów internetowych na bieżąco uzupełniamy. Zobacz pozostałe kategorie i sklepy.`}${stores.length ? ` Sklepy: ${stores.slice(0, 3).map((x) => x.name).join(', ')}.` : ''}`} noindex={noindex || casino} canonical={noindex ? withParams(`/kategoria/${cat.slug}/`, { strona: page }) : `/kategoria/${cat.slug}/`} pageType="category" merchant={cat.slug} current="/kategorie/" jsonLd={itemList ? [itemList] : []}>
+  <main><div class="km-container">
+    <Breadcrumbs site={s.siteUrl} items={[['Kupony', '/kody-rabatowe/'], [cat.name, '']]} />
+    <div class="km-store-header">
+      <div class="km-store-header-info">
+        <h1>{cat.name}</h1>
+        <div class="km-store-meta"><span class="store-count">{t.categories.count(total)} w kategorii</span></div>
+        {casino && <p class="km-kasina-warn">{t.store.casinoWarn}</p>}
+      </div>
+    </div>
+    {stores.length > 0 && (
+      <div class="km-cat-stores">
+        <h2>{casino ? 'Kasyna z aktualnymi bonusami' : `Popularne sklepy w kategorii ${cat.name}`}</h2>
+        <div class="km-cat-stores-list">{stores.map((st) => <a href={`/sklep/${st.slug}/`} class="km-cat-store-chip">{st.name}</a>)}</div>
+      </div>
+    )}
+    <div class="km-coupon-list">
+      {offers.length ? offers.map((o) => <CouponRow offer={o} now={s.now} placement="category_list" />) : <div class="km-coupon-list-item km-coupon-empty"><div class="km-coupon-list-content"><h3>{t.categories.empty}</h3></div></div>}
+    </div>
+    <Pagination current={page ?? 1} total={pages} href={(p) => withParams(`/kategoria/${cat.slug}/`, { strona: p })} />
+    {ended.length > 0 && (
+      <section class="km-expired-section">
+        <h2>{t.categories.recentlyEnded(cat.name)}</h2>
+        <p class="km-section-sub">{t.store.recentlyEndedSub}</p>
+        <div class="km-coupon-list">{ended.map((o) => <CouponRow offer={o} now={s.now} placement="category_ended" />)}</div>
+      </section>
+    )}
+    {cat.description_html ? <div class="km-store-content km-cat-content" set:html={cat.description_html} /> : (!casino && stores.length > 0 && (
+      <div class="km-store-content km-cat-content">
+        <h2>Jak kupować taniej w kategorii {cat.name}</h2>
+        <p>W kategorii {cat.name} śledzimy {stores.length} {plural(stores.length, 'sklep', 'sklepy', 'sklepów')}{total > 0 ? ` i mamy teraz ${total} ${plural(total, 'ważną ofertę', 'ważne oferty', 'ważnych ofert')}` : ''}. Oferty przejmujemy od sklepów i sieci afiliacyjnych; ważność i warunki podajemy tak, jak opublikował je sklep, dlatego przed zakupem sprawdź je w koszyku.</p>
+        <p>Najczęściej warto porównać sklepy {stores.slice(0, 4).map((x) => x.name).join(', ')}. Przy każdym znajdziesz osobną stronę z aktualnymi kuponami, warunkami dostawy i odpowiedziami na częste pytania.</p>
+        <p>Kod z listy skopiujesz przyciskiem „Pokaż kod” i wkleisz go w koszyku w polu na kod rabatowy. Jeśli oferta nie wymaga kodu, wystarczy otworzyć sklep przez link na tej stronie.</p>
+      </div>
+  ))}
+    {SISTER_CATEGORY[cat.slug] && <div class="km-store-content km-cat-content km-sister" set:html={SISTER_CATEGORY[cat.slug]} />}
+    {faq.length > 0 && <div class="km-store-faq km-cat-faq"><h2>Częste pytania</h2><Faq items={faq} /></div>}
+  </div></main>
+</Base>
+)}

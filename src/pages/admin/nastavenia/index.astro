@@ -1,0 +1,56 @@
+---
+/** Site settings (JSON values validated per key) + data export. */
+import Admin from '../../../layouts/Admin.astro';
+import { site } from '../../../lib/server/site';
+import { csrfToken, verifyCsrf } from '../../../lib/server/csrf';
+
+const KEYS: Record<string, { label: string; help: string; validate: (v: unknown) => boolean }> = {
+  top_demand_store_ids: { label: 'Najhľadanejšie obchody (homepage)', help: 'JSON pole ID obchodov, napr. [12, 5, 33].', validate: (v) => Array.isArray(v) && v.every((x) => Number.isInteger(x)) },
+  bf_status_json: { label: 'Black Friday poznámky k obchodom', help: 'JSON objekt {"ID obchodu": "text"}, napr. {"12": "akcia od 20. 11."}.', validate: (v) => !!v && typeof v === 'object' && !Array.isArray(v) && Object.values(v as object).every((x) => typeof x === 'string' && x.length < 120) },
+  operator_json: { label: 'Prevádzkovateľ (interné, zobrazuje sa cez stránku Kontakt)', help: 'JSON objekt s údajmi prevádzkovateľa.', validate: (v) => !!v && typeof v === 'object' && !Array.isArray(v) },
+};
+
+const s = site();
+const email = Astro.locals.adminEmail ?? '';
+const errors: Record<string, string> = {};
+let saved = false;
+if (Astro.request.method === 'POST') {
+  const fd = await Astro.request.formData();
+  if (!(await verifyCsrf(Astro.request, email, String(fd.get('_csrf') ?? '')))) return new Response('CSRF', { status: 403 });
+  const stmts: Array<{ sql: string; params: Array<string | number> }> = [];
+  for (const [k, def] of Object.entries(KEYS)) {
+    const raw = String(fd.get(k) ?? '').trim();
+    try {
+      const v = JSON.parse(raw);
+      if (!def.validate(v)) throw new Error();
+      stmts.push({ sql: 'INSERT INTO settings (market, key, value, updated_at) VALUES (?,?,?,?) ON CONFLICT (market, key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at', params: [s.market, k, JSON.stringify(v), s.now] });
+    } catch {
+      errors[k] = 'Neplatná hodnota.';
+    }
+  }
+  if (!Object.keys(errors).length) {
+    stmts.push({ sql: 'INSERT INTO audit_log (at, actor, action, entity, entity_id, market, diff_json) VALUES (?,?,?,?,?,?,?)', params: [s.now, email, 'update', 'settings', '', s.market, '{}'] });
+    stmts.push({ sql: "UPDATE settings SET value = CAST(CAST(value AS INTEGER) + 1 AS TEXT), updated_at = ? WHERE market = ? AND key = 'data_version'", params: [s.now, s.market] });
+    await s.db.batch(stmts);
+    saved = true;
+  }
+}
+const rows = await s.db.all<{ key: string; value: string; updated_at: number }>('SELECT key, value, updated_at FROM settings WHERE market = ?', [s.market]);
+const val = (k: string) => rows.find((r) => r.key === k)?.value ?? '';
+const version = val('data_version');
+const token = await csrfToken(email);
+---
+<Admin title="Nastavenia">
+  {saved && <p class="adm-ok">Uložené.</p>}
+  <p class="adm-note">Verzia dát (cache): <b>{version}</b> — zvyšuje sa pri každej zmene v administrácii a po každom dokončenom importe.</p>
+  <form method="post" class="adm-form">
+    <input type="hidden" name="_csrf" value={token} />
+    {Object.entries(KEYS).map(([k, d]) => (
+      <div class="adm-field"><label for={k}>{d.label}</label><textarea class="html" id={k} name={k}>{val(k)}</textarea><div class="help">{d.help}</div>{errors[k] && <div class="err">{errors[k]}</div>}</div>
+    ))}
+    <div class="adm-actions"><button class="btn" type="submit">Uložiť</button></div>
+  </form>
+  <h2>Záloha</h2>
+  <p><a class="btn btn--light" href="/api/admin/export/">Stiahnuť export dát (JSON)</a></p>
+  <p class="adm-note">Obnova zo zálohy sa robí skriptom <code>pnpm restore --target staging --file …</code> (najprv do testovacej databázy). Postup je v docs/OPERATIONS.md.</p>
+</Admin>

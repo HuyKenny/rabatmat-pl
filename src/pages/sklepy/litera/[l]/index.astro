@@ -1,0 +1,8 @@
+---
+import StoreDirectory from '../../../../components/StoreDirectory.astro';
+import NotFound from '../../../../components/NotFound.astro';
+const raw = (Astro.params.l ?? '').toLowerCase();
+const letter = raw === '0-9' ? '#' : /^[a-z]$/.test(raw) ? raw.toUpperCase() : null;
+if (!letter) Astro.response.status = 404;
+---
+{letter ? <StoreDirectory letter={letter} /> : <NotFound />}

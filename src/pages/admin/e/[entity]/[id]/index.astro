@@ -1,0 +1,119 @@
+---
+/**
+ * Generic admin edit/create. POST is handled here (works without JS): CSRF + same-origin, server validation,
+ * locks, audit, cache invalidation (data_version) — the public site reflects the change on the next request.
+ */
+import Admin from '../../../../../layouts/Admin.astro';
+import { ENTITIES, type Field } from '../../../../../lib/admin/entities';
+import { saveEntity, deleteEntity, type Form } from '../../../../../lib/admin/save';
+import { toLocalInput, fmtTs } from '../../../../../lib/admin/format';
+import { csrfToken, verifyCsrf } from '../../../../../lib/server/csrf';
+import { site } from '../../../../../lib/server/site';
+
+const ent = ENTITIES[Astro.params.entity ?? ''];
+const idRaw = Astro.params.id ?? '';
+if (!ent || !(idRaw === 'nova' || /^\d+$/.test(idRaw)) || (idRaw === 'nova' && !ent.allowCreate)) return new Response('Not found', { status: 404 });
+const s = site();
+const email = Astro.locals.adminEmail ?? '';
+const id = idRaw === 'nova' ? null : Number(idRaw);
+let errors: Record<string, string> = {};
+let posted: Form | null = null;
+
+if (Astro.request.method === 'POST') {
+  const fd = await Astro.request.formData();
+  const form: Form = {};
+  for (const [k, v] of fd.entries()) {
+    if (typeof v !== 'string') continue;
+    const prev = form[k];
+    form[k] = prev === undefined ? v : Array.isArray(prev) ? [...prev, v] : [prev, v];
+  }
+  if (!(await verifyCsrf(Astro.request, email, typeof form._csrf === 'string' ? form._csrf : null))) return new Response('CSRF token neplatný — obnovte stránku.', { status: 403 });
+  if (form._action === 'delete' && id) {
+    if (form.confirm !== '1') return new Response('Zmazanie treba potvrdiť zaškrtnutím.', { status: 400 });
+    await deleteEntity(s.db, ent, id, { actor: email, market: s.market, now: s.now });
+    return Astro.redirect(`/admin/e/${ent.key}/?ok=deleted`, 303);
+  }
+  const r = await saveEntity(s.db, ent, id, form, { actor: email, market: s.market, now: s.now });
+  if (r.ok) return Astro.redirect(`/admin/e/${ent.key}/${r.id}/?ok=1`, 303);
+  errors = r.errors;
+  posted = form;
+  Astro.response.status = 422;
+}
+
+const idCol = ent.table === 'redirects' ? 'rowid' : 'id';
+const row = id ? await s.db.first<Record<string, unknown>>(`SELECT ${idCol === 'rowid' ? 'rowid AS id, *' : '*'} FROM ${ent.table} WHERE ${idCol} = ? AND market = ?`, [id, s.market]) : null;
+if (id && !row) return new Response('Not found', { status: 404 });
+const locked = new Set<string>(row && typeof row.locked_fields === 'string' ? (JSON.parse(row.locked_fields) as string[]) : []);
+const refOpts = new Map<string, Array<{ id: number; label: string }>>();
+for (const f of ent.fields.filter((x) => x.type === 'ref')) {
+  const scoped = f.ref!.table !== 'brands'; // brands are shared across markets
+  refOpts.set(f.name, await s.db.all(`SELECT id, ${f.ref!.label} AS label FROM ${f.ref!.table} WHERE ${scoped ? 'market = ?' : '1 = 1'}${f.ref!.where ? ` AND ${f.ref!.where}` : ''} ORDER BY ${f.ref!.label} COLLATE NOCASE LIMIT 3000`, scoped ? [s.market] : []));
+}
+const cats = ent.table === 'stores' ? await s.db.all<{ id: number; name: string }>('SELECT id, name FROM categories WHERE market = ? ORDER BY sort, name', [s.market]) : [];
+const storeCats = ent.table === 'stores' && id ? new Set((await s.db.all<{ category_id: number }>('SELECT category_id FROM store_categories WHERE store_id = ?', [id])).map((r) => r.category_id)) : new Set<number>();
+const token = await csrfToken(email);
+const val = (f: Field): string => {
+  if (posted) {
+    const v = posted[f.name];
+    return Array.isArray(v) ? v[0] ?? '' : v ?? '';
+  }
+  const v = row ? row[f.name] : ent.defaults?.[f.name] ?? null;
+  if (v === null || v === undefined) return '';
+  if (f.type === 'datetime') return toLocalInput(v);
+  if (f.type === 'money') return (Number(v) / 100).toFixed(2).replace('.', ',').replace(/,00$/, '');
+  if (f.type === 'percent') return row?.discount_kind === 'percent' ? String(Number(v) / 100).replace('.', ',') : (Number(v) / 100).toFixed(2).replace('.', ',');
+  return String(v);
+};
+const publicUrl = row && ent.publicPath ? ent.publicPath(ent.table === 'offers' ? { ...row, store_slug: (await s.db.first<{ slug: string }>('SELECT slug FROM stores WHERE id = ?', [Number(row.store_id ?? 0)]))?.slug } : row) : null;
+const previewable = ['offers', 'stores', 'articles', 'pages'].includes(ent.table);
+---
+<Admin title={id ? `${ent.title}: úprava #${id}` : `Nový záznam — ${ent.singular}`}>
+  {Astro.url.searchParams.get('ok') === '1' && <p class="adm-ok">Uložené. Verejný web zobrazí zmenu pri ďalšom načítaní (cache sa zneplatnila).</p>}
+  {Object.keys(errors).length > 0 && <div class="adm-errbox" role="alert">Formulár obsahuje chyby — skontrolujte označené polia.{errors._ && <p>{errors._}</p>}</div>}
+  <div class="adm-actions">
+    <a class="btn btn--light" href={`/admin/e/${ent.key}/`}>← Späť na zoznam</a>
+    {publicUrl && <a class="btn btn--light" href={publicUrl} target="_blank" rel="noopener">Verejná stránka ↗</a>}
+    {id && previewable && <a class="btn btn--light" href={`/admin/nahlad/${ent.table}/${id}/`} target="_blank" rel="noopener">Náhľad ↗</a>}
+  </div>
+  {ent.lockable && <p class="adm-note">Polia, ktoré ručne zmeníte, sa zamknú 🔒 — import ich už neprepíše. Zámok zrušíte zaškrtnutím „uvoľniť“.</p>}
+  <form method="post" class="adm-form">
+    <input type="hidden" name="_csrf" value={token} />
+    {ent.fields.filter((f) => !(f.editOnly && !id)).map((f) => (
+      <div class={`adm-field${f.readonly ? ' readonly' : ''}`}>
+        <label for={`f-${f.name}`}>{f.label}{f.required && ' *'}</label>
+        {f.readonly ? (
+          <div class="val" id={`f-${f.name}`}>{f.type === 'datetime' ? fmtTs(row?.[f.name]) : String(row?.[f.name] ?? '—')}</div>
+        ) : f.type === 'textarea' || f.type === 'html' || f.type === 'json' ? (
+          <textarea id={`f-${f.name}`} name={f.name} class={f.type === 'html' || f.type === 'json' ? 'html' : undefined} maxlength={f.max}>{val(f)}</textarea>
+        ) : f.type === 'select' ? (
+          <select id={`f-${f.name}`} name={f.name}>{f.options!.map(([k, v]) => <option value={k} selected={val(f) === k}>{v}</option>)}</select>
+        ) : f.type === 'ref' ? (
+          <select id={`f-${f.name}`} name={f.name}><option value="">—</option>{(refOpts.get(f.name) ?? []).map((o) => <option value={o.id} selected={val(f) === String(o.id)}>{o.label}</option>)}</select>
+        ) : f.type === 'bool' ? (
+          <input type="checkbox" id={`f-${f.name}`} name={f.name} value="1" checked={val(f) === '1'} />
+        ) : (
+          <input id={`f-${f.name}`} name={f.name} value={val(f)} maxlength={f.max} type={f.type === 'url' ? 'url' : f.type === 'int' ? 'number' : f.type === 'datetime' ? 'datetime-local' : f.type === 'date' ? 'date' : 'text'} />
+        )}
+        {f.help && <div class="help">{f.help}</div>}
+        {locked.has(f.name) && <div class="lock">🔒 zamknuté proti importu — <label><input type="checkbox" name="unlock" value={f.name} /> uvoľniť</label></div>}
+        {errors[f.name] && <div class="err">{errors[f.name]}</div>}
+      </div>
+    ))}
+    {ent.table === 'stores' && (
+      <fieldset class="adm-field"><legend><b>Kategórie</b></legend>
+        <input type="hidden" name="categories" value="" />
+        {cats.map((c) => <label style="display:inline-block;margin:0 14px 4px 0;font-weight:400"><input type="checkbox" name="categories" value={c.id} checked={storeCats.has(c.id)} /> {c.name}</label>)}
+      </fieldset>
+    )}
+    <div class="adm-actions"><button class="btn" type="submit">Uložiť</button></div>
+  </form>
+  {id && (
+    <form method="post" class="adm-actions">
+      <input type="hidden" name="_csrf" value={token} />
+      <input type="hidden" name="_action" value="delete" />
+      <label><input type="checkbox" name="confirm" value="1" required /> naozaj zmazať</label>
+      <button class="btn btn--danger" type="submit">Zmazať</button>
+      <span class="help">Pri importovaných ponukách radšej nastavte „Skryté“ — zmazaná ponuka by sa pri ďalšom importe vrátila.</span>
+    </form>
+  )}
+</Admin>

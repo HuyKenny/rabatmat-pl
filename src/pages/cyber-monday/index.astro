@@ -1,0 +1,51 @@
+---
+/** Cyber Monday hub: computed date, live offers whose own titles mention it, shops to watch. Noindex until >= 3 such offers exist. */
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Faq from '../../components/Faq.astro';
+import CouponRow from '../../components/CouponRow.astro';
+import { popularStores, site } from '../../lib/server/site';
+import { plural } from '../../lib/core/text';
+import { partsInTz } from '../../lib/core/dates';
+
+const s = site();
+const p = partsInTz(s.now * 1000, 'Europe/Warsaw');
+function bf(year: number): Date {
+  const nov1 = new Date(Date.UTC(year, 10, 1));
+  const firstThu = 1 + ((4 - nov1.getUTCDay() + 7) % 7);
+  return new Date(Date.UTC(year, 10, firstThu + 21 + 1));
+}
+let year = p.y;
+if (Date.UTC(p.y, p.m - 1, p.d) > bf(p.y).getTime() + 3 * 86_400_000) year++;
+const friday = bf(year);
+const monday = new Date(friday.getTime() + 3 * 86_400_000);
+const fmt = (d: Date) => `${d.getUTCDate()}. ${d.getUTCMonth() + 1}. ${d.getUTCFullYear()}`;
+const offers = await s.repo.offers(`(o.title LIKE '%cyber monday%' OR o.title LIKE '%cyber week%' OR o.title LIKE '%cyber days%') AND s.kind != 'casino'`, [], 40);
+const stores = await popularStores(s, 40, false);
+const faq = [
+  { q: `Kiedy jest Cyber Monday ${year}?`, a: `Cyber Monday ${year} przypada na poniedziałek ${fmt(monday)}, czyli na poniedziałek po Black Friday (${fmt(friday)}).` },
+  { q: 'Czym jest Cyber Monday?', a: 'To dzień zakupów online po weekendzie Black Friday. Rabaty zwykle oferują sklepy internetowe, zwłaszcza z elektroniką, ale dołączają też sklepy z innych branż.' },
+  { q: 'Czy w Cyber Monday działa kod rabatowy?', a: 'Zależy od sklepu. Niektórych kodów nie można łączyć z cenami promocyjnymi, dlatego sprawdź warunki w koszyku przed sfinalizowaniem zamówienia.' },
+  { q: 'Jak znaleźć aktualne promocje?', a: 'Zobacz listę promocji poniżej oraz stronę konkretnego sklepu. Pokazujemy tylko to, co sklepy lub sieci partnerskie opublikują, a ważność trzeba sprawdzić przy zamówieniu.' },
+];
+---
+<Base title={`Cyber Monday ${year}: poniedziałek ${monday.getUTCDate()}.${monday.getUTCMonth() + 1}. – promocje sklepów`} description={`Cyber Monday ${year} w Polsce wypada w poniedziałek ${fmt(monday)}.${offers.length ? ` ${offers.length} ${plural(offers.length, 'promocja', 'promocje', 'promocji')} sklepów w jednym miejscu.` : ''} Przegląd rabatów i kuponów polskich sklepów internetowych.`} noindex={offers.length < 3} pageType="bf">
+  <main><div class="km-container">
+    <Breadcrumbs site={s.siteUrl} items={[[`Cyber Monday ${year}`, '']]} />
+    <div class="km-store-header"><div class="km-store-header-info"><h1>Cyber Monday {year}: promocje sklepów</h1><p class="km-store-intro">Cyber Monday {year} wypada w poniedziałek {fmt(monday)}, po weekendzie Black Friday ({fmt(friday)}). Poniżej znajdziesz promocje, które sklepy oznaczają jako Cyber Monday, oraz sklepy, których ofertę śledzimy.</p></div></div>
+    {offers.length > 0 && (
+      <section class="km-section">
+        <h2>Promocje Cyber Monday</h2>
+        <div class="km-coupon-list">{offers.map((o) => <CouponRow offer={o} now={s.now} placement="cyber_hub" />)}</div>
+      </section>
+    )}
+    <p class="km-store-intro">Szukasz innych promocji? Zobacz <a href="/black-friday/">Black Friday</a>, <a href="/darmowa-dostawa/">darmową dostawę</a> lub <a href="/najlepsze-rabaty/">najwyższe rabaty</a>.</p>
+    {stores.length > 0 && (
+      <section class="km-section">
+        <h2>Sklepy, których rabaty śledzimy</h2>
+        <div class="km-cat-stores-list">{stores.map((st) => <a class="km-cat-store-chip" href={`/sklep/${st.slug}/`}>{`Cyber Monday ${st.name}`}</a>)}</div>
+      </section>
+    )}
+    <section class="km-store-faq"><h2>Częste pytania o Cyber Monday</h2><Faq items={faq} /></section>
+  </div></main>
+</Base>

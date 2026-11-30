@@ -1,0 +1,42 @@
+---
+/** E-shops with free shipping (port of page-tpl_doprava.php): lowest threshold per store, from real offers or the store's verified PL threshold. */
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { t } from '../../i18n/pl';
+import { site, storeIndex } from '../../lib/server/site';
+import { formatPln, parseMinOrderPln } from '../../lib/core/money';
+import { plural } from '../../lib/core/text';
+import { cleanTitle } from '../../lib/core/offer-view';
+import { monthYear } from '../../lib/core/dates';
+
+const s = site();
+const rows = await s.repo.offers("(o.discount_kind = 'free_shipping' OR o.search_norm LIKE '%darmowa dostawa%' OR o.search_norm LIKE '%dostawa gratis%' OR o.search_norm LIKE '%darmowa przesylka%' OR o.search_norm LIKE '%bezplatna dostawa%')", [], 400);
+const best = new Map<number, { store: string; slug: string; from: number | null; cond: boolean; title: string }>();
+for (const o of rows) {
+  const from = o.min_order_minor ?? parseMinOrderPln(o.title);
+  const always = from === null && /bez minim|bez ograniczen|bez ograniczeń|na wszystk|zawsze|bez minimalnej/i.test(o.title);
+  const rank = from ?? (always ? 0 : Number.MAX_SAFE_INTEGER);
+  const cur = best.get(o.store_id);
+  const curRank = cur ? (cur.from ?? (cur.cond ? Number.MAX_SAFE_INTEGER : 0)) : Infinity;
+  if (rank < curRank) best.set(o.store_id, { store: o.store_name, slug: o.store_slug, from, cond: from === null && !always, title: cleanTitle(o.title) });
+}
+for (const st of await storeIndex(s)) {
+  if (st.free_shipping_from_minor === null || best.has(st.id)) continue;
+  best.set(st.id, { store: st.name, slug: st.slug, from: st.free_shipping_from_minor, cond: false, title: 'Dane sklepu dla Polski' });
+}
+const list = [...best.values()].sort((a, b) => (a.from ?? (a.cond ? 1e12 : 0)) - (b.from ?? (b.cond ? 1e12 : 0)) || a.store.localeCompare(b.store, 'pl'));
+---
+<Base title={`${t.shipping.h1}: przegląd progów | ${monthYear(s.now)}`} description={`Przegląd ${list.length} ${plural(list.length, 'sklepu', 'sklepów', 'sklepów')} z darmową dostawą i minimalną wartością zamówienia. Posortowane od najniższego progu, każda informacja z aktualnej oferty sklepu.`} noindex={list.length < 3} pageType="shipping">
+  <main><div class="km-container">
+    <Breadcrumbs site={s.siteUrl} items={[[t.shipping.title, '']]} />
+    <div class="km-letak-obchod-header"><h1>{t.shipping.h1}</h1><p class="km-store-intro">{t.shipping.intro}</p></div>
+    {list.length ? (
+      <div class="km-akce-tabulka-wrap km-table-wrap">
+        <table class="km-akce-tabulka km-table">
+          <thead><tr><th scope="col">{t.shipping.table.store}</th><th scope="col">{t.shipping.table.threshold}</th><th scope="col">{t.shipping.table.offer}</th></tr></thead>
+          <tbody>{list.map((r) => <tr><td><a href={`/sklep/${r.slug}/`}>{r.store}</a></td><td class="num">{r.from !== null ? t.shipping.from(formatPln(r.from)) : r.cond ? t.shipping.conditional : t.shipping.always}</td><td>{r.title}</td></tr>)}</tbody>
+        </table>
+      </div>
+    ) : <p class="km-letak-prazdny">{t.shipping.empty}</p>}
+  </div></main>
+</Base>

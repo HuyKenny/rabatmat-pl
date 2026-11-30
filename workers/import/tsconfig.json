@@ -1,0 +1,6 @@
+{
+  "extends": "../../tsconfig.json",
+  "include": ["src/**/*", "../../src/lib/**/*.ts", "../../worker-configuration.d.ts"],
+  "exclude": ["../../src/lib/server/**", "../../src/lib/admin/**"],
+  "compilerOptions": { "types": [] }
+}

@@ -1,0 +1,52 @@
+{
+  "name": "rabatmat-pl",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "packageManager": "pnpm@11.15.1",
+  "scripts": {
+    "dev": "astro dev",
+    "check": "wrangler types --env-interface CloudflareEnv >/dev/null && astro check && tsc -p workers/import/tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "build": "astro build",
+    "preview": "wrangler dev -c dist/server/wrangler.json --local --persist-to .wrangler/state",
+    "db:migrate:local": "wrangler d1 migrations apply DB --local --persist-to .wrangler/state",
+    "db:seed:local": "tsx scripts/seed-dev.ts",
+    "db:migrate:staging": "tsx scripts/db-backup.ts --env staging && wrangler d1 migrations apply DB --remote --env staging",
+    "import:dry-run": "tsx scripts/import-cli.ts --dry-run",
+    "migrate:wp": "tsx scripts/migrate-from-wp.ts",
+    "backup": "tsx scripts/db-backup.ts",
+    "restore": "tsx scripts/db-restore.ts",
+    "deploy:staging": "tsx scripts/deploy.ts --env staging",
+    "verify:secrets": "tsx scripts/verify-no-secrets.ts",
+    "verify:cz-untouched": "tsx scripts/verify-cz-untouched.ts",
+    "types": "wrangler types --env-interface CloudflareEnv",
+    "test:e2e:setup": "bash scripts/e2e-setup.sh",
+    "measure": "tsx scripts/measure.ts",
+    "visual:compare": "tsx scripts/visual-compare.ts",
+    "fetch:logos": "tsx scripts/fetch-logos.ts"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "14.3.4",
+    "astro": "7.3.8",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.10",
+    "@axe-core/playwright": "4.13.0",
+    "@playwright/test": "1.61.1",
+    "@types/node": "22.20.4",
+    "eslint": "10.11.0",
+    "eslint-plugin-astro": "3.2.1",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.71.0",
+    "vitest": "4.1.11",
+    "wrangler": "4.151.0"
+  }
+}

@@ -1,0 +1,65 @@
+---
+/** Generic admin list: search, filters, 50 per page. */
+import Admin from '../../../../layouts/Admin.astro';
+import { ENTITIES } from '../../../../lib/admin/entities';
+import { cell, isPill } from '../../../../lib/admin/format';
+import { site } from '../../../../lib/server/site';
+import type { Param } from '../../../../lib/db/types';
+
+const ent = ENTITIES[Astro.params.entity ?? ''];
+if (!ent) return new Response('Not found', { status: 404 });
+const s = site();
+const q = (Astro.url.searchParams.get('q') ?? '').trim().slice(0, 80);
+const page = Math.max(1, Math.min(1000, Number(Astro.url.searchParams.get('strona') ?? '1') || 1));
+let where = '';
+const params: Param[] = [s.market];
+if (q && ent.search) {
+  where += ` AND (${ent.search.map((c) => `${c} LIKE ?`).join(' OR ')})`;
+  for (const _ of ent.search) params.push(`%${q}%`);
+}
+const active: Record<string, string> = {};
+for (const f of ent.filters ?? []) {
+  const v = Astro.url.searchParams.get(f.name);
+  if (v && f.options.some(([k]) => k === v)) {
+    where += ` AND ${f.col} = ?`;
+    params.push(v);
+    active[f.name] = v;
+  }
+}
+const PER = 50;
+const rows = await s.db.all<Record<string, unknown>>(`${ent.listSql}${where} ORDER BY ${ent.order} LIMIT ? OFFSET ?`, [...params, PER + 1, (page - 1) * PER]);
+const more = rows.length > PER;
+const list = rows.slice(0, PER);
+const link = (p: number) => {
+  const sp = new URLSearchParams(Astro.url.searchParams);
+  sp.set('strona', String(p));
+  return `?${sp}`;
+};
+---
+<Admin title={ent.title}>
+  <div class="adm-actions">
+    {ent.allowCreate && <a class="btn" href={`/admin/e/${ent.key}/nova/`}>+ Pridať {ent.singular}</a>}
+  </div>
+  <form class="adm-filters" method="get">
+    {ent.search && <label>Hľadať<input type="search" name="q" value={q} /></label>}
+    {(ent.filters ?? []).map((f) => (
+      <label>{f.label}
+        <select name={f.name}><option value="">—</option>{f.options.map(([k, v]) => <option value={k} selected={active[f.name] === k}>{v}</option>)}</select>
+      </label>
+    ))}
+    <button class="btn btn--light" type="submit">Filtrovať</button>
+  </form>
+  <table class="adm-table">
+    <thead><tr>{ent.list.map((c) => <th scope="col">{c.label}</th>)}<th></th></tr></thead>
+    <tbody>
+      {list.map((r) => (
+        <tr>
+          {ent.list.map((c) => <td>{isPill(c.col) ? <span class={`adm-pill adm-pill--${r[c.col]}`}>{cell(c.col, r[c.col])}</span> : cell(c.col, r[c.col])}{c.col === 'title' && typeof r.locked_fields === 'string' && r.locked_fields !== '[]' ? ' 🔒' : ''}</td>)}
+          <td><a href={`/admin/e/${ent.key}/${r.id}/`}>Upraviť</a></td>
+        </tr>
+      ))}
+      {!list.length && <tr><td colspan={ent.list.length + 1}>Nič sa nenašlo.</td></tr>}
+    </tbody>
+  </table>
+  <div class="adm-pager">{page > 1 && <a class="btn btn--light" href={link(page - 1)}>‹ Predchádzajúce</a>}{more && <a class="btn btn--light" href={link(page + 1)}>Ďalšie ›</a>}</div>
+</Admin>
