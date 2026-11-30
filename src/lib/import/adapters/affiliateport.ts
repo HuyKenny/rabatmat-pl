@@ -84,6 +84,9 @@ interface ScaleoOffer {
   tracking_link?: string | null;
   links?: Array<{ url?: string; preview?: string }> | string;
   geo?: { allowed?: Array<{ code?: string }> } | string;
+  /** Real Scaleo shape (verified 30. 11. 2026): targeting = {geo:{allowed:"Poland;Czech Republic"}}, sometimes a JSON string. */
+  targeting?: { geo?: { allowed?: string } } | string;
+  traffic_types_selected?: Array<{ title?: string }> | string;
   categories?: Array<{ title?: string }> | string;
   visible_type_selected?: Array<{ availability?: string }> | string;
 }
@@ -103,9 +106,21 @@ export function apCatalogEntry(o: ScaleoOffer): CatalogEntry | { skip: string } 
   const links = pyList(o.links) as Array<{ url?: string; preview?: string }>;
   const url = links[0]?.url || links[0]?.preview || '';
   const host = hostOf(url);
-  const geo = (typeof o.geo === 'object' && o.geo ? o.geo.allowed ?? [] : (pyList(o.geo) as Array<{ code?: string }>)).map((g) => g.code ?? '');
-  const plGeo = geo.includes('PL');
+  const geoCodes = (typeof o.geo === 'object' && o.geo ? o.geo.allowed ?? [] : (pyList(o.geo) as Array<{ code?: string }>)).map((g) => g.code ?? '');
+  let targeting: { geo?: { allowed?: string } } = {};
+  try {
+    targeting = typeof o.targeting === 'string' ? (JSON.parse(o.targeting) as typeof targeting) : o.targeting ?? {};
+  } catch {
+    /* no targeting info */
+  }
+  const geoNames = (targeting.geo?.allowed ?? '').split(';').map((x) => x.trim());
+  const plGeo = geoCodes.includes('PL') || geoNames.includes('Poland');
   if (!url || !(host.endsWith('.pl') || plGeo)) return { skip: 'nie jest PL' };
+  // rabatmat.pl is for Polish shops only: Czech / Slovak storefronts never belong here (Kenny 30. 11. 2026)
+  if (/\.(cz|sk)$/.test(host)) return { skip: 'sklep czeski/słowacki (nie dla PL)' };
+  // programmes that do not allow coupon sites cannot be listed here
+  const traffic = typeof o.traffic_types_selected === 'string' ? (() => { try { return JSON.parse(o.traffic_types_selected as string) as Array<{ title?: string }>; } catch { return []; } })() : o.traffic_types_selected ?? [];
+  if (traffic.length && !traffic.some((t) => /coupon/i.test(t.title ?? ''))) return { skip: 'program bez zgody na strony kuponowe' };
   const avail = (pyList(o.visible_type_selected) as Array<{ availability?: string }>)[0]?.availability ?? '';
   const approval: Approval = avail === 'approved' ? 'approved' : avail === 'pending' ? 'pending' : avail === 'rejected' ? 'rejected' : 'not_joined';
   const name = plainText(o.title ?? host, 160).replace(/\s+(PL|CZ\/PL)$/i, '');
