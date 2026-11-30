@@ -9,11 +9,11 @@
 import { formatPercent, formatPln } from './money';
 
 export interface TitleCtx {
-  store?: string | null;
-  kind?: string | null;
-  value?: number | null;
-  currency?: string | null;
-  minOrderMinor?: number | null;
+  store?: string | null | undefined;
+  kind?: string | null | undefined;
+  value?: number | null | undefined;
+  currency?: string | null | undefined;
+  minOrderMinor?: number | null | undefined;
 }
 
 const NB = '\u00a0';
