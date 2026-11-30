@@ -54,6 +54,7 @@ const LIST: Array<[string, string, string, string | null, string | null]> = [
   ['7174533', 'Dedoles', 'https://www.dedoles.pl/', M, null],
   ['6130482', 'Leo Express', 'https://www.leoexpress.com/pl', T, 'leo-express'],
   ['7195567', 'lastminute.com', 'https://pl.lastminute.com/', T, 'lastminute-com-int'],
+  ['5096493', 'Booking.com', 'https://www.booking.com/index.pl.html', T, null],
   ['8046993', 'Lubiwood', 'https://lubiwood.com/pl/', K, 'lubiwood-world'],
 ];
 const host = (u: string) => new URL(u).host.replace(/^www[0-9]?\./, '');
