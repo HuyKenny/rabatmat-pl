@@ -16,6 +16,7 @@ export interface AppEnv {
   REQUIRE_ACCESS_EVERYWHERE?: string;
   ANALYTICS_ENABLED?: string;
   GA4_ID?: string;
+  GTM_ID?: string;
   ACCESS_TEAM_DOMAIN?: string;
   ACCESS_AUD?: string;
   ADMIN_DEV_BYPASS?: string;

@@ -71,7 +71,8 @@
         "MARKET": "pl",
         "ALLOWED_HOSTS": "rabatmat.pl",
         "REQUIRE_ACCESS_EVERYWHERE": "0",
-        "ANALYTICS_ENABLED": "0",
+        "ANALYTICS_ENABLED": "1",
+        "GTM_ID": "GTM-T49S48NJ",
         "ACCESS_TEAM_DOMAIN": "proud-pine-5d46.cloudflareaccess.com"
       }
     }

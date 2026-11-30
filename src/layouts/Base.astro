@@ -53,7 +53,9 @@ const countries = [
   { lang: 'cs-CZ', label: 'Czechy', host: 'kuponmat.cz', home: 'https://kuponmat.cz/', code: 'cs' },
   { lang: 'sk-SK', label: 'Słowacja', host: 'kuponmat.sk', home: 'https://kuponmat.sk/', code: 'sk' },
 ].map((c) => ({ ...c, href: countryTargets.get(c.lang) ?? c.home }));
-const analytics = s.env.ANALYTICS_ENABLED === '1' && !!s.env.GA4_ID;
+const tagId = s.env.GA4_ID || s.env.GTM_ID;
+const analytics = s.env.ANALYTICS_ENABLED === '1' && !!tagId;
+const gtm = analytics && !s.env.GA4_ID ? s.env.GTM_ID : undefined;
 const og = ogImage ? (ogImage.startsWith('http') ? ogImage : s.siteUrl + ogImage) : s.siteUrl + OG_DEFAULT;
 const twitterCard = ogImage ? 'summary' : 'summary_large_image';
 // SERP titles are cut at ~60 characters: drop the trailing " | month" / site suffix instead of letting Google cut mid-word
@@ -96,10 +98,12 @@ const organization = isHome
     <meta name="twitter:image" content={og} />
     {organization && <JsonLd data={organization} />}
     {jsonLd.map((d) => <JsonLd data={d} />)}
-    {analytics && <script is:inline src="/assets/ga-init.js?v=1" data-id={s.env.GA4_ID} data-page-type={pageType} data-merchant={merchant}></script>}
-    {analytics && <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${s.env.GA4_ID}`}></script>}
+    {gtm && <script is:inline src="/assets/gtm-init.js?v=1"></script>}
+    {gtm && <script is:inline async src={`https://www.googletagmanager.com/gtm.js?id=${gtm}`}></script>}
+    {analytics && !gtm && <script is:inline src="/assets/ga-init.js?v=1" data-id={s.env.GA4_ID} data-page-type={pageType} data-merchant={merchant}></script>}
+    {analytics && !gtm && <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${s.env.GA4_ID}`}></script>}
   </head>
-  <body data-page-type={pageType} data-merchant={merchant} data-analytics={analytics ? s.env.GA4_ID : undefined}>
+  <body data-page-type={pageType} data-merchant={merchant} data-analytics={analytics ? tagId : undefined}>
     {env === 'staging' && <div class="km-env-banner">STAGING — testovacie prostredie, neindexuje sa</div>}
     {env === 'local' && <div class="km-env-banner">ŚRODOWISKO LOKALNE — dane testowe</div>}
     <Header isHome={isHome} current={current} />
