@@ -16,4 +16,7 @@ put CJ_WEBSITE_ID "$(val CJ_WEBSITE_ID_PL "$SK")"            # rabatmat.pl's own
 put DOGNET_CHANNEL_CODE "$(val DOGNET_CHANNEL_CODE_PL "$SK")"
 put AFFIAL_AID "$(val AFFIAL_AID "$C/.affial-credentials.env")"
 put AFFILIATEPORT_API_KEY_FULL "$(val AFFILIATEPORT_API_KEY_FULL "$C/.affiliateport-credentials.env")"
+for n in AWIN_API_TOKEN AWIN_PUBLISHER_ID; do
+  put "$n" "$(val "$n" "$C/.awin-credentials.env")"
+done
 put CLOUDFLARE_ACCOUNT_ID "$(val CF_ACCOUNT_ID "$SK")"

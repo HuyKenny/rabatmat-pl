@@ -38,6 +38,8 @@ jobs:
       AFFILIATEPORT_API_KEY_FULL: ${{ secrets.AFFILIATEPORT_API_KEY_FULL }}
       ESPOLUPRACE_NETWORK_ID: ${{ secrets.ESPOLUPRACE_NETWORK_ID }}
       ESPOLUPRACE_API_KEY: ${{ secrets.ESPOLUPRACE_API_KEY }}
+      AWIN_API_TOKEN: ${{ secrets.AWIN_API_TOKEN }}
+      AWIN_PUBLISHER_ID: ${{ secrets.AWIN_PUBLISHER_ID }}
       KSK_WORK: ${{ github.workspace }}/.static-work
       KSK_FREEZE_WORKERS: '8'
     steps:

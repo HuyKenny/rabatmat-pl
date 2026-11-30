@@ -17,11 +17,11 @@ const file = arg('--db');
 if (!file || !existsSync(file)) throw new Error('usage: run-imports.ts --db <local d1 sqlite> [--all] [--only a,b]');
 const only = arg('--only')?.split(',');
 
-const NAMES = ['EHUB_PUBLISHER_ID', 'EHUB_API_KEY', 'CJ_API_KEY', 'CJ_WEBSITE_ID', 'CJ_CID', 'AFFIAL_AID', 'DOGNET_EMAIL', 'DOGNET_PASSWORD', 'DOGNET_CHANNEL_CODE', 'AFFILIATEPORT_PARTNER_ID', 'AFFILIATEPORT_API_KEY_FULL', 'ESPOLUPRACE_NETWORK_ID', 'ESPOLUPRACE_API_KEY'];
+const NAMES = ['EHUB_PUBLISHER_ID', 'EHUB_API_KEY', 'CJ_API_KEY', 'CJ_WEBSITE_ID', 'CJ_CID', 'AFFIAL_AID', 'DOGNET_EMAIL', 'DOGNET_PASSWORD', 'DOGNET_CHANNEL_CODE', 'AFFILIATEPORT_PARTNER_ID', 'AFFILIATEPORT_API_KEY_FULL', 'ESPOLUPRACE_NETWORK_ID', 'ESPOLUPRACE_API_KEY', 'AWIN_API_TOKEN', 'AWIN_PUBLISHER_ID'];
 const secrets: Record<string, string | undefined> = {};
 for (const n of NAMES) if (process.env[n]) secrets[n] = process.env[n];
 if (!secrets.EHUB_API_KEY && existsSync('/home/kenny/ai/credentials')) {
-  for (const f of ['.kuponmat-credentials.env', '.rabatmat-pl-credentials.env', '.affial-credentials.env', '.affiliateport-credentials.env']) {
+  for (const f of ['.kuponmat-credentials.env', '.rabatmat-pl-credentials.env', '.affial-credentials.env', '.affiliateport-credentials.env', '.awin-credentials.env']) {
     for (const line of readFileSync(`/home/kenny/ai/credentials/${f}`, 'utf8').split('\n')) {
       const m = /^([A-Z0-9_]+)=(.*)$/.exec(line.trim());
       if (m) secrets[m[1]!] = m[2]!.trim().replace(/^["']|["']$/g, '');

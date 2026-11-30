@@ -5,6 +5,7 @@ import { affiliateportAdapter } from './affiliateport';
 import { affialAdapter } from './affial';
 import { dognetAdapter } from './dognet';
 import { espolupraceAdapter } from './espoluprace';
+import { awinAdapter } from './awin';
 
 /** import_sources.network_id → adapter */
 export const ADAPTERS: Record<string, Adapter> = {
@@ -14,4 +15,5 @@ export const ADAPTERS: Record<string, Adapter> = {
   affial: affialAdapter,
   dognet: dognetAdapter,
   espoluprace: espolupraceAdapter,
+  awin: awinAdapter,
 };
