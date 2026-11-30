@@ -17,8 +17,45 @@ if (apply && target === 'production' && process.env.KSK_PRODUCTION_APPROVED !== 
 const env = Object.fromEntries(['.kuponmat-credentials.env', '.rabatmat-pl-credentials.env'].flatMap((f) => readFileSync(`/home/kenny/ai/credentials/${f}`, 'utf8').split('\n')).map((l) => /^([A-Z0-9_]+)=(.*)$/.exec(l.trim())).filter((m): m is RegExpExecArray => !!m).map((m) => [m[1]!, m[2]!.replace(/^["']|["']$/g, '')]));
 
 // [advertiser id, store name, PL homepage, category slug for new stores (scripts/data/categories.ts), existing slug]
-// TODO: fill with CJ joined advertisers that have a Polish storefront (audit with CJ advertiser-lookup, joined, once the rabatmat.pl PID exists).
-const LIST: Array<[string, string, string, string | null, string | null]> = [];
+// Audit 30. 11. 2026 (tmp/cj-audit.py, 286 joined programs, link-search with the rabatmat.pl PID): programs with a Polish storefront.
+const Z = 'zdrowa-zywnosc-i-suplementy', U = 'zdrowie-i-uroda', M = 'moda-damska-i-meska', O = 'obuwie', S = 'sport-i-turystyka', T = 'podroze-i-noclegi', D = 'dom-i-ogrod', K = 'dziecko';
+const LIST: Array<[string, string, string, string | null, string | null]> = [
+  ['5554901', "Nature's Finest", 'https://www.naturesfinest.pl/', Z, null],
+  ['5823422', 'Dedra', 'https://www.mojadedra.pl/', U, 'dedra-cz'],
+  ['5402439', 'Factcool', 'https://pl.factcool.com/', M, 'factcool'],
+  ['5177969', 'Sportisimo', 'https://www.sportisimo.pl/', S, null],
+  ['5421525', 'Libristo', 'https://www.libristo.pl/', 'ksiazki-filmy-i-gry', null],
+  ['5320945', 'Expondo', 'https://www.expondo.pl/', 'narzedzia-i-budownictwo', 'expondo-gmbh'],
+  ['5938081', 'Nedeto', 'https://www.nedeto.pl/', 'moda-i-obuwie', null],
+  ['6294181', 'Pomoce rehabilitacyjne', 'https://www.pomocerehabilitacyjne.pl/', U, 'rehabilitacnipomucky'],
+  ['6404612', 'Swimaholic', 'https://www.swimaholic.pl/', S, null],
+  ['6298382', 'Picasee', 'https://www.picasee.pl/', 'telefony-tablety-i-foto', 'picasee'],
+  ['6223563', 'goNET', 'https://www.gonet.tv/pl/', 'pozostale', 'lepsi'],
+  ['7474250', 'Brainmarket', 'https://www.brainmarket.pl/', Z, 'brainmarket'],
+  ['7414835', 'Worldee', 'https://www.worldee.com/pl', T, null],
+  ['6848834', 'Lucky2Go', 'https://pl.lucky2go.com/', T, null],
+  ['6256015', 'Lelosi', 'https://lelosi.pl/', M, 'lelosi'],
+  ['6358042', 'Sanitino', 'https://www.sanitino.pl/', D, null],
+  ['6260137', 'The Streets', 'https://thestreets.pl/', O, null],
+  ['7424533', 'Bruderland', 'https://www.bruderland.pl/', K, null],
+  ['6511227', 'Vitapur', 'https://vitapur-home.pl/', D, null],
+  ['6896932', 'Golden Tree', 'https://www.goldentree.pl/', Z, null],
+  ['6659563', 'Shape n Barefoot', 'https://www.shapenbarefoot.com/pl', O, null],
+  ['7787127', 'Muscle Supplements', 'https://musclesupplements.eu/pl', Z, null],
+  ['7692699', 'Ecosupplements', 'https://ecosupplements.pl/', Z, 'ecosupplements'],
+  ['7643241', 'Puella', 'https://www.puellazapachy.pl/', D, null],
+  ['7702047', 'Dermacol', 'https://www.dermacol.pl/', U, 'dermacol'],
+  ['7129976', 'TOUS', 'https://www.tous.com/pl-pl/', 'dodatki-zegarki-i-bizuteria', 'tous-es'],
+  ['7133039', 'Byrokko', 'https://www.byrokko.com/poland', U, 'byrokko-world'],
+  ['7138001', 'Heliumking', 'https://www.heliumking.pl/', 'kwiaty-i-prezenty', null],
+  ['6100840', 'eSky', 'https://www.esky.pl/', T, null],
+  ['7149746', 'Diablochairs', 'https://diablochairs.com/', 'meble-i-wyposazenie-wnetrz', null],
+  ['4851178', 'Kytary', 'https://kytary.pl/', 'pozostale', 'kytary'],
+  ['7174533', 'Dedoles', 'https://www.dedoles.pl/', M, null],
+  ['6130482', 'Leo Express', 'https://www.leoexpress.com/pl', T, 'leo-express'],
+  ['7195567', 'lastminute.com', 'https://pl.lastminute.com/', T, 'lastminute-com-int'],
+  ['8046993', 'Lubiwood', 'https://lubiwood.com/pl/', K, 'lubiwood-world'],
+];
 const host = (u: string) => new URL(u).host.replace(/^www[0-9]?\./, '');
 
 async function plLink(adv: string, plHost: string): Promise<{ click: string; deep: boolean; dest: string } | null> {
