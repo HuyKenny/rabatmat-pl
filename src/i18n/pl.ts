@@ -191,7 +191,8 @@ export const t = {
         (f.codes >= 2 ? fit(`${base}: ${f.codes} ${plural(f.codes, 'kod', 'kody', 'kodów')} | ${month}`) : null) ??
         (f.bestPct >= 10 ? fit(`${base} do ${f.bestPct} % | ${month}`) : null) ??
         (f.shipEur ? fit(`${base} | darmowa dostawa od ${f.shipEur} zł`) : null) ??
-        (f.n > 0 ? fit(`${base} ${month} – ${f.n} ${plural(f.n, 'oferta', 'oferty', 'ofert')}`) : null) ??
+        (f.n >= 3 ? fit(`${base} ${month} – ${f.n} ${plural(f.n, 'oferta', 'oferty', 'ofert')}`) : null) ??
+        fit(`${base} i promocje | ${month}`) ??
         fit(`${base} i kupony | ${month}`) ??
         fit(`${base} ${month}`) ??
         base

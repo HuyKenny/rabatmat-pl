@@ -23,7 +23,7 @@ describe('store SERP title', () => {
     expect(t.store.serpTitle('Hebe', m, { ...base, n: 3, codes: 3, bestPct: 20 })).toBe('Hebe kod rabatowy: 3 kody | listopad 2026');
     expect(t.store.serpTitle('Hebe', m, { ...base, n: 1, bestPct: 20 })).toBe('Hebe kod rabatowy do 20 % | listopad 2026');
     expect(t.store.serpTitle('Hebe', m, { ...base, n: 1, shipEur: 39 })).toBe('Hebe kod rabatowy | darmowa dostawa od 39 zł');
-    expect(t.store.serpTitle('Hebe', m, base)).toBe('Hebe kod rabatowy i kupony | listopad 2026');
+    expect(t.store.serpTitle('Hebe', m, base)).toBe('Hebe kod rabatowy i promocje | listopad 2026');
   });
   it('long names keep the brand + phrase and drop the extras', () => {
     expect(t.store.serpTitle('Bardzo długa nazwa sklepu z akcesoriami dla domu i ogrodu', m, { ...base, n: 5, codes: 5 })).toBe('Bardzo długa nazwa sklepu z akcesoriami dla domu i ogrodu kod rabatowy');
