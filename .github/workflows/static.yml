@@ -2,7 +2,7 @@ name: Static site
 # rabatmat.pl is served as static files from an assets-only Worker (Cloudflare Free plan, 2026-11).
 # Once a day: export the production D1, run the due imports locally, push the changed rows back to D1, render the SSR
 # app locally (wrangler dev) and freeze it into dist-static/, deploy. Replaces the rabatmat-pl-import cron Worker.
-# The schedule sits after the Malina flyer job (bin/rabatmat-pl-letaky.sh, 05:35 CET) so new flyers go out the same morning.
+# The schedule sits after the flyers.yml import (04:30 UTC) so new flyers go out the same morning.
 # Private repo: budget ~150 Actions minutes/month for this job -> one run a day, no push trigger.
 # Quick path for small CSS/JS/template fixes: Actions -> Static site -> Run workflow -> mode "quick" (no imports, no D1 writes).
 on:
