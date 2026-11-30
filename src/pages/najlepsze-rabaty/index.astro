@@ -1,0 +1,29 @@
+---
+/** Best deals (port of page-tpl_best.php): highest real percentage, 10–90 %, max two per store. */
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import CouponRow from '../../components/CouponRow.astro';
+import { t } from '../../i18n/pl';
+import { site } from '../../lib/server/site';
+import { dedupeOffers } from '../../lib/server/repo';
+import { plural } from '../../lib/core/text';
+import { monthYear } from '../../lib/core/dates';
+
+const s = site();
+const rows = dedupeOffers(await s.repo.offers("o.discount_kind = 'percent' AND o.discount_value BETWEEN 1000 AND 9000 AND s.kind != 'casino'", [], 200, 0, 'o.discount_value DESC, o.id'));
+const per = new Map<number, number>();
+const list = rows.filter((o) => {
+  const n = per.get(o.store_id) ?? 0;
+  if (n >= 2) return false;
+  per.set(o.store_id, n + 1);
+  return true;
+}).slice(0, 30);
+const max = list[0]?.discount_value ? Math.round(list[0].discount_value / 100) : 0;
+---
+<Base title={max ? `Najlepsze rabaty: do −${max} % w ${per.size} ${plural(per.size, 'sklepie', 'sklepach', 'sklepach')} | ${monthYear(s.now)}` : `${t.best.h1} | ${monthYear(s.now)}`} description={t.best.intro} noindex={list.length < 3} pageType="best">
+  <main><div class="km-container">
+    <Breadcrumbs site={s.siteUrl} items={[[t.best.title, '']]} />
+    <div class="km-letak-obchod-header"><h1>{t.best.h1}</h1><p class="km-store-intro">{t.best.intro}</p></div>
+    <section class="km-section">{list.length ? <div class="km-coupon-list">{list.map((o) => <CouponRow offer={o} now={s.now} placement="best" />)}</div> : <p class="km-letak-prazdny">{t.best.empty}</p>}</section>
+  </div></main>
+</Base>

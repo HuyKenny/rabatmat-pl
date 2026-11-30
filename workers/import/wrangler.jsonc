@@ -1,0 +1,26 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  // Import Worker: cron + manual runs via service binding from the web Worker (binding IMPORTER).
+  // Secrets per env (wrangler secret put … -c workers/import/wrangler.jsonc --env staging):
+  //   IMPORT_SHARED_SECRET, EHUB_PUBLISHER_ID, EHUB_API_KEY, CJ_API_KEY, CJ_WEBSITE_ID, AFFIAL_AID
+  //   (Dognet: DOGNET_EMAIL, DOGNET_PASSWORD, DOGNET_CHANNEL_CODE — only once rabatmat.pl has its own channel)
+  "name": "rabatmat-pl-import-local",
+  "main": "./src/index.ts",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "d1_databases": [{ "binding": "DB", "database_name": "rabatmat-pl-local", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "../../migrations" }],
+  "vars": { "MARKET": "pl", "AFFILIATEPORT_PARTNER_ID": "5453" },
+  "observability": { "enabled": true, "head_sampling_rate": 1 },
+  "env": {
+    // Deleted 23. 11. 2026 (Cloudflare Free plan: no CF crons, 10 ms CPU): imports run once a day in GitHub Actions
+    // (scripts/static/run-imports.ts in .github/workflows/static.yml). Do not deploy this environment again.
+    "production": {
+      "name": "rabatmat-pl-import",
+      "workers_dev": false,
+      "d1_databases": [{ "binding": "DB", "database_name": "rabatmat-pl-production", "database_id": "9927a172-25fb-4bcb-8970-8ab1ef0cf3d3", "migrations_dir": "../../migrations" }],
+      "vars": { "MARKET": "pl", "AFFILIATEPORT_PARTNER_ID": "5453" }
+    }
+  }
+}

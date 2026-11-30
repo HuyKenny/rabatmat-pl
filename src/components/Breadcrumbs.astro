@@ -1,0 +1,23 @@
+---
+/** Visible breadcrumbs + matching BreadcrumbList JSON-LD (same path, absolute URLs). */
+import { t } from '../i18n/pl';
+import JsonLd from './JsonLd.astro';
+interface Props { items: Array<[string, string]>; site: string }
+const { items, site } = Astro.props;
+const all: Array<[string, string]> = [[t.homeCrumb, '/'], ...items];
+const last = all.length - 1;
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: all.map(([name, href], i) => ({ '@type': 'ListItem', position: i + 1, name, ...(href ? { item: site + href } : {}) })),
+};
+---
+<nav class="km-breadcrumbs" aria-label={t.breadcrumbAria}>
+  {all.map(([name, href], i) => (
+    <Fragment>
+      {i > 0 && <span class="km-crumb-sep" aria-hidden="true">/</span>}
+      {i < last && href ? <a href={href}>{name}</a> : <span aria-current="page">{name}</span>}
+    </Fragment>
+  ))}
+</nav>
+<JsonLd data={ld} />

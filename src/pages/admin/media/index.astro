@@ -1,0 +1,68 @@
+---
+/** Media: upload images (articles, logos for brands/stores, flyer pages) and list them. */
+import Admin from '../../../layouts/Admin.astro';
+import { site, logoUrl } from '../../../lib/server/site';
+import { csrfToken, verifyCsrf } from '../../../lib/server/csrf';
+import { storeUpload } from '../../../lib/admin/upload';
+import { fmtTs } from '../../../lib/admin/format';
+
+const s = site();
+const email = Astro.locals.adminEmail ?? '';
+const msgs: string[] = [];
+let isError = false;
+if (Astro.request.method === 'POST') {
+  const fd = await Astro.request.formData();
+  if (!(await verifyCsrf(Astro.request, email, String(fd.get('_csrf') ?? '')))) return new Response('CSRF', { status: 403 });
+  const purpose = String(fd.get('purpose'));
+  const p = purpose === 'logo' || purpose === 'flyer' || purpose === 'article' ? purpose : 'other';
+  const alt = String(fd.get('alt') ?? '');
+  const files = fd.getAll('files').filter((f): f is File => typeof f !== 'string' && f.size > 0).slice(0, 60);
+  const flyerId = Number(fd.get('flyer_id') ?? 0);
+  const storeId = Number(fd.get('store_id') ?? 0);
+  let pageNo = flyerId ? ((await s.db.first<{ n: number }>('SELECT COALESCE(MAX(page_no), 0) AS n FROM flyer_pages WHERE flyer_id = ?', [flyerId]))?.n ?? 0) : 0;
+  for (const f of files) {
+    const r = await storeUpload(s.db, s.env.MEDIA, f, { market: s.market, purpose: p, alt: alt || f.name, actor: email, now: s.now, prefix: p === 'flyer' ? 'letaky' : p === 'logo' ? 'logos' : 'uploads' });
+    if (!r.ok) {
+      msgs.push(`${f.name}: ${r.error}`);
+      isError = true;
+      continue;
+    }
+    msgs.push(`${f.name} → ${r.key}`);
+    if (p === 'flyer' && flyerId) {
+      pageNo++;
+      await s.db.run('INSERT OR REPLACE INTO flyer_pages (flyer_id, page_no, media_id) SELECT id, ?, ? FROM flyers WHERE id = ? AND market = ?', [pageNo, r.id, flyerId, s.market]);
+      await s.db.run('UPDATE flyers SET page_count = (SELECT COUNT(*) FROM flyer_pages WHERE flyer_id = ?), updated_at = ? WHERE id = ?', [flyerId, s.now, flyerId]);
+    }
+    if (p === 'logo' && storeId) {
+      await s.db.run(`UPDATE stores SET logo_key = ?, logo_w = ?, logo_h = ?, updated_at = ?, locked_fields = locked_fields WHERE id = ? AND market = ?`, [r.key, r.width, r.height, s.now, storeId, s.market]);
+    }
+  }
+  if (files.length) {
+    await s.db.batch([
+      { sql: 'INSERT INTO audit_log (at, actor, action, entity, entity_id, market, diff_json) VALUES (?,?,?,?,?,?,?)', params: [s.now, email, 'upload', 'media', String(flyerId || storeId || ''), s.market, JSON.stringify(msgs).slice(0, 5000)] },
+      { sql: "UPDATE settings SET value = CAST(CAST(value AS INTEGER) + 1 AS TEXT), updated_at = ? WHERE market = ? AND key = 'data_version'", params: [s.now, s.market] },
+    ]);
+  } else msgs.push('Nevybrali ste žiadny súbor.');
+}
+const media = await s.db.all<{ id: number; r2_key: string; mime: string; bytes: number; width: number | null; height: number | null; purpose: string; created_at: number }>('SELECT id, r2_key, mime, bytes, width, height, purpose, created_at FROM media WHERE market = ? ORDER BY id DESC LIMIT 100', [s.market]);
+const flyers = await s.db.all<{ id: number; title: string }>('SELECT id, title FROM flyers WHERE market = ? ORDER BY valid_from DESC LIMIT 200', [s.market]);
+const stores = await s.db.all<{ id: number; name: string }>('SELECT id, name FROM stores WHERE market = ? ORDER BY name COLLATE NOCASE', [s.market]);
+const token = await csrfToken(email);
+---
+<Admin title="Médiá">
+  {msgs.length > 0 && <div class={isError ? 'adm-errbox' : 'adm-ok'}>{msgs.map((m) => <div>{m}</div>)}</div>}
+  <form method="post" enctype="multipart/form-data" class="adm-form">
+    <input type="hidden" name="_csrf" value={token} />
+    <div class="adm-field"><label for="purpose">Účel</label><select id="purpose" name="purpose"><option value="article">Obrázok do článku</option><option value="logo">Logo obchodu</option><option value="flyer">Strany letáku</option><option value="other">Iné</option></select></div>
+    <div class="adm-field"><label for="store_id">Obchod (pre logo)</label><select id="store_id" name="store_id"><option value="">—</option>{stores.map((x) => <option value={x.id}>{x.name}</option>)}</select></div>
+    <div class="adm-field"><label for="flyer_id">Leták (pre strany — pridajú sa na koniec v poradí súborov)</label><select id="flyer_id" name="flyer_id"><option value="">—</option>{flyers.map((x) => <option value={x.id}>{x.title}</option>)}</select></div>
+    <div class="adm-field"><label for="alt">Alternatívny text</label><input type="text" id="alt" name="alt" maxlength="200" /></div>
+    <div class="adm-field"><label for="files">Súbory (PNG, JPEG, WebP, GIF; max 8 MB; viac naraz)</label><input type="file" id="files" name="files" accept="image/png,image/jpeg,image/webp,image/gif" multiple /></div>
+    <div class="adm-actions"><button class="btn" type="submit">Nahrať</button></div>
+  </form>
+  <h2>Posledné médiá</h2>
+  <table class="adm-table">
+    <thead><tr><th>ID</th><th>Náhľad</th><th>Kľúč</th><th>Účel</th><th>Rozmery</th><th>Veľkosť</th><th>Nahraté</th></tr></thead>
+    <tbody>{media.map((m) => <tr><td>{m.id}</td><td><img src={logoUrl(m.r2_key)!} alt="" width="60" height="40" style="object-fit:contain" loading="lazy" /></td><td><code>{m.r2_key}</code></td><td>{m.purpose}</td><td>{m.width ?? '?'}×{m.height ?? '?'}</td><td class="num">{Math.round(m.bytes / 1024)} kB</td><td>{fmtTs(m.created_at)}</td></tr>)}</tbody>
+  </table>
+</Admin>

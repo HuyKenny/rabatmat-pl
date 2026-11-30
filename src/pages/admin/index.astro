@@ -1,0 +1,36 @@
+---
+import Admin from '../../layouts/Admin.astro';
+import { site } from '../../lib/server/site';
+import { fmtTs } from '../../lib/admin/format';
+const s = site();
+const c = await s.db.first<Record<string, number>>(
+  `SELECT
+    (SELECT COUNT(*) FROM offers WHERE market = ?1 AND publish_status = 'published' AND (ends_at IS NULL OR ends_at > ?2) AND (starts_at IS NULL OR starts_at <= ?2)) AS live,
+    (SELECT COUNT(*) FROM offers WHERE market = ?1 AND publish_status = 'review') AS review,
+    (SELECT COUNT(*) FROM offers WHERE market = ?1 AND publish_status = 'published' AND ends_at <= ?2) AS expired,
+    (SELECT COUNT(*) FROM offers WHERE market = ?1 AND votes_down > votes_up AND publish_status = 'published') AS complaints,
+    (SELECT COUNT(*) FROM stores WHERE market = ?1 AND status = 'published') AS stores,
+    (SELECT COUNT(*) FROM stores WHERE market = ?1 AND status = 'review') AS stores_review,
+    (SELECT COUNT(*) FROM campaigns WHERE market = ?1 AND approval_status = 'approved') AS camps_ok,
+    (SELECT COALESCE(SUM(count), 0) FROM click_daily WHERE market = ?1 AND event = 'out' AND day >= date(?2, 'unixepoch', '-6 days')) AS out7`,
+  [s.market, s.now],
+);
+const sources = await s.db.all<{ id: string; enabled: number; last_success_at: number | null; last_full_success_at: number | null; last_error: string | null; next_run_at: number }>('SELECT id, enabled, last_success_at, last_full_success_at, last_error, next_run_at FROM import_sources WHERE market = ? ORDER BY id', [s.market]);
+---
+<Admin title="Prehľad">
+  <div class="adm-cards">
+    <div class="adm-card"><b>{c?.live ?? 0}</b>platných ponúk na webe</div>
+    <a class="adm-card" href="/admin/kontrola/"><b>{c?.review ?? 0}</b>ponúk na kontrolu</a>
+    <div class="adm-card"><b>{c?.expired ?? 0}</b>publikovaných, ale skončených (skryté automaticky)</div>
+    <a class="adm-card" href="/admin/e/ponuky/?stav=published"><b>{c?.complaints ?? 0}</b>s prevahou „nefunguje“</a>
+    <div class="adm-card"><b>{c?.stores ?? 0}</b>publikovaných obchodov ({c?.stores_review ?? 0} na kontrolu)</div>
+    <a class="adm-card" href="/admin/e/kampane/?schvalenie=approved"><b>{c?.camps_ok ?? 0}</b>schválených kampaní</a>
+    <a class="adm-card" href="/admin/statistiky/"><b>{c?.out7 ?? 0}</b>prekliknutí do obchodov za 7 dní</a>
+  </div>
+  <h2>Importy</h2>
+  <table class="adm-table">
+    <thead><tr><th>Zdroj</th><th>Zapnutý</th><th>Posledný úspech</th><th>Posledný úplný</th><th>Ďalší beh</th><th>Chyba</th></tr></thead>
+    <tbody>{sources.map((r) => <tr><td><a href="/admin/importy/">{r.id}</a></td><td>{r.enabled ? 'áno' : 'nie'}</td><td>{fmtTs(r.last_success_at)}</td><td>{fmtTs(r.last_full_success_at)}</td><td>{fmtTs(r.next_run_at)}</td><td>{r.last_error ?? '—'}</td></tr>)}</tbody>
+  </table>
+  <p class="adm-note">Čas importu znamená, kedy sme ponuku naposledy videli v sieti — nie že kód niekto otestoval. Overenie kódu sa zaznamenáva ručne pri ponuke.</p>
+</Admin>

@@ -1,0 +1,55 @@
+---
+/** Magazine list (port of home.php / archive.php): grid + sidebar with categories, ?strona= pagination. */
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from './Breadcrumbs.astro';
+import Pagination from './Pagination.astro';
+import NotFound from './NotFound.astro';
+import { t } from '../i18n/pl';
+import { logoUrl, site } from '../lib/server/site';
+import { pageParam, withParams } from '../lib/server/page';
+import { dmy } from '../lib/core/dates';
+
+interface Props { category: { id: number; slug: string; name: string } | null }
+const { category } = Astro.props;
+const s = site();
+const page = pageParam(Astro.url);
+const PER = 12;
+const [total, list, cats] = page ? await Promise.all([s.repo.countArticles(category?.id), s.repo.articles(PER, (page - 1) * PER, category?.id), s.repo.articleCategories()]) : [0, [], []];
+const pages = Math.max(1, Math.ceil(total / PER));
+const bad = page === null || page > pages;
+if (bad) Astro.response.status = 404;
+const base = category ? `/blog/rubrika/${category.slug}/` : '/blog/';
+const title = category ? `${category.name} — ${t.blog.title}` : t.blog.h1;
+---
+{bad ? <NotFound /> : (
+<Base title={`${title}${(page ?? 1) > 1 ? ` – strona ${page}` : ''}${t.seo.suffix}`} description={t.blog.intro} noindex={(page ?? 1) > 1 || (total === 0 && !category)} canonical={withParams(base, { strona: page })} pageType="blog" current="/blog/">
+  <main><div class="km-container">
+    <Breadcrumbs site={s.siteUrl} items={category ? [[t.blog.title, '/blog/'], [category.name, '']] : [[t.blog.title, '']]} />
+    <h1 class="km-page-title">{title}</h1>
+    <p class="km-intro-text">{t.blog.intro}</p>
+    <div class="km-coupons-layout">
+      <div class="km-coupons-main">
+        {list.length ? (
+          <div class="km-magazine-grid">
+            {list.map((a) => (
+              <a href={`/${a.slug}/`} class="km-magazine-card">
+                {a.cover_key ? <img class="km-magazine-card-img" src={logoUrl(a.cover_key)!} alt="" loading="lazy" decoding="async" width={a.cover_w ?? 380} height={a.cover_h ?? 220} /> : <div class="km-magazine-card-img"></div>}
+                <div class="km-magazine-card-body"><div class="meta">{dmy(a.published_at)}{a.category_name ? ` · ${a.category_name}` : ''}</div><h3>{a.title}</h3>{a.excerpt && <p>{a.excerpt}</p>}</div>
+              </a>
+            ))}
+          </div>
+        ) : <div class="km-coupon-list-item km-coupon-empty"><div class="km-coupon-list-content"><h3>{t.blog.empty}</h3></div></div>}
+        <Pagination current={page ?? 1} total={pages} href={(p) => withParams(base, { strona: p })} />
+      </div>
+      {cats.some((c) => c.n > 0) && (
+        <aside class="km-sidebar">
+          <div class="km-sidebar-box">
+            <h3>{t.blog.categories}</h3>
+            <ul class="km-sidebar-list">{cats.filter((c) => c.n > 0).map((c) => <li><a href={`/blog/rubrika/${c.slug}/`}>{c.name} <span class="count">{c.n}</span></a></li>)}</ul>
+          </div>
+        </aside>
+      )}
+    </div>
+  </div></main>
+</Base>
+)}

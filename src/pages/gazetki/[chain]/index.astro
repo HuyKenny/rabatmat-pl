@@ -1,0 +1,65 @@
+---
+/** Chain flyers (port of taxonomy-km_letak_obchod.php): current + upcoming + archive; disabled chain → 404. */
+import Base from '../../../layouts/Base.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import FlyerTile from '../../../components/FlyerTile.astro';
+import NotFound from '../../../components/NotFound.astro';
+import { t } from '../../../i18n/pl';
+import Faq from '../../../components/Faq.astro';
+import { site } from '../../../lib/server/site';
+import { flyerSpan, ymdToPl } from '../../../lib/core/dates';
+import { plural } from '../../../lib/core/text';
+const s = site();
+const slug = Astro.params.chain ?? '';
+const chain = /^[a-z0-9-]{1,90}$/.test(slug) ? await s.repo.chainBySlug(slug) : null;
+if (!chain) Astro.response.status = 404;
+const today = s.repo.today();
+const [current, upcoming, archive] = chain
+  ? await Promise.all([
+      s.repo.flyers('f.chain_id = ? AND f.valid_from <= ? AND f.valid_to >= ?', [chain.id, today, today], 12),
+      s.repo.flyers('f.chain_id = ? AND f.valid_from > ?', [chain.id, today], 12),
+      s.repo.flyers('f.chain_id = ? AND f.valid_to < ?', [chain.id, today], 24),
+    ])
+  : [[], [], []];
+const store = chain?.store_id ? (await s.repo.storesByIds([chain.store_id]))[0] : null;
+const dm = (ymd: string) => { const [, m, d] = ymd.split('-'); return `${Number(d)}. ${Number(m)}.`; };
+const cur = current[0] ?? null;
+const next = upcoming[0] ?? null;
+// SERP: chain + "leták" + validity of the running flyer (freshness is what ranks flyer pages)
+const title = chain ? (cur ? `Gazetka ${chain.name} ${flyerSpan(cur.valid_from, cur.valid_to, cur.end_derived)} ${cur.valid_from.slice(0, 4)} – gazetka promocyjna` : `Gazetka ${chain.name} – aktualna gazetka promocyjna`) : '';
+const desc = chain
+  ? cur
+    ? `Aktualna gazetka ${chain.name} obowiązuje ${cur.end_derived ? `od ${ymdToPl(cur.valid_from)}` : `${ymdToPl(cur.valid_from)} – ${ymdToPl(cur.valid_to)}`} (${cur.page_count} ${plural(cur.page_count, 'strona', 'strony', 'stron')}). Ceny promocyjne i oferty${next ? `, gotowa jest też gazetka od ${dm(next.valid_from)}` : ''}.`
+    : `Gazetki promocyjne ${chain.name}: ${archive.length ? 'przejrzyj starsze gazetki, aby porównać ceny, i śledź nową' : 'aktualną gazetkę dopiero przygotowujemy'}.`
+  : '';
+// weekday of the start dates we actually observed (only stated when ≥ 3 flyers agree)
+const wdNames = ['w niedzielę', 'w poniedziałek', 'we wtorek', 'w środę', 'w czwartek', 'w piątek', 'w sobotę'];
+const starts = [...current, ...upcoming, ...archive].map((f) => new Date(f.valid_from + 'T12:00:00Z').getUTCDay());
+const freq = new Map<number, number>();
+for (const d of starts) freq.set(d, (freq.get(d) ?? 0) + 1);
+const [topDay, topN] = [...freq.entries()].sort((a, b) => b[1] - a[1])[0] ?? [null, 0];
+const faq = chain
+  ? [
+      ...(cur ? [{ q: `Do kiedy obowiązuje aktualna gazetka ${chain.name}?`, a: `Aktualna gazetka ${chain.name} obowiązuje ${cur.end_derived ? `od ${ymdToPl(cur.valid_from)}` : `od ${ymdToPl(cur.valid_from)} do ${ymdToPl(cur.valid_to)}`} i ma ${cur.page_count} ${plural(cur.page_count, 'stronę', 'strony', 'stron')}. Ważność podajemy według sieci.` }] : []),
+      ...(topN >= 3 && topDay !== null ? [{ q: `Kiedy wychodzi nowa gazetka ${chain.name}?`, a: `Z gazetek, które zarejestrowaliśmy, wynika, że nowa gazetka ${chain.name} zaczyna się najczęściej ${wdNames[topDay]}. Dokładny termin ustala sieć, dlatego nowości śledzimy na bieżąco.` }] : []),
+      ...(next ? [{ q: `Czy znamy już następną gazetkę ${chain.name}?`, a: `Tak, gazetkę ${chain.name} ważną od ${ymdToPl(next.valid_from)}${next.end_derived ? '' : ` do ${ymdToPl(next.valid_to)}`} mamy już w sekcji Nadchodzące gazetki.` }] : []),
+      { q: `Jak wykorzystać gazetkę ${chain.name}, żeby zaoszczędzić więcej?`, a: `Porównaj ceny z gazetki ze zwykłą ceną w sklepie${store ? ` i sprawdź aktualne kody rabatowe na stronie kuponów ${store.name}` : ''}. Ceny i dostępność towaru zależą od warunków sieci.` },
+    ]
+  : [];
+---
+{!chain ? <NotFound /> : (
+<Base title={title} description={desc} pageType="flyer" merchant={chain.slug} current="/gazetki/">
+  <main><div class="km-container">
+    <Breadcrumbs site={s.siteUrl} items={[[t.flyers.title, '/gazetki/'], [chain.name, '']]} />
+    <div class="km-letak-obchod-header"><h1>{cur ? `Gazetka ${chain.name} ${flyerSpan(cur.valid_from, cur.valid_to, cur.end_derived)}` : t.flyers.chainH1(chain.name)}</h1>{chain.intro ? <p class="km-store-intro">{chain.intro}</p> : <p class="km-store-intro">{desc}</p>}</div>
+    {store && <p class="km-letak-krizodkaz">Kody rabatowe znajdziesz na stronie <a href={`/sklep/${store.slug}/`}>kuponów {store.name}</a>.</p>}
+    <section class="km-section">
+      <div class="km-section-header"><h2>{t.flyers.current}</h2></div>
+      {current.length ? <div class="km-letak-mrizka">{current.map((f, i) => <FlyerTile flyer={f} today={today} eager={i === 0} />)}</div> : <p class="km-letak-prazdny">{t.flyers.chainEmpty(chain.name)}</p>}
+    </section>
+    {upcoming.length > 0 && <section class="km-section"><div class="km-section-header"><h2>{t.flyers.upcoming}</h2></div><div class="km-letak-mrizka">{upcoming.map((f) => <FlyerTile flyer={f} today={today} />)}</div></section>}
+    {archive.length > 0 && <section class="km-section"><div class="km-section-header"><h2>{t.flyers.archive}</h2></div><p class="km-letak-archiv-popis">Starsze gazetki zostawiamy online do porównania cen; ich ceny już nie obowiązują.</p><div class="km-letak-mrizka">{archive.map((f) => <FlyerTile flyer={f} today={today} />)}</div></section>}
+    {faq.length > 0 && <section class="km-section"><div class="km-section-header"><h2>Najczęstsze pytania o gazetkę {chain.name}</h2></div><Faq items={faq} /></section>}
+  </div></main>
+</Base>
+)}

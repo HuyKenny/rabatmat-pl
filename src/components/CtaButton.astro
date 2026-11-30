@@ -1,0 +1,28 @@
+---
+/**
+ * "Získať kód" — same classes as the CZ parent theme (.coupon-action-button, .code-text, .partial-code).
+ * Without JS the link opens the store page with the code modal (#o-{id}); with JS (km-ux.ts) the click opens
+ * the code in a new tab and sends this tab through /go/{id} — the CZ Couponis behaviour, always user-initiated.
+ */
+import { t } from '../i18n/pl';
+import type { OfferView } from '../lib/server/repo';
+import { offerState } from '../lib/core/offer-view';
+interface Props { offer: OfferView; now: number; placement: string }
+const { offer, now, placement } = Astro.props;
+const state = offerState(offer, now);
+const casino = offer.store_kind === 'casino';
+const modalUrl = `/sklep/${offer.store_slug}/#o-${offer.id}`;
+---
+{state === 'expired' ? (
+  <span class="coupon-action-button km-cta-dead" aria-disabled="true"><span class="code-text-full">{t.cta.ended}</span></span>
+) : state === 'upcoming' ? (
+  <span class="coupon-action-button km-cta-upcoming" aria-disabled="true"><span class="code-text-full">{t.cta.upcoming}</span></span>
+) : offer.has_code ? (
+  <a href={modalUrl} class="coupon-action-button" data-km-offer={offer.id} data-km-go={`/go/${offer.id}/`} data-km-placement={placement} rel="nofollow">
+    <span class="code-text">{t.cta.getCode}</span><span class="partial-code">{offer.code_tail}</span>
+  </a>
+) : (
+  <a href={modalUrl} class="coupon-action-button" data-km-offer={offer.id} data-km-go={`/go/${offer.id}/`} data-km-placement={placement} rel="nofollow">
+    <span class="code-text-full">{casino ? t.cta.getBonus : t.cta.getDeal}</span>
+  </a>
+)}

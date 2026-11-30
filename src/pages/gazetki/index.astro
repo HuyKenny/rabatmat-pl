@@ -1,0 +1,38 @@
+---
+/** Flyer hub (port of page-tpl_letaky.php): current flyers, chains, upcoming. */
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import FlyerTile from '../../components/FlyerTile.astro';
+import { t } from '../../i18n/pl';
+import { site } from '../../lib/server/site';
+import { monthYear } from '../../lib/core/dates';
+const s = site();
+const today = s.repo.today();
+const [current, upcoming, chains] = await Promise.all([
+  s.repo.flyers('f.valid_from <= ? AND f.valid_to >= ?', [today, today], 48),
+  s.repo.flyers('f.valid_from > ?', [today], 24),
+  s.repo.flyerChains(),
+]);
+const names = [...new Set(current.map((f) => f.chain_name))];
+const hubDesc = `Gazetki promocyjne na ${monthYear(s.now)}: ${names.length ? names.slice(0, 8).join(', ') : 'gazetki polskich sieci handlowych'}. Aktualne ceny i promocje w jednym miejscu, ważność według sieci.`;
+---
+<Base title={`Gazetki promocyjne ${monthYear(s.now)} – wszystkie sieci${t.seo.suffix}`} description={hubDesc} pageType="flyer" current="/gazetki/">
+  <main><div class="km-container">
+    <Breadcrumbs site={s.siteUrl} items={[[t.flyers.title, '']]} />
+    <div class="km-letak-hub-header"><h1>{t.flyers.h1}</h1><p class="km-store-intro">{t.flyers.intro}</p></div>
+    {chains.length > 0 && <div class="km-store-chips">{chains.map((c) => <a class="km-cat-store-chip" href={`/gazetki/${c.slug}/`}>{c.name}</a>)}</div>}
+    <section class="km-section">
+      <div class="km-section-header"><h2>{t.flyers.current}</h2></div>
+      {current.length ? <div class="km-letak-mrizka">{current.map((f, i) => <FlyerTile flyer={f} today={today} eager={i === 0} />)}</div> : <p class="km-letak-prazdny">{t.flyers.empty}</p>}
+    </section>
+    {upcoming.length > 0 && (
+      <section class="km-section"><div class="km-section-header"><h2>{t.flyers.upcoming}</h2></div><div class="km-letak-mrizka">{upcoming.map((f) => <FlyerTile flyer={f} today={today} />)}</div></section>
+    )}
+    {chains.length > 0 && (
+      <section class="km-section">
+        <div class="km-section-header"><h2>{t.flyers.chains}</h2></div>
+        <div class="km-letak-obchody">{chains.map((c) => <a class="km-letak-obchod-dlazdice" href={`/gazetki/${c.slug}/`}><span class="km-letak-obchod-nazev">{c.name}</span><span class="km-letak-obchod-pocet">{c.current > 0 ? t.flyers.state.current : '—'}</span></a>)}</div>
+      </section>
+    )}
+  </div></main>
+</Base>

@@ -1,0 +1,65 @@
+---
+/**
+ * Review queue: imported offers waiting for an editor (unclear SK market, campaign not approved, Czech wording,
+ * coupon sites forbidden…). Quick actions: publish (only if the rules allow it) or hide — both lock publish_status.
+ */
+import Admin from '../../../layouts/Admin.astro';
+import { site } from '../../../lib/server/site';
+import { csrfToken, verifyCsrf } from '../../../lib/server/csrf';
+import { fmtTs } from '../../../lib/admin/format';
+import { decideOffer } from '../../../lib/admin/save';
+
+const s = site();
+const email = Astro.locals.adminEmail ?? '';
+let message = '';
+if (Astro.request.method === 'POST') {
+  const fd = await Astro.request.formData();
+  if (!(await verifyCsrf(Astro.request, email, String(fd.get('_csrf') ?? '')))) return new Response('CSRF', { status: 403 });
+  const id = Number(fd.get('id'));
+  const action = String(fd.get('action'));
+  if (Number.isInteger(id) && (action === 'publish' || action === 'hide')) {
+    const r = await decideOffer(s.db, id, action, fd.get('confirm_sk') === '1', { actor: email, market: s.market, now: s.now });
+    message = r.ok ? (action === 'publish' ? `Ponuka #${id} publikovaná.` : `Ponuka #${id} skrytá.`) : `Ponuka #${id}: ${r.error}`;
+  }
+}
+const rows = await s.db.all<{ id: number; title: string; code: string | null; network_id: string | null; market_status: string; market_evidence: string | null; approval_status: string | null; coupon_allowed: string | null; store: string | null; ends_at: number | null; link_status: string }>(
+  `SELECT o.id, o.title, o.code, o.network_id, o.market_status, o.market_evidence, c.approval_status, c.coupon_allowed, s.name AS store, o.ends_at, o.link_status
+   FROM offers o LEFT JOIN campaigns c ON c.id = o.campaign_id LEFT JOIN stores s ON s.id = o.store_id
+   WHERE o.market = ? AND o.publish_status = 'review' AND (o.ends_at IS NULL OR o.ends_at > ?) ORDER BY o.updated_at DESC LIMIT 200`,
+  [s.market, s.now],
+);
+const token = await csrfToken(email);
+const reasons = (r: (typeof rows)[number]) => [
+  r.market_status !== 'confirmed' ? `SK: ${r.market_status}` : null,
+  r.approval_status !== 'approved' ? `kampaň: ${r.approval_status ?? '—'}` : null,
+  r.coupon_allowed === 'no' ? 'kupónové weby zakázané' : null,
+  r.link_status !== 'affiliate' ? `odkaz: ${r.link_status}` : null,
+].filter(Boolean).join(' · ');
+---
+<Admin title="Na kontrolu">
+  {message && <p class="adm-ok">{message}</p>}
+  <p class="adm-note">Importované ponuky, ktoré sa nezverejnili automaticky. Publikovať možno len ponuku pre Slovensko s funkčným affiliate odkazom; pri kampani so zákazom kupónových webov ju nechajte skrytú. Texty v češtine najprv preložte v detaile ponuky.</p>
+  <table class="adm-table">
+    <thead><tr><th>ID</th><th>Obchod</th><th>Ponuka</th><th>Prečo čaká</th><th>Dôkazy SK</th><th>Koniec</th><th>Akcia</th></tr></thead>
+    <tbody>
+      {rows.map((r) => (
+        <tr>
+          <td><a href={`/admin/e/ponuky/${r.id}/`}>{r.id}</a></td>
+          <td>{r.store ?? '—'}</td>
+          <td>{r.title}{r.code && <><br /><code>{r.code}</code></>}<br /><small>{r.network_id}</small></td>
+          <td>{reasons(r) || '—'}</td>
+          <td><small>{r.market_evidence ? (JSON.parse(r.market_evidence) as string[]).join('; ') : '—'}</small></td>
+          <td>{fmtTs(r.ends_at)}</td>
+          <td>
+            <form method="post"><input type="hidden" name="_csrf" value={token} /><input type="hidden" name="id" value={r.id} />
+              <label><input type="checkbox" name="confirm_sk" value="1" /> overil som platnosť pre SK</label><br />
+              <button class="btn" name="action" value="publish">Publikovať</button>
+              <button class="btn btn--light" name="action" value="hide">Skryť</button>
+            </form>
+          </td>
+        </tr>
+      ))}
+      {!rows.length && <tr><td colspan="7">Nič nečaká na kontrolu.</td></tr>}
+    </tbody>
+  </table>
+</Admin>

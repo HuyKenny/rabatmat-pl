@@ -1,0 +1,28 @@
+---
+import { t } from '../i18n/pl';
+import SearchForm from './SearchForm.astro';
+interface Props { isHome?: boolean; current?: string }
+const { isHome = false, current = '' } = Astro.props;
+---
+<div class="km-header">
+  <div class="km-container">
+    <div class="km-header-inner">
+      <a href="/" class="km-logo" aria-label={t.homeAria}>
+        <img src="/assets/logo.svg" width="210" height="50" alt={t.brandLogoAlt} />
+      </a>
+      {!isHome && <SearchForm id="km-q-header" />}
+      <nav class="km-nav" aria-label={t.mainMenu}>
+        <ul class="km-nav-list">
+          {t.nav.map((n) => {
+            const active = n.href === '/' ? current === '/' : current.startsWith(n.href);
+            return (
+              <li class={active ? 'current-menu-item' : undefined}>
+                <a href={n.href} aria-current={active ? 'page' : undefined}>{n.label}</a>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+    </div>
+  </div>
+</div>

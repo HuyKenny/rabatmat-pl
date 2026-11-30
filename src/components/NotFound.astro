@@ -1,0 +1,30 @@
+---
+/** 404 body ("Tenhle kupón už někdo ustřihl" → PL). Pages set Astro.response.status = 404 before rendering it. */
+import Base from '../layouts/Base.astro';
+import SearchForm from './SearchForm.astro';
+import StoreCard from './StoreCard.astro';
+import { t } from '../i18n/pl';
+import { popularStores, site } from '../lib/server/site';
+const s = site();
+let stores: Awaited<ReturnType<typeof popularStores>> = [];
+try {
+  stores = await popularStores(s, 8);
+} catch {
+  stores = [];
+}
+---
+<Base title={`${t.notFound.title}${t.seo.suffix}`} noindex canonical={null} pageType="not_found">
+  <main>
+    <div class="km-container km-404">
+      <h1>{t.notFound.h1}</h1>
+      <p>{t.notFound.text}</p>
+      <SearchForm id="km-q-404" placeholder={t.search.heroPlaceholder} />
+      {stores.length > 0 && (
+        <section class="km-section">
+          <div class="km-section-header"><h2>{t.notFound.stores}</h2></div>
+          <div class="km-store-grid">{stores.map((st) => <StoreCard store={st} />)}</div>
+        </section>
+      )}
+    </div>
+  </main>
+</Base>

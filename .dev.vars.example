@@ -1,0 +1,6 @@
+# Local development only (copy to .dev.vars; never commit real values). Production/staging use Worker secrets.
+ADMIN_DEV_BYPASS=1
+# CSRF_SECRET=
+# IP_HASH_SALT=
+# IMPORT_SHARED_SECRET=
+# ACCESS_AUD=

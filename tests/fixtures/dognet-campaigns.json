@@ -1,0 +1,276 @@
+{
+ "data": [
+  {
+   "id": 5897,
+   "name": "Mannavita.com",
+   "url": "https://www.mannavita.com",
+   "logo_url": "https://api.app.dognet.com/files/t/f60/f60a135e9396cd5012454eebd84dc15b5f29d161.png",
+   "countries": [
+    {
+     "id": 67,
+     "code": "BG",
+     "dial_code": "359",
+     "emoji": "🇧🇬",
+     "timezone": "Europe/Sofia"
+    },
+    {
+     "id": 109,
+     "code": "HR",
+     "dial_code": "385",
+     "emoji": "🇭🇷",
+     "timezone": "Europe/Zagreb"
+    },
+    {
+     "id": 115,
+     "code": "CZ",
+     "dial_code": "420",
+     "emoji": "🇨🇿",
+     "timezone": "Europe/Prague"
+    },
+    {
+     "id": 161,
+     "code": "DE",
+     "dial_code": "49",
+     "emoji": "🇩🇪",
+     "timezone": "Europe/Berlin"
+    },
+    {
+     "id": 349,
+     "code": "PL",
+     "dial_code": "48",
+     "emoji": "🇵🇱",
+     "timezone": "Europe/Warsaw"
+    },
+    {
+     "id": 359,
+     "code": "RO",
+     "dial_code": "40",
+     "emoji": "🇷🇴",
+     "timezone": "Europe/Bucharest"
+    },
+    {
+     "id": 397,
+     "code": "PL",
+     "dial_code": "421",
+     "emoji": "🇸🇰",
+     "timezone": "Europe/Bratislava"
+    },
+    {
+     "id": 399,
+     "code": "SI",
+     "dial_code": "386",
+     "emoji": "🇸🇮",
+     "timezone": "Europe/Ljubljana"
+    }
+   ],
+   "campaign_categories": [
+    {
+     "id": 45,
+     "original_id": "18",
+     "parent_id": 3,
+     "code": "18",
+     "name": "##Health and beauty##",
+     "state": "Y",
+     "created_at": "2024-09-12 10:33:52",
+     "updated_at": "2024-09-12 10:33:52",
+     "translation_key": "category.health",
+     "pivot": {
+      "main": 1
+     },
+     "campaigns_count": 167,
+     "name_translated": "Zdravie a krása"
+    },
+    {
+     "id": 137,
+     "original_id": null,
+     "parent_id": 45,
+     "code": null,
+     "name": "Výživové doplnky",
+     "state": "Y",
+     "created_at": null,
+     "updated_at": null,
+     "translation_key": "category.supplements",
+     "pivot": {
+      "main": 0
+     },
+     "campaigns_count": 47,
+     "name_translated": "Výživové doplnky"
+    }
+   ]
+  },
+  {
+   "id": 5831,
+   "name": "Lunaring HU/PL/CZ/PL/RO",
+   "url": "https://www.lunaring.hu/",
+   "logo_url": "https://api.app.dognet.com/files/t/05d/05de2a2a4deaae460a72566489ba6978b85a77f7.png",
+   "countries": [
+    {
+     "id": 115,
+     "code": "CZ",
+     "dial_code": "420",
+     "emoji": "🇨🇿",
+     "timezone": "Europe/Prague"
+    },
+    {
+     "id": 197,
+     "code": "HU",
+     "dial_code": "36",
+     "emoji": "🇭🇺",
+     "timezone": "Europe/Budapest"
+    },
+    {
+     "id": 349,
+     "code": "PL",
+     "dial_code": "48",
+     "emoji": "🇵🇱",
+     "timezone": "Europe/Warsaw"
+    },
+    {
+     "id": 359,
+     "code": "RO",
+     "dial_code": "40",
+     "emoji": "🇷🇴",
+     "timezone": "Europe/Bucharest"
+    },
+    {
+     "id": 397,
+     "code": "PL",
+     "dial_code": "421",
+     "emoji": "🇸🇰",
+     "timezone": "Europe/Bratislava"
+    }
+   ],
+   "campaign_categories": [
+    {
+     "id": 33,
+     "original_id": "29",
+     "parent_id": 3,
+     "code": "29",
+     "name": "##Electronics and lights##",
+     "state": "Y",
+     "created_at": "2024-09-12 10:33:52",
+     "updated_at": "2024-09-12 10:33:52",
+     "translation_key": "category.electronic",
+     "pivot": {
+      "main": 1
+     },
+     "campaigns_count": 147,
+     "name_translated": "Elektronika a svetlá"
+    }
+   ]
+  },
+  {
+   "id": 5817,
+   "name": "Ulikeshop HU/PL/CZ/PL/RO",
+   "url": "https://www.ulikeshop.hu/",
+   "logo_url": "https://api.app.dognet.com/files/t/968/968d635746102139daed5c1a123733834ccd8d3e.png",
+   "countries": [
+    {
+     "id": 115,
+     "code": "CZ",
+     "dial_code": "420",
+     "emoji": "🇨🇿",
+     "timezone": "Europe/Prague"
+    },
+    {
+     "id": 197,
+     "code": "HU",
+     "dial_code": "36",
+     "emoji": "🇭🇺",
+     "timezone": "Europe/Budapest"
+    },
+    {
+     "id": 349,
+     "code": "PL",
+     "dial_code": "48",
+     "emoji": "🇵🇱",
+     "timezone": "Europe/Warsaw"
+    },
+    {
+     "id": 359,
+     "code": "RO",
+     "dial_code": "40",
+     "emoji": "🇷🇴",
+     "timezone": "Europe/Bucharest"
+    },
+    {
+     "id": 397,
+     "code": "PL",
+     "dial_code": "421",
+     "emoji": "🇸🇰",
+     "timezone": "Europe/Bratislava"
+    }
+   ],
+   "campaign_categories": [
+    {
+     "id": 45,
+     "original_id": "18",
+     "parent_id": 3,
+     "code": "18",
+     "name": "##Health and beauty##",
+     "state": "Y",
+     "created_at": "2024-09-12 10:33:52",
+     "updated_at": "2024-09-12 10:33:52",
+     "translation_key": "category.health",
+     "pivot": {
+      "main": 1
+     },
+     "campaigns_count": 167,
+     "name_translated": "Zdravie a krása"
+    },
+    {
+     "id": 135,
+     "original_id": null,
+     "parent_id": 45,
+     "code": null,
+     "name": "Lieky a zdravotnícke potreby",
+     "state": "Y",
+     "created_at": null,
+     "updated_at": null,
+     "translation_key": "category.medicine",
+     "pivot": {
+      "main": 0
+     },
+     "campaigns_count": 48,
+     "name_translated": "Lieky a zdravotnícke potreby"
+    }
+   ]
+  },
+  {
+   "id": 6351,
+   "name": "Garhome.cz",
+   "url": "https://www.garhome.cz/",
+   "logo_url": "https://api.app.dognet.com/files/t/5e3/5e3a74b0b65cf7b2bfaf5354cfa941ebed187858.png",
+   "countries": [
+    {
+     "id": 115,
+     "code": "CZ",
+     "dial_code": "420",
+     "emoji": "🇨🇿",
+     "timezone": "Europe/Prague"
+    }
+   ],
+   "campaign_categories": [
+    {
+     "id": 29,
+     "original_id": "17",
+     "parent_id": 3,
+     "code": "17",
+     "name": "##Household and garden##",
+     "state": "Y",
+     "created_at": "2024-09-12 10:33:52",
+     "updated_at": "2024-09-12 10:33:52",
+     "translation_key": "category.household",
+     "pivot": {
+      "main": 1
+     },
+     "campaigns_count": 172,
+     "name_translated": "Domácnosť a záhrada"
+    }
+   ]
+  }
+ ],
+ "meta": {
+  "last_page": 1
+ }
+}

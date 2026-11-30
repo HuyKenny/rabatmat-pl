@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<coupons><coupon>
+		<id>202003</id>
+		<locale>pl</locale>
+		<type>coupon</type>
+		<offerName>Vimax.pl</offerName>
+		<name>Doplnok stravy pre uspokojivý sex</name>
+		<description>Získajte 10% zľavu na celý sortiment Vimax a dosiahnite uspokojivý sex.</description>
+		<code>ZLAVA10</code>
+		<value>10%</value>
+		<url>http://vimax.pl/</url>
+		<img>https://www.affial.com/wp-content/uploads/2020/01/vimax.png</img>
+		<validFrom/>
+		<validTill/>
+	</coupon><coupon>
+		<id>202007</id>
+		<locale>pl</locale>
+		<type>coupon</type>
+		<offerName>Blendea.pl</offerName>
+		<name>Mix superpotravín pre podporenie zdravie</name>
+		<description>Získajte zľavu 10 % na celý sortiment Blendea a podporte svoje zdravie.</description>
+		<code>ZLAVA10</code>
+		<value>10%</value>
+		<url>https://www.blendea.cz/</url>
+		<img>https://www.affial.com/wp-content/uploads/2020/01/blendea.png</img>
+		<validFrom/>
+		<validTill/>
+	</coupon><coupon>
+		<id>202009</id>
+		<locale>pl</locale>
+		<type>coupon</type>
+		<offerName>Proerecta.com</offerName>
+		<name>Doplnok stravy starajúci sa o mužskú erekciu a libido</name>
+		<description>Získajte zľavu 10% na celý sortiment Proerecta a podporte svoju erekciu a libido.</description>
+		<code>ZLAVA10</code>
+		<value>10%</value>
+		<url>https://proerecta.com/</url>
+		<img>https://www.affial.com/wp-content/uploads/2020/01/proerecta.png</img>
+		<validFrom/>
+		<validTill/>
+	</coupon><coupon>
+		<id>202014</id>
+		<locale>pl</locale>
+		<type>coupon</type>
+		<offerName>Namaximum.pl</offerName>
+		<name>Fakt nadupaná kĺbová výživa</name>
+		<description>Získajte zľavu 5% na celý sortiment Namaximum a podporte svoje kĺby.</description>
+		<code>5NM2020</code>
+		<value>5%</value>
+		<url>https://namaximum.pl/</url>
+		<img>https://www.affial.com/wp-content/uploads/2020/01/namaximum.png</img>
+		<validFrom/>
+		<validTill/>
+	</coupon><coupon>
+		<id>202015</id>
+		<locale>pl</locale>
+		<type>coupon</type>
+		<offerName>Namaximum.pl</offerName>
+		<name>Športová výživa NaMaximum</name>
+		<description>Získajte zľavu 6% na celý sortiment Namaximum pri nákupe nad 100 zł.</description>
+		<code>AFFIAL6</code>
+		<value>6%</value>
+		<url>https://namaximum.pl/</url>
+		<img>https://www.affial.com/wp-content/uploads/2020/01/namaximum.png</img>
+		<validFrom/>
+		<validTill/>
+	</coupon><coupon>
+		<id>202017</id>
+		<locale>pl</locale>
+		<type>coupon</type>
+		<offerName>Superstrava.pl</offerName>
+		<name>Zdravé potraviny, fitness produkty a kozmetika</name>
+		<description>Získajte zľavu 10% pri nákupe nad 15 zł na celý sortiment Superstrava.</description>
+		<code>Super10</code>
+		<value>10%</value>
+		<url>http://superstrava.pl/</url>
+		<img>https://www.affial.com/wp-content/uploads/2020/01/superstrava.png</img>
+		<validFrom/>
+		<validTill/>
+	</coupon><coupon>
+		<id>202001</id>
+		<locale>cs</locale>
+		<type>coupon</type>
+		<offerName>Vimax.cz</offerName>
+		<name>Doplněk stravy pro uspokojivý sex</name>
+		<description>Získejte 11% slevu na celý sortiment Vimaxu a dosáhněte uspokojivého sexu.</description>
+		<code>vimax11sleva</code>
+		<value>11%</value>
+		<url>https://www.vimax.cz/</url>
+		<img>https://www.affial.com/wp-content/uploads/2020/01/vimax.png</img>
+		<validFrom/>
+		<validTill/>
+	</coupon><coupon>
+		<id>202002</id>
+		<locale>cs</locale>
+		<type>coupon</type>
+		<offerName>Vimax.cz</offerName>
+		<name>Doplněk stravy pro uspokojivý sex</name>
+		<description>Získejte 10% slevu na celý sortiment Vimaxu a dosáhněte uspokojivého sexu.</description>
+		<code>VIMAX10P</code>
+		<value>10%</value>
+		<url>https://www.vimax.cz/</url>
+		<img>https://www.affial.com/wp-content/uploads/2020/01/vimax.png</img>
+		<validFrom/>
+		<validTill/>
+	</coupon><coupon>
+		<id>202004</id>
+		<locale>cs</locale>
+		<type>coupon</type>
+		<offerName>Erexan.eu</offerName>
+		<name>Doplňky stravy na erekci</name>
+		<description>Získejte slevu 55 Kč na celý sortiment Erexanu a podpořte svou erekci.</description>
+		<code>sleva55</code>
+		<value>55 Kč</value>
+		<url>https://www.erexan.eu/</url>
+		<img>https://www.affial.com/wp-content/uploads/2020/01/erexan.png</img>
+		<validFrom/>
+		<validTill/>
+	</coupon></coupons>

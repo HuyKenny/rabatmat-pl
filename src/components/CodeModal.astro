@@ -1,0 +1,34 @@
+---
+/** Code modal shell (#showCode, CZ classes). Content is filled by km-ux.ts from /api/offer/{id}/ — the code is never in the HTML. */
+import { t } from '../i18n/pl';
+---
+<div class="modal-backdrop" hidden data-km-backdrop></div>
+<div id="showCode" class="modal" role="dialog" aria-modal="true" aria-labelledby="km-modal-title" hidden>
+  <div class="modal-dialog">
+    <div class="modal-content coupon_modal_content">
+      <div class="modal-header">
+        <h4 id="km-modal-title" data-km-m="title">{t.modal.loading}</h4>
+        <button type="button" class="close" aria-label={t.modal.close} data-km-close>×</button>
+      </div>
+      <div class="modal-body">
+        <div class="store-image" data-km-m="logo"></div>
+        <div data-km-m="code-wrap" hidden>
+          <input type="text" class="coupon-code-modal" readonly aria-label="Kod rabatowy" data-km-m="code" />
+          <button type="button" class="km-copy-btn" data-km-copy>{t.modal.copy}</button>
+          <p class="coupon-code-copied" data-km-m="copied">{t.modal.clickToCopy}</p>
+        </div>
+        <p class="coupon-code-copied" data-km-m="nocode" hidden>{t.modal.noCodeNeeded}</p>
+        <a class="coupon-code-modal" data-km-m="go" href="/" target="_blank" rel="sponsored nofollow noopener">{t.modal.goToStore('')}</a>
+        <dl class="km-modal-meta" data-km-m="meta"></dl>
+        <div class="coupon-works">
+          <span>{t.modal.didItWork}</span>
+          <button type="button" data-km-vote="1" aria-pressed="false">{t.modal.works}</button>
+          <button type="button" data-km-vote="-1" aria-pressed="false">{t.modal.notWorks}</button>
+        </div>
+        <p class="km-modal-status" role="status" aria-live="polite" data-km-m="status"></p>
+        <p class="km-modal-sponsored">{t.modal.sponsoredNote}</p>
+      </div>
+      <div class="modal-footer"><ul><li><a href="/" data-km-m="all">{t.modal.allOffers('')}</a></li></ul></div>
+    </div>
+  </div>
+</div>

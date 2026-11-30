@@ -1,0 +1,14 @@
+---
+/** Consent bar (CZ includes/consent.php). Rendered only when analytics is enabled in the environment. */
+import { t } from '../i18n/pl';
+---
+<div class="km-consent" role="dialog" aria-label={t.consent.aria} hidden data-km-consent-bar>
+  <div class="km-consent-text">
+    <strong>Cookies</strong>
+    <p>{t.consent.text} <a href="/polityka-prywatnosci/">{t.footer.legal[1]!.label}</a></p>
+  </div>
+  <div class="km-consent-actions">
+    <button type="button" class="km-consent-btn km-consent-btn--no" data-km-consent="0">{t.consent.reject}</button>
+    <button type="button" class="km-consent-btn km-consent-btn--yes" data-km-consent="1">{t.consent.accept}</button>
+  </div>
+</div>

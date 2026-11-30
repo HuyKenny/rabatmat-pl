@@ -1,0 +1,18 @@
+---
+/** Crawlable pagination: plain links, page 1 without suffix. */
+import { t } from '../i18n/pl';
+interface Props { current: number; total: number; href: (page: number) => string }
+const { current, total, href } = Astro.props;
+const pages: Array<number | '…'> = [];
+for (let p = 1; p <= total; p++) {
+  if (p <= 2 || p > total - 2 || Math.abs(p - current) <= 2) pages.push(p);
+  else if (pages[pages.length - 1] !== '…') pages.push('…');
+}
+---
+{total > 1 && (
+  <nav class="km-pagination" aria-label={t.pagination.aria}>
+    {current > 1 && <a href={href(current - 1)} rel="prev">{t.pagination.prev}</a>}
+    {pages.map((p) => (p === '…' ? <span class="dots">…</span> : p === current ? <span class="current" aria-current="page">{p}</span> : <a href={href(p)} aria-label={t.pagination.page(p)}>{p}</a>))}
+    {current < total && <a href={href(current + 1)} rel="next">{t.pagination.next}</a>}
+  </nav>
+)}

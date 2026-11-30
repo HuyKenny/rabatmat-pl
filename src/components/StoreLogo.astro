@@ -1,0 +1,11 @@
+---
+import { logoK, logoUrl } from '../lib/server/site';
+interface Props { logoKey: string | null; w: number | null; h: number | null; name: string; eager?: boolean; cls?: string }
+const { logoKey, w, h, name, eager = false, cls = '' } = Astro.props;
+const src = logoUrl(logoKey);
+---
+{src ? (
+  <img src={src} width={w ?? 160} height={h ?? 60} alt={`${name} logo`} loading={eager ? 'eager' : 'lazy'} decoding="async" class={`km-logo ${cls}`.trim()} style={`--k:${logoK(w, h)}`} />
+) : (
+  <span class="km-store-initial" aria-hidden="true">{name.trim().charAt(0).toUpperCase()}</span>
+)}

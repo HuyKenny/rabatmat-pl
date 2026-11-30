@@ -1,0 +1,79 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Web Worker (Astro SSR + /go + /api). @astrojs/cloudflare (via @cloudflare/vite-plugin) flattens the
+  // environment chosen by CLOUDFLARE_ENV at build time into dist/server/wrangler.json; deploy uses THAT file.
+  // Bindings are not inherited by environments, so every env repeats them on purpose.
+  //
+  // Top level = local development only (miniflare, local D1/R2, no real data).
+  "name": "rabatmat-pl-local",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": { "binding": "ASSETS", "directory": "./dist/client", "html_handling": "auto-trailing-slash", "not_found_handling": "none" },
+  "d1_databases": [{ "binding": "DB", "database_name": "rabatmat-pl-local", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }],
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "rabatmat-pl-media-local" }],
+  "ratelimits": [
+    { "name": "RL_EVENTS", "namespace_id": "73001", "simple": { "limit": 60, "period": 60 } },
+    { "name": "RL_SEARCH", "namespace_id": "73002", "simple": { "limit": 90, "period": 60 } },
+    { "name": "RL_ADMIN", "namespace_id": "73003", "simple": { "limit": 120, "period": 60 } },
+    { "name": "RL_GO", "namespace_id": "73004", "simple": { "limit": 40, "period": 60 } }
+  ],
+  "vars": {
+    "ENVIRONMENT": "local",
+    "SITE_URL": "http://localhost:8791",
+    "MARKET": "pl",
+    "ALLOWED_HOSTS": "localhost,127.0.0.1",
+    "REQUIRE_ACCESS_EVERYWHERE": "0",
+    "ANALYTICS_ENABLED": "0"
+  },
+  "observability": { "enabled": true, "head_sampling_rate": 1 },
+
+  "env": {
+    // Static render (Cloudflare Free plan, 2026-11): the SSR app runs ONLY locally (wrangler dev --local, GitHub Actions)
+    // over a local copy of the production D1; scripts/static/freeze.py crawls it into dist-static/ and that folder is
+    // deployed as the assets-only Worker "rabatmat-pl" (no script, no D1 at request time). Never deployed itself.
+    // Same vars as production so the HTML is identical; no host allow-list, rate limits or services (local crawl).
+    "render": {
+      "name": "rabatmat-pl-render",
+      "workers_dev": false,
+      "preview_urls": false,
+      "d1_databases": [{ "binding": "DB", "database_name": "rabatmat-pl-production", "database_id": "9927a172-25fb-4bcb-8970-8ab1ef0cf3d3", "migrations_dir": "migrations" }],
+      "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "rabatmat-pl-media" }],
+      "vars": {
+        "ENVIRONMENT": "production",
+        "SITE_URL": "https://rabatmat.pl",
+        "MARKET": "pl",
+        "ALLOWED_HOSTS": "",
+        "REQUIRE_ACCESS_EVERYWHERE": "0",
+        "ANALYTICS_ENABLED": "0"
+      }
+    },
+    "production": {
+      "name": "rabatmat-pl",
+      // SSR production — RETIRED 23. 11. 2026: production is the assets-only Worker from wrangler.static.jsonc
+      // (scripts/static/build.sh). Deploying this environment would bring back SSR + D1 per request (over the Free plan).
+      "workers_dev": false,
+      "preview_urls": false,
+      "routes": [{ "pattern": "rabatmat.pl", "custom_domain": true }],
+      "d1_databases": [{ "binding": "DB", "database_name": "rabatmat-pl-production", "database_id": "9927a172-25fb-4bcb-8970-8ab1ef0cf3d3", "migrations_dir": "migrations" }],
+      "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "rabatmat-pl-media" }],
+      "services": [{ "binding": "IMPORTER", "service": "rabatmat-pl-import" }],
+      "ratelimits": [
+        { "name": "RL_EVENTS", "namespace_id": "73011", "simple": { "limit": 60, "period": 60 } },
+        { "name": "RL_SEARCH", "namespace_id": "73012", "simple": { "limit": 90, "period": 60 } },
+        { "name": "RL_ADMIN", "namespace_id": "73013", "simple": { "limit": 120, "period": 60 } },
+        { "name": "RL_GO", "namespace_id": "73014", "simple": { "limit": 40, "period": 60 } }
+      ],
+      "vars": {
+        "ENVIRONMENT": "production",
+        "SITE_URL": "https://rabatmat.pl",
+        "MARKET": "pl",
+        "ALLOWED_HOSTS": "rabatmat.pl",
+        "REQUIRE_ACCESS_EVERYWHERE": "0",
+        "ANALYTICS_ENABLED": "0",
+        "ACCESS_TEAM_DOMAIN": "proud-pine-5d46.cloudflareaccess.com"
+      }
+    }
+  }
+}

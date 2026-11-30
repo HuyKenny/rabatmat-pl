@@ -1,0 +1,20 @@
+---
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { t } from '../../i18n/pl';
+import { categoriesCached, site } from '../../lib/server/site';
+const s = site();
+const cats = (await categoriesCached(s)).filter((c) => !c.hidden);
+---
+<Base title={`${t.categories.h1}${t.seo.suffix}`} description={t.categories.intro} pageType="categories" current="/kategorie/">
+  <main><div class="km-container">
+    <Breadcrumbs site={s.siteUrl} items={[[t.categories.title, '']]} />
+    <section class="km-section">
+      <div class="km-section-header"><h1 class="km-page-title">{t.categories.h1}</h1></div>
+      <p class="km-intro-text">{t.categories.intro}</p>
+      <div class="km-category-grid">
+        {cats.map((c) => <a href={`/kategoria/${c.slug}/`} class="km-category-card"><span class="cat-name">{c.name}</span><span class="cat-count">{c.active}</span></a>)}
+      </div>
+    </section>
+  </div></main>
+</Base>

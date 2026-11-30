@@ -1,0 +1,70 @@
+name: Static site
+# rabatmat.pl is served as static files from an assets-only Worker (Cloudflare Free plan, 2026-11).
+# Once a day: export the production D1, run the due imports locally, push the changed rows back to D1, render the SSR
+# app locally (wrangler dev) and freeze it into dist-static/, deploy. Replaces the rabatmat-pl-import cron Worker.
+# The schedule sits after the flyers.yml import (04:30 UTC) so new flyers go out the same morning.
+# Private repo: budget ~150 Actions minutes/month for this job -> one run a day, no push trigger.
+# Quick path for small CSS/JS/template fixes: Actions -> Static site -> Run workflow -> mode "quick" (no imports, no D1 writes).
+on:
+  schedule:
+    - cron: '15 5 * * *'   # 06:15 CET / 07:15 CEST
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'full = imports + D1 push + render; quick = render + deploy only (fixes)'
+        type: choice
+        options: [quick, full]
+        default: quick
+permissions:
+  contents: read
+concurrency:
+  group: static
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      EHUB_PUBLISHER_ID: ${{ secrets.EHUB_PUBLISHER_ID }}
+      EHUB_API_KEY: ${{ secrets.EHUB_API_KEY }}
+      CJ_API_KEY: ${{ secrets.CJ_API_KEY }}
+      CJ_WEBSITE_ID: ${{ secrets.CJ_WEBSITE_ID }}
+      AFFIAL_AID: ${{ secrets.AFFIAL_AID }}
+      DOGNET_EMAIL: ${{ secrets.DOGNET_EMAIL }}
+      DOGNET_PASSWORD: ${{ secrets.DOGNET_PASSWORD }}
+      DOGNET_CHANNEL_CODE: ${{ secrets.DOGNET_CHANNEL_CODE }}
+      AFFILIATEPORT_API_KEY_FULL: ${{ secrets.AFFILIATEPORT_API_KEY_FULL }}
+      ESPOLUPRACE_NETWORK_ID: ${{ secrets.ESPOLUPRACE_NETWORK_ID }}
+      ESPOLUPRACE_API_KEY: ${{ secrets.ESPOLUPRACE_API_KEY }}
+      KSK_WORK: ${{ github.workspace }}/.static-work
+      KSK_FREEZE_WORKERS: '8'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # logos + flyer pages: content-addressed, so a rolling cache only ever grows by the new files
+      - uses: actions/cache/restore@v4
+        with:
+          path: .static-work/media-cache
+          key: media-${{ github.run_id }}
+          restore-keys: media-
+      - name: Build, freeze, deploy
+        run: scripts/static/build.sh ${{ github.event_name == 'schedule' && 'full' || inputs.mode }}
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: .static-work/media-cache
+          key: media-${{ github.run_id }}
+      - name: IndexNow (flyers)
+        if: github.event_name == 'schedule' || inputs.mode == 'full'
+        continue-on-error: true
+        run: pnpm exec tsx scripts/indexnow.ts --submit --only /letak
+      - name: Render stats
+        if: always()
+        run: cat dist-static.meta.json 2>/dev/null || true

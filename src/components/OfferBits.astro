@@ -1,0 +1,24 @@
+---
+/** Badge row + expiry label + value stub (shared by row and card). */
+import { t } from '../i18n/pl';
+import type { OfferView } from '../lib/server/repo';
+import { expiryLabel, offerState, valueStub } from '../lib/core/offer-view';
+import { dm } from '../lib/core/dates';
+interface Props { offer: OfferView; now: number; part: 'meta' | 'value' }
+const { offer, now, part } = Astro.props;
+const exp = expiryLabel(offer, now);
+const upcoming = offerState(offer, now) === 'upcoming';
+const v = valueStub(offer);
+const badge = offer.store_kind === 'casino' ? t.badge.bonus : offer.type === 'code' ? t.badge.code : offer.type === 'printable' ? t.badge.printable : t.badge.deal;
+const badgeCls = offer.type === 'code' ? 'km-badge km-badge-code' : 'km-badge km-badge-deal';
+const valueCls = 'km-coupon-value' + (v.kind === 'text' ? ' is-text' : '') + (v.kind === 'type' ? ' is-type' : '');
+---
+{part === 'meta' ? (
+  <Fragment>
+    <span class={badgeCls}>{badge}</span>
+    {offer.exclusive ? <span class="km-badge km-badge-exclusive">{t.badge.exclusive}</span> : null}
+    {upcoming && offer.starts_at ? <span class="km-expire">{t.expiry.startsAt(dm(offer.starts_at))}</span> : <span class={exp.cls} data-expire-ts={exp.ts ?? undefined}>{exp.text}</span>}
+  </Fragment>
+) : (
+  <span class={valueCls}>{v.small && <small>{v.small}</small>}<strong>{v.big}</strong></span>
+)}

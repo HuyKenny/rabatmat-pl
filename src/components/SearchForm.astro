@@ -1,0 +1,16 @@
+---
+import { t } from '../i18n/pl';
+interface Props { placeholder?: string; id: string; value?: string }
+const { placeholder = t.search.headerPlaceholder, id, value = '' } = Astro.props;
+---
+<div class="km-search">
+  <form method="get" class="main-search" role="search" action="/szukaj/">
+    <label for={id} class="screen-reader-text">{t.search.label}</label>
+    <input type="search" id={id} name="q" class="form-control" placeholder={placeholder} value={value} autocomplete="off" maxlength="80" />
+    <button type="submit" class="km-search-btn" aria-label={t.search.submit}></button>
+    <div class="list-unstyled store-search-results" aria-live="polite">
+      <p>{t.search.found}</p>
+      <ul class="list-unstyled store-search-list"></ul>
+    </div>
+  </form>
+</div>

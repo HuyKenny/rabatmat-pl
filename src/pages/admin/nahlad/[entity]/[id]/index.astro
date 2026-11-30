@@ -1,0 +1,43 @@
+---
+/** Preview before publishing (admin only, noindex): renders unpublished content with the public components. */
+import Base from '../../../../../layouts/Base.astro';
+import CouponRow from '../../../../../components/CouponRow.astro';
+import { site } from '../../../../../lib/server/site';
+import type { OfferView } from '../../../../../lib/server/repo';
+
+const s = site();
+const entity = Astro.params.entity ?? '';
+const id = Number(Astro.params.id);
+if (!['offers', 'stores', 'articles', 'pages'].includes(entity) || !Number.isInteger(id)) return new Response('Not found', { status: 404 });
+const cols = `o.id, o.store_id, s.slug AS store_slug, s.name AS store_name, s.kind AS store_kind, COALESCE(s.logo_key, b.logo_key) AS logo_key, COALESCE(s.logo_w, b.logo_w) AS logo_w, COALESCE(s.logo_h, b.logo_h) AS logo_h,
+  o.type, o.title, o.description, o.conditions, CASE WHEN o.code IS NOT NULL AND o.code != '' THEN substr(o.code, -3) END AS code_tail, CASE WHEN o.code IS NOT NULL AND o.code != '' THEN 1 ELSE 0 END AS has_code,
+  o.discount_kind, o.discount_value, o.currency, o.min_order_minor, o.starts_at, o.ends_at, o.verify_status, o.verified_at, o.exclusive, o.featured, o.priority, o.network_id, o.campaign_id, o.published_at, o.created_at, o.publish_status`;
+const from = 'FROM offers o JOIN stores s ON s.id = o.store_id LEFT JOIN brands b ON b.id = s.brand_id';
+let offers: Array<OfferView & { publish_status: string }> = [];
+let heading = '';
+let html: string | null = null;
+if (entity === 'offers') {
+  offers = await s.db.all(`SELECT ${cols} ${from} WHERE o.id = ? AND o.market = ?`, [id, s.market]);
+  heading = offers[0] ? `Náhľad ponuky — stav: ${offers[0].publish_status}` : 'Ponuka nemá obchod — náhľad nie je možný';
+} else if (entity === 'stores') {
+  const st = await s.db.first<{ name: string; status: string }>('SELECT name, status FROM stores WHERE id = ? AND market = ?', [id, s.market]);
+  offers = await s.db.all(`SELECT ${cols} ${from} WHERE o.store_id = ? AND o.market = ? AND o.publish_status != 'removed' ORDER BY o.publish_status, o.priority DESC`, [id, s.market]);
+  heading = st ? `Náhľad obchodu ${st.name} (${st.status}) — všetky ponuky okrem stiahnutých` : 'Obchod neexistuje';
+} else if (entity === 'articles') {
+  const a = await s.db.first<{ title: string; body_html: string; status: string }>('SELECT title, body_html, status FROM articles WHERE id = ? AND market = ?', [id, s.market]);
+  heading = a ? `${a.title} (${a.status})` : 'Článok neexistuje';
+  html = a?.body_html ?? null;
+} else {
+  const p = await s.db.first<{ title: string; body_html: string; status: string }>('SELECT title, body_html, status FROM pages WHERE id = ? AND market = ?', [id, s.market]);
+  heading = p ? `${p.title} (${p.status})` : 'Stránka neexistuje';
+  html = p?.body_html ?? null;
+}
+---
+<Base title={`Náhľad — ${heading}`} noindex canonical={null}>
+  <main><div class="km-container">
+    <p class="km-env-banner">NÁHĽAD — nie je verejné</p>
+    <h1 class="km-page-title">{heading}</h1>
+    {offers.length > 0 && <div class="km-coupon-list">{offers.map((o) => <Fragment><p><small>stav: {o.publish_status}</small></p><CouponRow offer={o} now={s.now} placement="preview" /></Fragment>)}</div>}
+    {html !== null && <div class="km-article-body km-legal-body" set:html={html} />}
+  </div></main>
+</Base>

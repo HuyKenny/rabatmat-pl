@@ -1,0 +1,28 @@
+---
+/** Click statistics from click_daily. Clicks are NOT orders or commissions — revenue lives in the networks' reports. */
+import Admin from '../../../layouts/Admin.astro';
+import { site } from '../../../lib/server/site';
+const s = site();
+const days = Math.min(90, Math.max(1, Number(Astro.url.searchParams.get('dni') ?? '30') || 30));
+const byDay = await s.db.all<{ day: string; out: number; reveal: number; copy: number }>(
+  `SELECT day, SUM(CASE WHEN event = 'out' THEN count END) AS out, SUM(CASE WHEN event = 'reveal' THEN count END) AS reveal, SUM(CASE WHEN event = 'copy' THEN count END) AS copy
+   FROM click_daily WHERE market = ? AND day >= date(?, 'unixepoch', ?) GROUP BY day ORDER BY day DESC`,
+  [s.market, s.now, `-${days - 1} days`],
+);
+const byStore = await s.db.all<{ name: string; slug: string; out: number; reveal: number; copy: number }>(
+  `SELECT s.name, s.slug, SUM(CASE WHEN c.event = 'out' THEN c.count END) AS out, SUM(CASE WHEN c.event = 'reveal' THEN c.count END) AS reveal, SUM(CASE WHEN c.event = 'copy' THEN c.count END) AS copy
+   FROM click_daily c JOIN stores s ON s.id = c.store_id WHERE c.market = ? AND c.day >= date(?, 'unixepoch', ?) GROUP BY c.store_id ORDER BY out DESC LIMIT 50`,
+  [s.market, s.now, `-${days - 1} days`],
+);
+const byNetwork = await s.db.all<{ network_id: string; out: number }>(`SELECT network_id, SUM(count) AS out FROM click_daily WHERE market = ? AND event = 'out' AND day >= date(?, 'unixepoch', ?) GROUP BY network_id ORDER BY out DESC`, [s.market, s.now, `-${days - 1} days`]);
+---
+<Admin title={`Prekliky — posledných ${days} dní`}>
+  <p class="adm-note">Počítame prekliky do obchodu (out), zobrazenia kódu (reveal) a kopírovania kódu (copy) — bez botov a bez opakovaných klikov v priebehu 10 minút. Proklik nie je objednávka ani provízia; tie vidno len v rozhraní sietí. Časť ponúk zdieľa affiliate účty s kuponmat.cz, takže provízie zo SK a CZ sa v sieťach zatiaľ nedajú oddeliť (CJ: sub-ID „ksk-…“).</p>
+  <p><a href="?dni=7">7 dní</a> · <a href="?dni=30">30 dní</a> · <a href="?dni=90">90 dní</a></p>
+  <h2>Podľa siete (out)</h2>
+  <table class="adm-table"><thead><tr><th>Sieť</th><th>Prekliky</th></tr></thead><tbody>{byNetwork.map((r) => <tr><td>{r.network_id || 'bez siete'}</td><td class="num">{r.out}</td></tr>)}</tbody></table>
+  <h2>Podľa dní</h2>
+  <table class="adm-table"><thead><tr><th>Deň</th><th>Prekliky</th><th>Zobrazenia kódu</th><th>Kopírovania</th></tr></thead><tbody>{byDay.map((r) => <tr><td>{r.day}</td><td class="num">{r.out ?? 0}</td><td class="num">{r.reveal ?? 0}</td><td class="num">{r.copy ?? 0}</td></tr>)}{!byDay.length && <tr><td colspan="4">Zatiaľ žiadne dáta.</td></tr>}</tbody></table>
+  <h2>Podľa obchodov</h2>
+  <table class="adm-table"><thead><tr><th>Obchod</th><th>Prekliky</th><th>Zobrazenia kódu</th><th>Kopírovania</th></tr></thead><tbody>{byStore.map((r) => <tr><td><a href={`/sklep/${r.slug}/`} target="_blank" rel="noopener">{r.name}</a></td><td class="num">{r.out ?? 0}</td><td class="num">{r.reveal ?? 0}</td><td class="num">{r.copy ?? 0}</td></tr>)}</tbody></table>
+</Admin>

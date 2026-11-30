@@ -1,0 +1,13 @@
+---
+import Admin from '../../../layouts/Admin.astro';
+import { site } from '../../../lib/server/site';
+import { fmtTs } from '../../../lib/admin/format';
+const s = site();
+const rows = await s.db.all<{ id: number; at: number; actor: string; action: string; entity: string; entity_id: string | null; diff_json: string | null }>('SELECT id, at, actor, action, entity, entity_id, diff_json FROM audit_log WHERE market = ? OR market IS NULL ORDER BY id DESC LIMIT 200', [s.market]);
+---
+<Admin title="Audit zmien">
+  <table class="adm-table">
+    <thead><tr><th>Kedy</th><th>Kto</th><th>Akcia</th><th>Entita</th><th>ID</th><th>Zmeny</th></tr></thead>
+    <tbody>{rows.map((r) => <tr><td>{fmtTs(r.at)}</td><td>{r.actor}</td><td>{r.action}</td><td>{r.entity}</td><td>{r.entity_id}</td><td><small>{(r.diff_json ?? '').slice(0, 400)}</small></td></tr>)}</tbody>
+  </table>
+</Admin>

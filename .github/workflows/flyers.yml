@@ -1,0 +1,45 @@
+name: Flyers (gazetki)
+# Daily import of the Polish chains' own leaflets (scripts/flyers/): plain HTTP from the runner, PDF/page images -> WEBP -> R2 + D1.
+# Runs before the nightly "Static site" build (05:15 UTC) which then publishes them. Manual run: dry=true downloads and renders 3 pages
+# per leaflet and writes nothing (shows which chains are reachable from the runner IP); dry=false writes and starts a quick static build.
+on:
+  schedule:
+    - cron: '30 4 * * *'
+  workflow_dispatch:
+    inputs:
+      dry:
+        description: 'dry = download/render only, no R2/D1 writes'
+        type: boolean
+        default: true
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: flyers
+  cancel-in-progress: false
+jobs:
+  flyers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_R2_TOKEN: ${{ secrets.CLOUDFLARE_R2_TOKEN }}   # optional: token with R2 write if CLOUDFLARE_API_TOKEN has R2 read only
+      GH_TOKEN: ${{ github.token }}
+      DRY: ${{ github.event_name == 'workflow_dispatch' && inputs.dry && '1' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: scripts/flyers/requirements.txt
+      - run: pip install -r scripts/flyers/requirements.txt
+      - name: Sync leaflets
+        run: python scripts/flyers/sync.py ${{ env.DRY && '--dry' || '' }}
+      - name: Clean up ended leaflets
+        if: env.DRY == ''
+        run: python scripts/flyers/cleanup.py --delete
+      - name: Publish (quick static build)
+        if: env.DRY == '' && github.event_name == 'workflow_dispatch'
+        run: gh workflow run static.yml -R "$GITHUB_REPOSITORY" -f mode=quick

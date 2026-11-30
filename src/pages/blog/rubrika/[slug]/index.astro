@@ -1,0 +1,9 @@
+---
+import BlogList from '../../../../components/BlogList.astro';
+import NotFound from '../../../../components/NotFound.astro';
+import { site } from '../../../../lib/server/site';
+const slug = Astro.params.slug ?? '';
+const cat = /^[a-z0-9-]{1,90}$/.test(slug) ? await site().repo.articleCategoryBySlug(slug) : null;
+if (!cat) Astro.response.status = 404;
+---
+{cat ? <BlogList category={cat} /> : <NotFound />}

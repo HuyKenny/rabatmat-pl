@@ -1,0 +1,59 @@
+---
+/** Flyer detail (port of single-km_letak.php): page grid + full-screen viewer (km-ux lightbox); expired → noindex. */
+import Base from '../../../layouts/Base.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import NotFound from '../../../components/NotFound.astro';
+import JsonLd from '../../../components/JsonLd.astro';
+import { t } from '../../../i18n/pl';
+import { logoUrl, site, thumbKey } from '../../../lib/server/site';
+import { plural } from '../../../lib/core/text';
+import { flyerSpan } from '../../../lib/core/dates';
+const s = site();
+const slug = Astro.params.slug ?? '';
+const flyer = /^[a-z0-9-]{1,120}$/.test(slug) ? await s.repo.flyerBySlug(slug) : null;
+if (!flyer) Astro.response.status = 404;
+const pages = flyer ? await s.repo.flyerPages(flyer.id) : [];
+const today = s.repo.today();
+const state = flyer ? (flyer.valid_from > today ? 'upcoming' : flyer.valid_to < today ? 'expired' : 'current') : 'expired';
+const dm = (ymd: string) => { const [, m, d] = ymd.split('-'); return `${Number(d)}. ${Number(m)}.`; };
+const days = flyer ? Math.round((Date.parse(flyer.valid_to) - Date.parse(flyer.valid_from)) / 86_400_000) + 1 : 0;
+const store = flyer?.chain_store_id ? (await s.repo.storesByIds([flyer.chain_store_id]))[0] : null;
+const siblings = flyer ? await s.repo.flyers('f.chain_id = ? AND f.id != ?', [flyer.chain_id, flyer.id], 40) : [];
+const prevF = siblings.filter((f) => f.valid_from < flyer!.valid_from).sort((a, b) => b.valid_from.localeCompare(a.valid_from))[0] ?? null;
+const nextF = siblings.filter((f) => f.valid_from > flyer!.valid_from).sort((a, b) => a.valid_from.localeCompare(b.valid_from))[0] ?? null;
+const ld = flyer ? { '@context': 'https://schema.org', '@type': 'SaleEvent', name: flyer.title, startDate: flyer.valid_from, ...(flyer.end_derived ? {} : { endDate: flyer.valid_to }), eventAttendanceMode: 'https://schema.org/OnlineEventAttendanceMode', location: { '@type': 'VirtualLocation', url: `${s.siteUrl}/gazetka/${flyer.slug}/` }, organizer: { '@type': 'Organization', name: flyer.chain_name }, ...(pages.length ? { image: pages.slice(0, 4).map((p) => s.siteUrl + logoUrl(p.r2_key)) } : {}), dateModified: new Date(flyer.updated_at * 1000).toISOString() } : null;
+---
+{!flyer ? <NotFound /> : (
+<Base title={`Gazetka ${flyer.chain_name} ${flyerSpan(flyer.valid_from, flyer.valid_to, flyer.end_derived)} ${flyer.valid_from.slice(0, 4)} – ${pages.length} ${plural(pages.length, 'strona', 'strony', 'stron')}`} description={`${flyer.title} ważna ${flyer.end_derived ? `od ${dm(flyer.valid_from)}` : `od ${dm(flyer.valid_from)} do ${dm(flyer.valid_to)}`} ${flyer.valid_from.slice(0, 4)}: wszystkie ${pages.length} ${plural(pages.length, 'strona', 'strony', 'stron')} cen promocyjnych ${flyer.chain_name} online.`} noindex={state === 'expired'} pageType="flyer" merchant={flyer.chain_slug} current="/gazetki/" ogImage={pages[0] ? logoUrl(pages[0].r2_key) : null}>
+  <main><div class="km-container">
+    <Breadcrumbs site={s.siteUrl} items={[[t.flyers.title, '/gazetki/'], [flyer.chain_name, `/gazetki/${flyer.chain_slug}/`], [flyer.title, '']]} />
+    <div class="km-letak-header">
+      <h1>{flyer.title}, {flyerSpan(flyer.valid_from, flyer.valid_to, flyer.end_derived)}</h1>
+      <div class="km-letak-meta">
+        {state === 'upcoming' ? <span class="km-letak-budouci">{flyer.end_derived ? `Obowiązuje od ${dm(flyer.valid_from)}` : `Obowiązuje od ${dm(flyer.valid_from)} do ${dm(flyer.valid_to)}`}</span> : state === 'current' ? <span class="km-letak-plati">{flyer.end_derived ? `Obowiązuje od ${dm(flyer.valid_from)}` : `Obowiązuje do ${dm(flyer.valid_to)}`}</span> : <span class="km-letak-vyprsel">Ważność zakończyła się {dm(flyer.valid_to)}</span>}
+        <span class="km-letak-stran">{t.flyers.pages(pages.length)}</span>
+        <a class="km-letak-obchod" href={`/gazetki/${flyer.chain_slug}/`}>Wszystkie gazetki {flyer.chain_name} ›</a>
+      </div>
+      {state === 'expired' && <p class="km-letak-upozorneni">{t.flyers.expired} Ceny w niej mają charakter orientacyjny. <a href={`/gazetki/${flyer.chain_slug}/`}>Zobacz aktualną gazetkę {flyer.chain_name}</a>.</p>}
+    </div>
+    <p class="km-letak-fakta">Gazetka {flyer.chain_name} obowiązuje {flyer.end_derived ? `od ${dm(flyer.valid_from)}` : `od ${dm(flyer.valid_from)} do ${dm(flyer.valid_to)} (${days} ${plural(days, 'dzień', 'dni', 'dni')})`} i ma {pages.length} {plural(pages.length, 'stronę', 'strony', 'stron')}.{store && <Fragment> Kody rabatowe znajdziesz na stronie <a href={`/sklep/${store.slug}/`}>kuponów {store.name}</a>.</Fragment>}</p>
+    {pages.length ? (
+      <div class="km-letak-stranky" data-km-lb data-km-lb-label={t.flyers.viewer}>
+        {pages.map((p, i) => (
+          <a class="km-letak-strona" href={logoUrl(p.r2_key)!} id={`strona-${p.page_no}`} target="_blank" rel="noopener" data-km-lb-src={logoUrl(p.r2_key)!} aria-label={t.flyers.open(p.page_no)}>
+            <img src={logoUrl(flyer.has_thumbs ? thumbKey(p.r2_key) : p.r2_key)!} alt={`Gazetka ${flyer.chain_name} – strona ${p.page_no}`} width={flyer.has_thumbs ? 480 : (p.width ?? 600)} height={flyer.has_thumbs ? Math.round((480 * (p.height ?? 850)) / (p.width ?? 600)) : (p.height ?? 850)} loading={i < 2 ? 'eager' : 'lazy'} {...(i === 0 ? { fetchpriority: 'high' } : {})} decoding="async" />
+            <span class="km-letak-cislo">{p.page_no}</span>
+          </a>
+        ))}
+      </div>
+    ) : <p class="km-letak-prazdny">Strony gazetki właśnie przygotowujemy.</p>}
+    {(prevF || nextF) && (
+      <nav class="km-letak-susedne" aria-label="Inne gazetki">
+        {prevF && <a href={`/gazetka/${prevF.slug}/`} rel="prev">‹ Poprzednia gazetka {flyer.chain_name} ({dm(prevF.valid_from)} – {dm(prevF.valid_to)})</a>}
+        {nextF && <a href={`/gazetka/${nextF.slug}/`} rel="next">Następna gazetka {flyer.chain_name} ({dm(nextF.valid_from)} – {dm(nextF.valid_to)}) ›</a>}
+      </nav>
+    )}
+  </div></main>
+  {ld && <JsonLd data={ld} />}
+</Base>
+)}

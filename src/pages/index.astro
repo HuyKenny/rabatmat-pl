@@ -1,0 +1,219 @@
+---
+/** Homepage (port of front-page.php "Ústřižek"): same section order and internal-link blocks. */
+import Base from '../layouts/Base.astro';
+import SearchForm from '../components/SearchForm.astro';
+import CouponCard from '../components/CouponCard.astro';
+import StoreCard from '../components/StoreCard.astro';
+import Faq from '../components/Faq.astro';
+import FlyerTile from '../components/FlyerTile.astro';
+import { t } from '../i18n/pl';
+import { categoriesCached, letterOf, logoK, logoUrl, popularStores, site, storeIndex } from '../lib/server/site';
+import { dedupeOffers, type OfferView } from '../lib/server/repo';
+import { dmy } from '../lib/core/dates';
+import { stripTld } from '../lib/core/text';
+import { cleanTitle, valueStub } from '../lib/core/offer-view';
+
+const s = site();
+const now = s.now;
+// adult shops are published (own pages, directory, search) but never shown on the homepage
+const notCasino = "s.kind != 'casino' AND s.restricted_reason IS NULL";
+const perStore = (rows: OfferView[], max: number, limit: number) => {
+  const n = new Map<number, number>();
+  const out: OfferView[] = [];
+  for (const r of dedupeOffers(rows)) {
+    if ((n.get(r.store_id) ?? 0) >= max) continue;
+    n.set(r.store_id, (n.get(r.store_id) ?? 0) + 1);
+    out.push(r);
+    if (out.length >= limit) break;
+  }
+  return out;
+};
+
+const [counts, topRaw, soonRaw, latestRaw, popular, allRaw, cats, articles, flyers, topDemandIds] = await Promise.all([
+  s.repo.counts(),
+  s.repo.offers(`o.type = 'code' AND ${notCasino}`, [], 60),
+  s.repo.offers(`o.ends_at IS NOT NULL AND o.ends_at <= ? AND ${notCasino}`, [now + 7 * 86400], 60, 0, 'o.ends_at ASC'),
+  s.repo.offers(notCasino, [], 60, 0, 'COALESCE(o.published_at, o.created_at) DESC'),
+  popularStores(s, 12),
+  storeIndex(s),
+  categoriesCached(s),
+  s.repo.articles(3),
+  s.repo.flyers('f.valid_from <= ? AND f.valid_to >= ?', [s.repo.today(), s.repo.today()], 6),
+  s.repo.settingJson<number[]>('top_demand_store_ids', []),
+]);
+const all = allRaw.filter((x) => !x.adult);
+const top = perStore(topRaw, 1, 8);
+const soon = perStore(soonRaw, 1, 8);
+const latest = perStore(latestRaw, 2, 12);
+const hero = top.filter((o) => o.logo_key).slice(0, 3);
+// demand brands are linked even without a live offer: the homepage link is what gets them crawled and indexed
+const topDemand = (await s.repo.storesByIds(topDemandIds)).filter((x) => !x.adult);
+const newStores = [...all].filter((x) => x.kind !== 'casino' && x.logo_key && x.active > 0).sort((a, b) => b.created_at - a.created_at).slice(0, 18);
+const prio = all.filter((x) => x.active > 0 && x.kind !== 'casino').slice(0, 80);
+const letters = [...new Set(all.map((x) => letterOf(x.name)))].sort((a, b) => (a === '#' ? 1 : b === '#' ? -1 : a.localeCompare(b)));
+const visibleCats = cats.filter((c) => !c.hidden);
+const year = new Date(now * 1000).getFullYear();
+const quick = [
+  ['/najlepsze-rabaty/', t.quick.best],
+  ['/darmowa-dostawa/', t.quick.shipping],
+  ['/promocje/', t.quick.products],
+  ['/gazetki/', t.quick.flyers],
+  ['/black-friday/', t.quick.bf(year)],
+] as const;
+const ld = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'Rabatmat.pl', url: s.siteUrl + '/', inLanguage: 'pl-PL', potentialAction: { '@type': 'SearchAction', target: `${s.siteUrl}/szukaj/?q={search_term_string}`, 'query-input': 'required name=search_term_string' } }];
+---
+<Base title={t.seo.homeTitle} description={t.seo.homeDesc} canonical="/" pageType="home" isHome jsonLd={ld}>
+  <section class="km-hero">
+    <div class="km-container">
+      <div class="km-hero-grid">
+        <div>
+          <p class="km-hero-kicker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="6" r="3" /><circle cx="6" cy="18" r="3" /><path d="M8.6 7.5 20 16M8.6 16.5 20 8" /></svg> {t.home.kicker(dmy(now))}</p>
+          <h1>{t.home.h1a} <span class="km-mark">{t.home.h1mark}</span> {t.home.h1b}</h1>
+          <p class="km-hero-lead">{t.home.lead(counts.offers, counts.stores)}{t.home.leadTail}</p>
+          <SearchForm id="km-q-hero" placeholder={t.search.heroPlaceholder} />
+          {popular.length > 0 && (
+            <div class="km-hero-popular">
+              <span>{t.home.popular}</span>
+              {popular.slice(0, 6).map((p) => <a href={`/sklep/${p.slug}/`}>{stripTld(p.name)}</a>)}
+            </div>
+          )}
+        </div>
+        {hero.length > 0 && (
+          <div class="km-hero-stack" aria-label={t.home.heroAria}>
+            {hero.map((h) => {
+              const v = valueStub(h);
+              return (
+                <a class="km-hero-ticket" href={`/sklep/${h.store_slug}/`}>
+                  <span class="km-hero-ticket-store">
+                    <img src={logoUrl(h.logo_key)!} width={h.logo_w ?? 120} height={h.logo_h ?? 40} alt={h.store_name} decoding="async" style={`--k:${logoK(h.logo_w, h.logo_h)}`} class="km-logo" />
+                    <span class="km-hero-ticket-title">{cleanTitle(h.title)}</span>
+                  </span>
+                  {h.ends_at && h.ends_at > now && h.ends_at - now <= 7 * 86400 && <span class="km-expire soon" data-expire-ts={h.ends_at}>{t.expiry.soon}</span>}
+                  <span class={'km-coupon-value' + (v.kind === 'text' ? ' is-text' : '') + (v.kind === 'type' ? ' is-type' : '')}>{v.small && <small>{v.small}</small>}<strong>{v.big}</strong></span>
+                </a>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <main>
+    {counts.offers === 0 && (
+      <section class="km-section"><div class="km-container"><p class="km-search-msg">{t.home.empty}</p></div></section>
+    )}
+
+    {top.length > 0 && (
+      <section class="km-section"><div class="km-container">
+        <div class="km-section-header"><h2>{t.home.top}</h2><a href="/kody-rabatowe/">{t.home.allCoupons}</a></div>
+        <div class="km-coupon-grid">{top.map((o) => <CouponCard offer={o} now={now} placement="home_top" />)}</div>
+      </div></section>
+    )}
+
+    {soon.length >= 3 && (
+      <section class="km-section km-section--soon"><div class="km-container">
+        <div class="km-section-header"><h2>{t.home.soon}</h2></div>
+        <p class="km-section-sub">{t.home.soonSub}</p>
+        <div class="km-coupon-grid">{soon.map((o) => <CouponCard offer={o} now={now} placement="home_soon" />)}</div>
+      </div></section>
+    )}
+
+    {popular.length > 0 && (
+      <section class="km-section"><div class="km-container">
+        <div class="km-section-header"><h2>{t.home.popularStores}</h2><a href="/sklepy/">{t.home.more}</a></div>
+        <div class="km-store-grid">{popular.map((st) => <StoreCard store={st} unit="coupon" />)}</div>
+      </div></section>
+    )}
+
+    {topDemand.length > 0 && (
+      <section class="km-section"><div class="km-container">
+        <div class="km-section-header"><h2>{t.home.topDemand}</h2><a href="/sklepy/">{t.home.allStores}</a></div>
+        <div class="km-store-grid">{topDemand.map((st) => <StoreCard store={st} />)}</div>
+      </div></section>
+    )}
+
+    {newStores.length > 0 && (
+      <section class="km-section"><div class="km-container">
+        <div class="km-section-header"><h2>{t.home.newStores}</h2><a href="/sklepy/">{t.home.allStores}</a></div>
+        <div class="km-store-grid">{newStores.map((st) => <StoreCard store={st} />)}</div>
+      </div></section>
+    )}
+
+    {latest.length > 0 && (
+      <section class="km-section"><div class="km-container">
+        <div class="km-section-header"><h2>{t.home.latest}</h2></div>
+        <div class="km-coupon-grid">{latest.map((o) => <CouponCard offer={o} now={now} placement="home_latest" />)}</div>
+      </div></section>
+    )}
+
+    {flyers.length > 0 && (
+      <section class="km-section"><div class="km-container">
+        <div class="km-section-header"><h2>{t.home.flyers}</h2><a href="/gazetki/">{t.home.allFlyers}</a></div>
+        <div class="km-letak-mrizka">{flyers.map((f, i) => <FlyerTile flyer={f} today={s.repo.today()} eager={i === 0} />)}
+        </div>
+      </div></section>
+    )}
+
+    <section class="km-section"><div class="km-container">
+      <div class="km-section-header"><h2>{t.home.quickLinks}</h2></div>
+      <div class="km-store-chips">{quick.map(([href, label]) => <a class="km-cat-store-chip" href={href}>{label}</a>)}</div>
+    </div></section>
+
+    {visibleCats.length > 0 && (
+      <section class="km-section"><div class="km-container">
+        <div class="km-section-header"><h2>{t.home.categories}</h2><a href="/kategorie/">{t.home.allCategories}</a></div>
+        <div class="km-category-grid">
+          <a href="/black-friday/" class="km-category-card km-category-card--bf"><span class="cat-name">{t.quick.bf(year)}</span><span class="cat-count">terminy</span></a>
+          {visibleCats.map((c) => <a href={`/kategoria/${c.slug}/`} class="km-category-card"><span class="cat-name">{c.name}</span><span class="cat-count">{c.active}</span></a>)}
+        </div>
+      </div></section>
+    )}
+
+    {prio.length > 0 && (
+      <section class="km-section"><div class="km-container">
+        <div class="km-section-header"><h2>{t.home.prioStores}</h2><a href="/sklepy/">{t.home.allStores}</a></div>
+        <ul class="km-store-columns">{prio.map((p) => <li><a href={`/sklep/${p.slug}/`}>{p.name}</a></li>)}</ul>
+      </div></section>
+    )}
+
+    {letters.length > 0 && (
+      <section class="km-section"><div class="km-container">
+        <div class="km-section-header"><h2>{t.home.letters}</h2><a href="/sklepy/">{t.home.allStores}</a></div>
+        <div class="km-letter-strip">{letters.map((l) => <a href={`/sklepy/litera/${l === '#' ? '0-9' : l.toLowerCase()}/`} class="km-letter-chip">{l === '#' ? t.stores.digits : l}</a>)}</div>
+      </div></section>
+    )}
+
+    {articles.length > 0 && (
+      <section class="km-section"><div class="km-container">
+        <div class="km-section-header"><h2>{t.home.magazine}</h2><a href="/blog/">{t.home.allArticles}</a></div>
+        <div class="km-magazine-grid">
+          {articles.map((a) => (
+            <a href={`/${a.slug}/`} class="km-magazine-card">
+              {a.cover_key ? <img class="km-magazine-card-img" src={logoUrl(a.cover_key)!} alt="" loading="lazy" decoding="async" width={a.cover_w ?? 380} height={a.cover_h ?? 220} /> : <div class="km-magazine-card-img"></div>}
+              <div class="km-magazine-card-body">
+                <div class="meta">{dmy(a.published_at)}</div>
+                <h3>{a.title}</h3>
+                {a.excerpt && <p>{a.excerpt}</p>}
+              </div>
+            </a>
+          ))}
+        </div>
+      </div></section>
+    )}
+
+    <section class="km-section"><div class="km-container">
+      <div class="km-seo-block">
+        <h2>Kupony rabatowe</h2>
+        <p><strong>Rabatmat.pl</strong> zbiera aktualne kody rabatowe, kupony i promocje z polskich sklepów internetowych w jednym miejscu, abyś mógł robić zakupy korzystniej.</p>
+        <p>Kupony działają prosto – wybierz kupon dla sklepu, kliknij „Pokaż kod” i przy finalizacji zamówienia wpisz kod w odpowiednie pole. Rabat zostanie odliczony od ceny zakupu.</p>
+        <p>Oferty przejmujemy z sieci afiliacyjnych i sklepów, pokazujemy tylko te, które według ich danych obowiązują w Polsce, a zakończone oferty ukrywamy. Przy każdej ofercie podajemy ważność i warunki według sklepu.</p>
+      </div>
+    </div></section>
+
+    <section class="km-section"><div class="km-container">
+      <div class="km-section-header"><h2>{t.home.faq}</h2></div>
+      <Faq items={t.homeFaq} />
+    </div></section>
+  </main>
+</Base>
