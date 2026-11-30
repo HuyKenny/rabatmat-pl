@@ -9,3 +9,7 @@ overrides:
   "undici@>=8.0.0 <8.12.2": "8.12.2"
   "fast-uri@<3.1.9": "3.1.9"
   "@vitest/mocker@<4.1.12": "4.1.12"
+  # @astrojs/check's peer range lets pnpm pick the 2.0 beta of emnapi, which breaks astro check on Node 22 (CI): stay on the stable 1.x line
+  "@emnapi/runtime@>=2.0.0-0": "1.11.3"
+  "@emnapi/core@>=2.0.0-0": "1.11.3"
+  "@emnapi/wasi-threads@>=2.0.0-0": "1.2.3"
