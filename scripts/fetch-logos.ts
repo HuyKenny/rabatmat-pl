@@ -50,12 +50,14 @@ async function get(url: string, hops = 3): Promise<{ bytes: Uint8Array; type: st
   return null;
 }
 
-function valid(bytes: Uint8Array): { kind: NonNullable<ReturnType<typeof sniffImage>>; w: number | null; h: number | null } | null {
+function valid(bytes: Uint8Array, strict = true): { kind: NonNullable<ReturnType<typeof sniffImage>>; w: number | null; h: number | null } | null {
   if (bytes.length > MAX) return null;
   const kind = sniffImage(bytes);
   if (!kind) return null;
   const d = imageDimensions(bytes, kind);
   if (d && (d.width < 48 || d.height < 24)) return null;
+  // automatic sources often return a social banner (og:image 1200×630) instead of a logo — never store those; manual files are the editor's call
+  if (strict && d && (d.width >= 900 || (d.width > 400 && d.width > 3.2 * d.height))) return null;
   return { kind, w: d?.width ?? null, h: d?.height ?? null };
 }
 
@@ -128,7 +130,7 @@ async function main() {
     let source: 'network' | 'cz' | 'site' | 'icon' | null = null;
     if (manual.has(b.root_domain)) {
       const buf = new Uint8Array(readFileSync(manual.get(b.root_domain)!));
-      if (valid(buf)) {
+      if (valid(buf, false)) {
         bytes = buf;
         source = 'cz'; // reported as a pre-supplied file
       }
