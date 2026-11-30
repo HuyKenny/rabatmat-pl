@@ -155,12 +155,12 @@ describe('offer presentation (scenario 5)', () => {
     expect(offerState({ starts_at: now - 10, ends_at: now + 10 }, now)).toBe('active');
   });
   it('expiry labels use only real dates; import time is never "verified"', () => {
-    expect(expiryLabel({ ends_at: null }, now).text).toBe('Brak daty ważności');
+    expect(expiryLabel({ ends_at: null }, now).text).toBe('Bez daty końca');
     expect(expiryLabel({ ends_at: null, verify_status: 'verified', verified_at: now }, now).text).toBe('Sprawdzono 15. 10.');
     expect(expiryLabel({ ends_at: now - 60 }, now).text).toMatch(/^Zakończono/);
     expect(expiryLabel({ ends_at: now + 3 * 3600 }, now).text).toBe('Kończy się za 3 godz.');
     expect(expiryLabel({ ends_at: ts('2026-10-17T10:00:00Z') }, now).text).toBe('Kończy się za 2 dni');
-    expect(expiryLabel({ ends_at: ts('2026-12-31T22:59:59Z') }, now).text).toBe('Ważny do 31. 12.');
+    expect(expiryLabel({ ends_at: ts('2026-12-31T22:59:59Z') }, now).text).toBe('Ważne do 31. 12.');
   });
   it('value stub never invents numbers', () => {
     expect(valueStub({ title: 'Promocja jesienna', type: 'deal' }).big).toBe('Promocja');

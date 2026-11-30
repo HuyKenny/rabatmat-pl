@@ -63,7 +63,7 @@ Změřeno před → po (mobil, Playwright): obrázky `/obchody/` 1 473 → 485 K
 - `public/_headers`: fonty `immutable` rok, `/assets/*` 30 dní; loga v R2 mají neměnný klíč (`immutable`).
 - Loga: `scripts/optimize-logos.py` (max 360×144, PNG/paleta), `trim-logos.py` (okraje), `upgrade-logos.ts` (ostřejší z webu obchodu). Po přidání nových log pustit všechny tři (idempotentní).
 - Sitemap má `xhtml:link` hreflang u ověřených párů; písmena s < 6 obchody a prázdné kategorie jsou `noindex` a nejsou v sitemapě; `/blog/` je `noindex`, dokud nemá článek.
-- Titulek > 62 znaků se zkrátí o koncovku „ | …“; `og:image` výchozí 1200×630 (`public/assets/og-default.png`), `twitter:card` large, `Organization` JSON-LD na homepage, `x-default` hreflang.
+- Titulek > 62 znaků se zkrátí o koncovku „ | …“; `og:image` výchozí 1200×630 (`public/assets/og-rabatmat.png`), `twitter:card` large, `Organization` JSON-LD na homepage, `x-default` hreflang.
 - Mimo kód: GSC property `rabatmat.pl` + sitemapa, Bing Webmaster (nelze přes API bez ověření).
 
 ## Letáky / gazetki (30. 11. 2026, GitHub Actions)

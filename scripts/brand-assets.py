@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Regenerates the Rabatmat brand files from the site font (Bricolage, 800) and the ticket mark of the Kuponmat family:
-public/assets/logo.svg (mark + outlined wordmark "rabatmat"), the favicon label and public/assets/og-default.png (1200×630, Polish).
+public/assets/logo.svg (mark + outlined wordmark "Rabatmat"), the favicon label and public/assets/og-rabatmat.png (1200×630, Polish).
   python3 -I scripts/brand-assets.py            (needs fonttools + brotli + pillow + cairosvg)"""
 import io, re, sys
 from pathlib import Path
@@ -31,7 +31,7 @@ mark = re.search(r'<g transform="rotate\(-8 24\.0 24\.0\)">.*?</g>', old, re.S)
 if mark is None: sys.exit('ticket mark not found in the current logo.svg (already regenerated?)')
 mark = mark.group(0)
 BASE, SIZE = 38.0, 33.5          # baseline y and font size → ascender ≈ 24 px like the old wordmark
-d, w = outline('rabatmat', SIZE, 57.6, BASE, tracking=-0.6)
+d, w = outline('Rabatmat', SIZE, 57.6, BASE, tracking=-0.6)
 W = round(57.6 + w + 3)
 svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} 50" width="{W}" height="50" role="img" aria-label="Rabatmat"><title>Rabatmat</title>'
        f'{mark}<path d="{d}" fill="#1A1A1A"/></svg>')
@@ -61,5 +61,5 @@ bb = big.getbbox('rabatowe'); dr.rectangle([x + w1 - 14, y + 18, x + w1 + w2 + 1
 dr.text((x + w1, y), 'rabatowe', font=big, fill=INK)
 dr.text((x, y + 118), 'i kupony', font=big, fill=INK)
 dr.text((x, 540), 'Aktualne promocje polskich sklepów w jednym miejscu', font=small, fill=(70, 70, 70))
-im.save(PUB / 'assets/og-default.png', optimize=True)
-print('logo.svg', W, 'x 50 |', 'og-default.png', (PUB / 'assets/og-default.png').stat().st_size // 1024, 'KB')
+im.save(PUB / 'assets/og-rabatmat.png', optimize=True)
+print('logo.svg', W, 'x 50 |', 'og-rabatmat.png', (PUB / 'assets/og-rabatmat.png').stat().st_size // 1024, 'KB')
