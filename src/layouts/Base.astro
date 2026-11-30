@@ -31,10 +31,17 @@ const canonicalUrl = canonical ? s.siteUrl + canonical : null;
 const footer = await footerData(s);
 // hreflang only for pairs verified on BOTH sides (the CZ page must link back) — see docs/BLOCKERS.md
 let hreflang = alternates;
+let xDefault: string | null = canonicalUrl;
 if (!hreflang.length && canonical) {
   try {
-    const pair = await s.db.first<{ cz_url: string }>("SELECT cz_url FROM hreflang_pairs WHERE market = ? AND sk_path = ? AND status = 'verified_both'", [s.market, canonical]);
-    if (pair) hreflang = [{ lang: 'pl-PL', href: s.siteUrl + canonical }, { lang: 'cs-CZ', href: pair.cz_url }];
+    // cluster (30. 11. 2026): self + cs-CZ + ostatní členy (`alts`) + x-default = české URL; každá stránka clusteru uvádí všechny členy
+    const pair = await s.db.first<{ cz_url: string; alts: string | null }>("SELECT cz_url, alts FROM hreflang_pairs WHERE market = ? AND sk_path = ? AND status = 'verified_both'", [s.market, canonical]);
+    if (pair) {
+      let extra: Array<{ lang: string; href: string }> = [];
+      try { extra = pair.alts ? (JSON.parse(pair.alts) as Array<{ lang: string; href: string }>) : []; } catch { extra = []; }
+      hreflang = [{ lang: 'pl-PL', href: s.siteUrl + canonical }, { lang: 'cs-CZ', href: pair.cz_url }, ...extra];
+      xDefault = pair.cz_url;
+    }
   } catch {
     hreflang = [];
   }
@@ -58,7 +65,7 @@ const organization = isHome
     <meta name="robots" content={robotsNoindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'} />
     {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
     {hreflang.map((a) => <link rel="alternate" hreflang={a.lang} href={a.href} />)}
-    {hreflang.length > 0 && canonicalUrl && <link rel="alternate" hreflang="x-default" href={canonicalUrl} />}
+    {hreflang.length > 0 && xDefault && <link rel="alternate" hreflang="x-default" href={xDefault} />}
     <link rel="preload" href="/fonts/bricolage-km.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />

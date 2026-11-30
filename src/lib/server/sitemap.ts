@@ -5,11 +5,11 @@
 import { escapeHtml } from '../core/text';
 import { letterOf, type Site } from './site';
 
-export interface UrlEntry { loc: string; lastmod?: number | null; /** verified kuponmat.cz twin (hreflang cs-CZ) */ cz?: string | undefined }
+export interface UrlEntry { loc: string; lastmod?: number | null; /** verified kuponmat.cz twin (hreflang cs-CZ) */ cz?: string | undefined; /** další členy clusteru (sk-SK / pl-PL) */ alts?: Array<{ lang: string; href: string }> | undefined }
 
 export function urlset(entries: UrlEntry[]): string {
   const body = entries
-    .map((e) => `<url><loc>${escapeHtml(e.loc)}</loc>${e.lastmod ? `<lastmod>${new Date(e.lastmod * 1000).toISOString().slice(0, 10)}</lastmod>` : ''}${e.cz ? `<xhtml:link rel="alternate" hreflang="pl-PL" href="${escapeHtml(e.loc)}"/><xhtml:link rel="alternate" hreflang="cs-CZ" href="${escapeHtml(e.cz)}"/>` : ''}</url>`)
+    .map((e) => `<url><loc>${escapeHtml(e.loc)}</loc>${e.lastmod ? `<lastmod>${new Date(e.lastmod * 1000).toISOString().slice(0, 10)}</lastmod>` : ''}${e.cz ? `<xhtml:link rel="alternate" hreflang="pl-PL" href="${escapeHtml(e.loc)}"/><xhtml:link rel="alternate" hreflang="cs-CZ" href="${escapeHtml(e.cz)}"/>${(e.alts ?? []).map((a) => `<xhtml:link rel="alternate" hreflang="${a.lang}" href="${escapeHtml(a.href)}"/>`).join('')}<xhtml:link rel="alternate" hreflang="x-default" href="${escapeHtml(e.cz)}"/>` : ''}</url>`)
     .join('');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${body}</urlset>\n`;
 }
@@ -19,15 +19,20 @@ export function sitemapIndex(locs: Array<{ loc: string; lastmod: number | null }
   return `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${body}</sitemapindex>\n`;
 }
 
-/** Verified (both sides) hreflang twins: PL path → CZ URL. */
-async function czTwins(s: Site): Promise<Map<string, string>> {
+/** Verified (both sides) hreflang clusters: path → { CZ URL (x-default), other members }. */
+async function czTwins(s: Site): Promise<Map<string, { cz: string; alts: Array<{ lang: string; href: string }> }>> {
   try {
-    const rows = await s.db.all<{ sk_path: string; cz_url: string }>("SELECT sk_path, cz_url FROM hreflang_pairs WHERE market = ? AND status = 'verified_both'", [s.market]);
-    return new Map(rows.map((r) => [r.sk_path, r.cz_url]));
+    const rows = await s.db.all<{ sk_path: string; cz_url: string; alts: string | null }>("SELECT sk_path, cz_url, alts FROM hreflang_pairs WHERE market = ? AND status = 'verified_both'", [s.market]);
+    return new Map(rows.map((r) => {
+      let alts: Array<{ lang: string; href: string }> = [];
+      try { alts = r.alts ? (JSON.parse(r.alts) as Array<{ lang: string; href: string }>) : []; } catch { alts = []; }
+      return [r.sk_path, { cz: r.cz_url, alts }];
+    }));
   } catch {
     return new Map();
   }
 }
+const twx = (tw: Map<string, { cz: string; alts: Array<{ lang: string; href: string }> }>, path: string) => { const v = tw.get(path); return v ? { cz: v.cz, alts: v.alts } : {}; };
 
 export async function storeEntries(s: Site): Promise<UrlEntry[]> {
   const rows = await s.db.all<{ slug: string; t: number }>(
@@ -38,7 +43,7 @@ export async function storeEntries(s: Site): Promise<UrlEntry[]> {
     [s.market, s.now],
   );
   const tw = await czTwins(s);
-  return rows.map((r) => ({ loc: `${s.siteUrl}/sklep/${r.slug}/`, lastmod: r.t, cz: tw.get(`/sklep/${r.slug}/`) }));
+  return rows.map((r) => ({ loc: `${s.siteUrl}/sklep/${r.slug}/`, lastmod: r.t, ...twx(tw, `/sklep/${r.slug}/`) }));
 }
 
 export async function pageEntries(s: Site): Promise<UrlEntry[]> {
@@ -46,14 +51,14 @@ export async function pageEntries(s: Site): Promise<UrlEntry[]> {
   const t = latest?.t ?? null;
   const tw = await czTwins(s);
   const out: UrlEntry[] = [
-    { loc: `${s.siteUrl}/`, lastmod: t, cz: tw.get('/') },
+    { loc: `${s.siteUrl}/`, lastmod: t, ...twx(tw, '/') },
     { loc: `${s.siteUrl}/kody-rabatowe/`, lastmod: t },
     { loc: `${s.siteUrl}/sklepy/`, lastmod: t },
     { loc: `${s.siteUrl}/kategorie/`, lastmod: t },
     { loc: `${s.siteUrl}/black-friday/`, lastmod: t },
   ];
   const cats = await s.db.all<{ slug: string; t: number }>("SELECT slug, updated_at AS t FROM categories c WHERE market = ? AND status = 'published' AND hidden = 0 AND EXISTS (SELECT 1 FROM offers o JOIN store_categories sc ON sc.store_id = o.store_id WHERE sc.category_id = c.id AND o.publish_status = 'published' AND (o.ends_at IS NULL OR o.ends_at > ?))", [s.market, s.now]);
-  for (const c of cats) out.push({ loc: `${s.siteUrl}/kategoria/${c.slug}/`, lastmod: Math.max(c.t, t ?? 0), cz: tw.get(`/kategoria/${c.slug}/`) });
+  for (const c of cats) out.push({ loc: `${s.siteUrl}/kategoria/${c.slug}/`, lastmod: Math.max(c.t, t ?? 0), ...twx(tw, `/kategoria/${c.slug}/`) });
   const names = await s.db.all<{ name: string }>("SELECT name FROM stores WHERE market = ? AND status = 'published'", [s.market]);
   const perLetter = new Map<string, number>();
   for (const n of names) perLetter.set(letterOf(n.name), (perLetter.get(letterOf(n.name)) ?? 0) + 1);
