@@ -4,6 +4,7 @@
  */
 import { daysLeft, dm } from './dates';
 import { formatPln, formatPercent, parseDiscount } from './money';
+import { normalizeTitle, type TitleCtx } from './polish-title';
 import { normalize } from './text';
 import { t } from '../../i18n/pl';
 
@@ -102,8 +103,13 @@ export function groupOffers<T extends Valued>(offers: T[]): Array<{ key: GroupKe
 }
 
 /** Title cleanup (port of kuponmat_clean_coupon_title): drop feed suffixes like " – coupons". */
-export function cleanTitle(title: string): string {
-  return title.replace(/\s*[–-]\s*(coupons?|kupony|deals?)$/i, '').trim();
+export function cleanTitle(title: string, ctx?: TitleCtx): string {
+  return normalizeTitle(title.replace(/\s*[–-]\s*(coupons?|kupony|deals?)$/i, '').trim(), ctx);
+}
+
+/** Display title of an offer in the site's voice (see polish-title.ts); uses the structured discount fields when the feed text is thin. */
+export function polishTitle(o: { title: string; store_name?: string | null; discount_kind?: string | null; discount_value?: number | null; currency?: string | null; min_order_minor?: number | null }): string {
+  return cleanTitle(o.title, { store: o.store_name, kind: o.discount_kind, value: o.discount_value, currency: o.currency, minOrderMinor: o.min_order_minor });
 }
 
 /** Description shown only when it says more than the title (CZ coupon-list-item.php rule). */

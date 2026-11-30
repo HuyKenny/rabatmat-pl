@@ -1,7 +1,7 @@
 ---
 /** Coupon card for the homepage grid (port of includes/coupon-card.php). */
 import type { OfferView } from '../lib/server/repo';
-import { cleanTitle } from '../lib/core/offer-view';
+import { polishTitle } from '../lib/core/offer-view';
 import StoreLogo from './StoreLogo.astro';
 import OfferBits from './OfferBits.astro';
 import CtaButton from './CtaButton.astro';
@@ -14,7 +14,7 @@ const { offer, now, placement } = Astro.props;
       <StoreLogo logoKey={offer.logo_key} w={offer.logo_w} h={offer.logo_h} name={offer.store_name} />
       <span>{offer.store_name}</span>
     </a>
-    <h3>{cleanTitle(offer.title)}</h3>
+    <h3>{polishTitle(offer)}</h3>
     <div class="km-coupon-card-badges"><OfferBits offer={offer} now={now} part="meta" /></div>
   </div>
   <div class="km-coupon-card-bottom km-cut km-cut--h">

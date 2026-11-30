@@ -1,15 +1,16 @@
 ---
+import { asset } from '../lib/core/assets';
 import { t } from '../i18n/pl';
 import type { CategoryView, StoreView } from '../lib/server/repo';
-interface Props { stores: StoreView[]; categories: CategoryView[]; chains?: Array<{ slug: string; name: string }>; cookieSettings: boolean }
-const { stores, categories, chains = [], cookieSettings } = Astro.props;
+interface Props { stores: StoreView[]; categories: CategoryView[]; chains?: Array<{ slug: string; name: string }>; countries?: Array<{ lang: string; label: string; host: string; href: string; code: string }>; countriesTitle?: string; cookieSettings: boolean }
+const { stores, categories, chains = [], countries = [], countriesTitle = '', cookieSettings } = Astro.props;
 const year = new Date().getFullYear();
 ---
 <footer class="km-footer">
   <div class="km-container">
     <div class="km-footer-grid">
       <div class="km-footer-brand">
-        <img src="/assets/logo.svg" width="160" height="38" alt={t.brandLogoAlt} loading="lazy" decoding="async" />
+        <img src={asset('/assets/logo.svg')} width="160" height="39" alt={t.brandLogoAlt} loading="lazy" decoding="async" />
         <p>{t.footer.about}</p>
         <a class="km-gpref" href="https://www.google.com/preferences/source?q=rabatmat.pl" target="_blank" rel="noopener" aria-label="Dodaj rabatmat.pl do preferowanych źródeł w Google (otworzy się w nowym oknie)">
           <svg class="km-gpref-ico" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m12 2.6 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9z"/></svg>
@@ -33,6 +34,12 @@ const year = new Date().getFullYear();
         <div>
           <h2>Gazetki promocyjne</h2>
           <ul>{chains.map((c) => <li><a href={`/gazetki/${c.slug}/`}>Gazetka {c.name}</a></li>)}</ul>
+        </div>
+      )}
+      {countries.length > 0 && (
+        <div>
+          <h2>{countriesTitle}</h2>
+          <ul>{countries.map((c) => <li><a href={c.href} hreflang={c.code} lang={c.code}>{c.label}: {c.host}</a></li>)}</ul>
         </div>
       )}
       <div>

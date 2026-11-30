@@ -1,13 +1,13 @@
 ---
 /** Coupon list row — "ústřižek" (port of includes/coupon-list-item.php). */
 import type { OfferView } from '../lib/server/repo';
-import { cleanTitle, offerState, usefulDescription } from '../lib/core/offer-view';
+import { polishTitle, offerState, usefulDescription } from '../lib/core/offer-view';
 import StoreLogo from './StoreLogo.astro';
 import OfferBits from './OfferBits.astro';
 import CtaButton from './CtaButton.astro';
 interface Props { offer: OfferView; now: number; showStore?: boolean; placement: string }
 const { offer, now, showStore = true, placement } = Astro.props;
-const title = cleanTitle(offer.title);
+const title = polishTitle(offer);
 const desc = usefulDescription(title, offer.description);
 const expired = offerState(offer, now) === 'expired';
 ---

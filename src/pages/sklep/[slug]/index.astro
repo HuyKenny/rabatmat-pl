@@ -9,7 +9,7 @@ import StoreLogo from '../../../components/StoreLogo.astro';
 import { t, type SerpFacts } from '../../../i18n/pl';
 import { site, logoUrl } from '../../../lib/server/site';
 import { dedupeOffers } from '../../../lib/server/repo';
-import { groupOffers, valueStub, expiryLabel, cleanTitle } from '../../../lib/core/offer-view';
+import { groupOffers, valueStub, expiryLabel, polishTitle } from '../../../lib/core/offer-view';
 import { dmy, monthYear } from '../../../lib/core/dates';
 import { escapeHtml, joinAnd, plural } from '../../../lib/core/text';
 import { formatPln } from '../../../lib/core/money';
@@ -54,7 +54,7 @@ const concrete = data ? data.active.filter((o) => !/^(sekcja promocji|sekcja pro
 const topOffer = bfOffer ?? concrete.find((o) => o.type === 'code') ?? concrete.find((o) => o.discount_value) ?? concrete[0];
 // "updated" is shown only when it is recent — a two-week-old date in the snippet reads as an abandoned page
 const fresh = data?.updated && s.now - data.updated < 14 * 86_400 ? dmy(data.updated) : null;
-const facts: SerpFacts = { n: data?.active.length ?? 0, codes: nCodes, bestPct, shipEur: shipOffer ? Math.round(shipOffer / 100) : null, bf: !!bfOffer, year: new Date(s.now * 1000).getUTCFullYear(), topTitle: topOffer ? cleanTitle(topOffer.title) : null, updated: fresh, domain: (store?.domain ?? '').replace(/^www\./, '') || null };
+const facts: SerpFacts = { n: data?.active.length ?? 0, codes: nCodes, bestPct, shipEur: shipOffer ? Math.round(shipOffer / 100) : null, bf: !!bfOffer, year: new Date(s.now * 1000).getUTCFullYear(), topTitle: topOffer ? polishTitle(topOffer) : null, updated: fresh, domain: (store?.domain ?? '').replace(/^www\./, '') || null };
 const title = store ? (casino && store.seo_title ? store.seo_title : t.store.serpTitle(name, monthYear(s.now), facts)) : '';
 // thin generated snippets ("1 aktualna oferta…") lose to the editorial description when a shop has ≤ 2 offers and no code
 const desc = store ? ((casino || facts.n === 0 || (facts.n <= 2 && facts.codes === 0)) && store.seo_description ? store.seo_description : t.store.serpDesc(name, facts)) : '';
@@ -64,7 +64,7 @@ const nShip = data ? data.active.filter((o) => o.type !== 'code' && o.discount_k
 const visitHref = store && data?.link ? `/go/s/${store.slug}/` : store?.homepage_url ?? null;
 const visitRel = data?.link ? 'nofollow sponsored' : 'nofollow noopener';
 const itemList = data && data.active.length
-  ? { '@context': 'https://schema.org', '@type': 'ItemList', name: t.store.listHeading(name, store!.kind), numberOfItems: data.active.length, itemListElement: data.active.slice(0, 30).map((o, i) => ({ '@type': 'ListItem', position: i + 1, name: cleanTitle(o.title) })) }
+  ? { '@context': 'https://schema.org', '@type': 'ItemList', name: t.store.listHeading(name, store!.kind), numberOfItems: data.active.length, itemListElement: data.active.slice(0, 30).map((o, i) => ({ '@type': 'ListItem', position: i + 1, name: polishTitle(o) })) }
   : null;
 // seasonal block: Black Friday is the biggest coupon season; dates are computed, the store's own promo dates are never invented
 const bfNow = new Date(s.now * 1000);
@@ -162,7 +162,7 @@ const webPage = store && data
       {bfActive && !casino && (
         <section class="km-section km-store-bf">
           <h2>Black Friday {bfYear} w {name}</h2>
-          <p>Black Friday {bfYear} przypada w piątek {bfText}. Promocje i kupony {name} na Black Friday dodajemy na tę stronę, gdy tylko sklep je opublikuje – wróć tu albo zajrzyj do <a href="/black-friday/">przeglądu Black Friday {bfYear}</a> z innymi sklepami.</p>
+          <p>Black Friday {bfYear} przypada w piątek {bfText}. Promocje i kody rabatowe {name} na Black Friday dodajemy na tę stronę, gdy tylko sklep je opublikuje – wróć tu albo zajrzyj do <a href="/black-friday/">przeglądu Black Friday {bfYear}</a> z innymi sklepami.</p>
         </section>
       )}
       {(store.description_html || (data.active.length > 0 && !casino) || store.free_shipping_from_minor !== null) && <div class="km-store-description">
@@ -175,7 +175,7 @@ const webPage = store && data
                 <thead><tr><th scope="col">Oferta</th><th scope="col">Wartość</th><th scope="col">Ważność</th></tr></thead>
                 <tbody>
                   {data.active.slice(0, 12).map((o) => (
-                    <tr><td>{cleanTitle(o.title)}</td><td>{valueStub(o).big}</td><td>{expiryLabel(o, s.now).text}</td></tr>
+                    <tr><td>{polishTitle(o)}</td><td>{valueStub(o).big}</td><td>{expiryLabel(o, s.now).text}</td></tr>
                   ))}
                 </tbody>
               </table>

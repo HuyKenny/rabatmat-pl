@@ -31,7 +31,7 @@ const faq = [
   { q: 'Jak przygotować się na Black Friday?', a: 'Z wyprzedzeniem zrób listę rzeczy, których naprawdę potrzebujesz, i obserwuj zwykłą cenę produktu przez kilka tygodni. Sprawdź warunki dostawy i zwrotów oraz to, czy sklep nie oferuje też kodu rabatowego.' },
   { q: `Kiedy jest Black Friday ${year}?`, a: `Black Friday ${year} przypada na piątek ${fmt(day)}. Cyber Monday następuje w poniedziałek ${fmt(cyber)}.` },
   { q: 'Czy sklepy zaczynają promocje wcześniej?', a: 'Wiele sklepów internetowych uruchamia promocje już kilka dni lub tygodni przed samym piątkiem. Konkretne terminy podajemy przy sklepach, gdy sklep je opublikuje.' },
-  { q: 'Czy kupony obowiązują także podczas Black Friday?', a: 'Zależy to od warunków sklepu. Niektórych kodów nie można łączyć z innymi rabatami — przed zakupem sprawdź warunki w koszyku.' },
+  { q: 'Czy kody rabatowe działają w czasie Black Friday?', a: 'To zależy od sklepu. Niektórych kodów nie można łączyć z innymi rabatami, dlatego przed zakupem sprawdź warunki w koszyku.' },
 ];
 ---
 <Base title={`Black Friday ${year} w Polsce: piątek ${day.getUTCDate()}.${day.getUTCMonth() + 1}. – promocje sklepów`} description={`Black Friday ${year} w Polsce wypada w piątek ${fmt(day)}, Cyber Monday w poniedziałek ${fmt(cyber)}.${bfOffers.length ? ` ${bfOffers.length} ${plural(bfOffers.length, 'promocja', 'promocje', 'promocji')} sklepów już trwa.` : ''} Przegląd rabatów i kuponów polskich sklepów internetowych.`} pageType="bf">

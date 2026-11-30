@@ -52,7 +52,7 @@ const faq = chain
   <main><div class="km-container">
     <Breadcrumbs site={s.siteUrl} items={[[t.flyers.title, '/gazetki/'], [chain.name, '']]} />
     <div class="km-letak-obchod-header"><h1>{cur ? `Gazetka ${chain.name} ${flyerSpan(cur.valid_from, cur.valid_to, cur.end_derived)}` : t.flyers.chainH1(chain.name)}</h1>{chain.intro ? <p class="km-store-intro">{chain.intro}</p> : <p class="km-store-intro">{desc}</p>}</div>
-    {store && <p class="km-letak-krizodkaz">Kody rabatowe znajdziesz na stronie <a href={`/sklep/${store.slug}/`}>kuponów {store.name}</a>.</p>}
+    {store && <p class="km-letak-krizodkaz">Kody rabatowe znajdziesz na stronie sklepu <a href={`/sklep/${store.slug}/`}>{store.name}</a>.</p>}
     <section class="km-section">
       <div class="km-section-header"><h2>{t.flyers.current}</h2></div>
       {current.length ? <div class="km-letak-mrizka">{current.map((f, i) => <FlyerTile flyer={f} today={today} eager={i === 0} />)}</div> : <p class="km-letak-prazdny">{t.flyers.chainEmpty(chain.name)}</p>}

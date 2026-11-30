@@ -6,7 +6,7 @@ import { t } from '../../i18n/pl';
 import { site, storeIndex } from '../../lib/server/site';
 import { formatPln, parseMinOrderPln } from '../../lib/core/money';
 import { plural } from '../../lib/core/text';
-import { cleanTitle } from '../../lib/core/offer-view';
+import { polishTitle } from '../../lib/core/offer-view';
 import { monthYear } from '../../lib/core/dates';
 
 const s = site();
@@ -18,7 +18,7 @@ for (const o of rows) {
   const rank = from ?? (always ? 0 : Number.MAX_SAFE_INTEGER);
   const cur = best.get(o.store_id);
   const curRank = cur ? (cur.from ?? (cur.cond ? Number.MAX_SAFE_INTEGER : 0)) : Infinity;
-  if (rank < curRank) best.set(o.store_id, { store: o.store_name, slug: o.store_slug, from, cond: from === null && !always, title: cleanTitle(o.title) });
+  if (rank < curRank) best.set(o.store_id, { store: o.store_name, slug: o.store_slug, from, cond: from === null && !always, title: polishTitle(o) });
 }
 for (const st of await storeIndex(s)) {
   if (st.free_shipping_from_minor === null || best.has(st.id)) continue;

@@ -4,13 +4,13 @@ import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import Faq from '../../components/Faq.astro';
 import { site } from '../../lib/server/site';
-import { cleanTitle } from '../../lib/core/offer-view';
+import { polishTitle } from '../../lib/core/offer-view';
 import { monthYear } from '../../lib/core/dates';
 
 const s = site();
 const rows = await s.repo.offers("(o.title LIKE 'Sekcja promocji%' OR o.title LIKE 'Sekcja promocji%' OR o.search_norm LIKE '%wyprzedaz%' OR o.search_norm LIKE '%outlet%' OR o.search_norm LIKE '%sale%' OR o.search_norm LIKE '%promocj%' OR o.search_norm LIKE '%rabaty do%')", [], 300);
 const byStore = new Map<number, { store: string; slug: string; title: string }>();
-for (const o of rows) if (!byStore.has(o.store_id)) byStore.set(o.store_id, { store: o.store_name, slug: o.store_slug, title: cleanTitle(o.title) });
+for (const o of rows) if (!byStore.has(o.store_id)) byStore.set(o.store_id, { store: o.store_name, slug: o.store_slug, title: polishTitle(o) });
 const list = [...byStore.values()].sort((a, b) => a.store.localeCompare(b.store, 'pl'));
 const faq = [
   { q: 'Kiedy są wyprzedaże w sklepach internetowych?', a: 'Największe wyprzedaże bywają po sezonie (styczeń, lipiec), podczas Black Friday i przed świętami. Konkretne terminy ustala każdy sklep, dlatego przy poszczególnych sklepach podajemy tylko to, co sklep opublikował.' },

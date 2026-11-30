@@ -40,8 +40,8 @@ const title = letter ? t.stores.letterTitle(label(letter)) : t.stores.h1;
 const noindex = (page ?? 1) > 1 || !!bucket || (!!letter && list.length < 6); // a letter with a handful of shops is a thin page
 const names = list.slice(0, 4).map((x) => x.name);
 const description = letter
-  ? `Sklepy na literę ${label(letter)}: ${names.join(', ')}${list.length > 4 ? ` i ${list.length - 4} ${plural(list.length - 4, 'inny', 'inne', 'innych')}` : ''}. Kody rabatowe, kupony i promocje polskich sklepów internetowych w jednym miejscu.`
-  : `Alfabetyczna lista ${list.length.toLocaleString('pl-PL')} polskich sklepów internetowych z kodami rabatowymi, kuponami i promocjami – od ${names.slice(0, 3).join(', ')} po małych sprzedawców. Wybierz sklep.`;
+  ? `Sklepy na literę ${label(letter)}: ${names.join(', ')}${list.length > 4 ? ` i ${list.length - 4} ${plural(list.length - 4, 'inny', 'inne', 'innych')}` : ''}. Kody rabatowe i promocje polskich sklepów internetowych w jednym miejscu.`
+  : `Alfabetyczna lista ${list.length.toLocaleString('pl-PL')} polskich sklepów internetowych z kodami rabatowymi i promocjami – od ${names.slice(0, 3).join(', ')} po mniejszych sprzedawców. Wybierz sklep i sprawdź jego oferty.`;
 const ld = { '@context': 'https://schema.org', '@type': 'ItemList', name: title, numberOfItems: pageStores.length, itemListElement: pageStores.slice(0, 200).map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x.name, url: `${s.siteUrl}/sklep/${x.slug}/` })) };
 const md = Number(new Date(s.now * 1000).toISOString().slice(5, 10).replace('-', ''));
 ---

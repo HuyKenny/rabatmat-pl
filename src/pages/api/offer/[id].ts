@@ -4,7 +4,7 @@ import { error, json } from '../../../lib/server/http';
 import { logoUrl, site } from '../../../lib/server/site';
 import { formatPln } from '../../../lib/core/money';
 import { dmy } from '../../../lib/core/dates';
-import { cleanTitle } from '../../../lib/core/offer-view';
+import { polishTitle } from '../../../lib/core/offer-view';
 
 export const prerender = false;
 
@@ -20,7 +20,7 @@ export const GET: APIRoute = async ({ params }) => {
       id: o.id,
       store: { name: o.store_name, slug: o.store_slug, logo: logoUrl(o.logo_key) },
       type: o.type,
-      title: cleanTitle(o.title),
+      title: polishTitle(o),
       code: o.code && o.code.trim() ? o.code.trim() : null,
       conditions: o.conditions,
       minOrder: o.min_order_minor ? formatPln(o.min_order_minor) : null,

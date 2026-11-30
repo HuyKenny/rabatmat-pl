@@ -12,7 +12,7 @@ import { pageParam, withParams } from '../../../lib/server/page';
 import { dedupeOffers } from '../../../lib/server/repo';
 import { monthYear } from '../../../lib/core/dates';
 import { plural } from '../../../lib/core/text';
-import { cleanTitle } from '../../../lib/core/offer-view';
+import { polishTitle } from '../../../lib/core/offer-view';
 import { SISTER_CATEGORY } from '../../../lib/core/network';
 
 const s = site();
@@ -37,12 +37,12 @@ if (cat?.faq_json) {
 }
 if (cat && !faq.length && !casino) {
   faq = [
-    { q: `Gdzie znajdę kody rabatowe w kategorii ${cat.name}?`, a: `Na tej stronie zbieramy aktualne kupony i promocje sklepów z kategorii ${cat.name}. Kod wyświetlisz przyciskiem „Pokaż kod”.` },
-    { q: `Ile kuponów w kategorii ${cat.name} jest teraz ważnych?`, a: total > 0 ? `Obecnie mamy ${total} ${plural(total, 'ważną ofertę', 'ważne oferty', 'ważnych ofert')} z ${stores.filter((x) => x.active > 0).length} ${plural(stores.filter((x) => x.active > 0).length, 'sklepu', 'sklepów', 'sklepów')}.` : 'W tej chwili nie ma tu żadnej ważnej oferty. Oferty śledzimy na bieżąco.' },
+    { q: `Gdzie znajdę kody rabatowe w kategorii ${cat.name}?`, a: `Na tej stronie zbieramy aktualne kody rabatowe i promocje sklepów z kategorii ${cat.name}. Kod wyświetlisz przyciskiem „Pokaż kod”.` },
+    { q: `Ile ofert w kategorii ${cat.name} jest teraz ważnych?`, a: total > 0 ? `Obecnie mamy ${total} ${plural(total, 'ważną ofertę', 'ważne oferty', 'ważnych ofert')} z ${stores.filter((x) => x.active > 0).length} ${plural(stores.filter((x) => x.active > 0).length, 'sklepu', 'sklepów', 'sklepów')}.` : 'W tej chwili nie ma tu żadnej ważnej oferty. Oferty śledzimy na bieżąco.' },
   ];
 }
 const noindex = (page ?? 1) > 1 || total === 0; // an empty category is a thin page: keep it out of the index until it has an offer
-const itemList = offers.length ? { '@context': 'https://schema.org', '@type': 'ItemList', name: cat ? t.categories.h1cat(cat.name) : '', numberOfItems: offers.length, itemListElement: offers.map((o, i) => ({ '@type': 'ListItem', position: i + 1, name: cleanTitle(o.title) })) } : null;
+const itemList = offers.length ? { '@context': 'https://schema.org', '@type': 'ItemList', name: cat ? t.categories.h1cat(cat.name) : '', numberOfItems: offers.length, itemListElement: offers.map((o, i) => ({ '@type': 'ListItem', position: i + 1, name: polishTitle(o) })) } : null;
 ---
 {bad || !cat ? <NotFound /> : (
 <Base title={`${cat.seo_title || t.categories.seoTitle(cat.name, monthYear(s.now))}${(page ?? 1) > 1 ? ` – strona ${page}` : ''}`} description={cat.seo_description || `${total > 0 ? t.categories.seoDesc(cat.name, total) : `Kategoria ${cat.name}: kody rabatowe i promocje sklepów internetowych na bieżąco uzupełniamy. Zobacz pozostałe kategorie i sklepy.`}${stores.length ? ` Sklepy: ${stores.slice(0, 3).map((x) => x.name).join(', ')}.` : ''}`} noindex={noindex || casino} canonical={noindex ? withParams(`/kategoria/${cat.slug}/`, { strona: page }) : `/kategoria/${cat.slug}/`} pageType="category" merchant={cat.slug} current="/kategorie/" jsonLd={itemList ? [itemList] : []}>
@@ -75,9 +75,9 @@ const itemList = offers.length ? { '@context': 'https://schema.org', '@type': 'I
     {cat.description_html ? <div class="km-store-content km-cat-content" set:html={cat.description_html} /> : (!casino && stores.length > 0 && (
       <div class="km-store-content km-cat-content">
         <h2>Jak kupować taniej w kategorii {cat.name}</h2>
-        <p>W kategorii {cat.name} śledzimy {stores.length} {plural(stores.length, 'sklep', 'sklepy', 'sklepów')}{total > 0 ? ` i mamy teraz ${total} ${plural(total, 'ważną ofertę', 'ważne oferty', 'ważnych ofert')}` : ''}. Oferty przejmujemy od sklepów i sieci afiliacyjnych; ważność i warunki podajemy tak, jak opublikował je sklep, dlatego przed zakupem sprawdź je w koszyku.</p>
-        <p>Najczęściej warto porównać sklepy {stores.slice(0, 4).map((x) => x.name).join(', ')}. Przy każdym znajdziesz osobną stronę z aktualnymi kuponami, warunkami dostawy i odpowiedziami na częste pytania.</p>
-        <p>Kod z listy skopiujesz przyciskiem „Pokaż kod” i wkleisz go w koszyku w polu na kod rabatowy. Jeśli oferta nie wymaga kodu, wystarczy otworzyć sklep przez link na tej stronie.</p>
+        <p>W kategorii {cat.name} śledzimy {stores.length} {plural(stores.length, 'sklep', 'sklepy', 'sklepów')}{total > 0 ? ` i mamy teraz ${total} ${plural(total, 'ważną ofertę', 'ważne oferty', 'ważnych ofert')}` : ''}. Oferty pobieramy od sklepów i sieci afiliacyjnych. Ważność i warunki podajemy tak, jak opublikował je sklep, dlatego przed zakupem sprawdź je w koszyku.</p>
+        <p>Najczęściej warto porównać sklepy {stores.slice(0, 4).map((x) => x.name).join(', ')}. Każdy ma osobną stronę z aktualnymi ofertami, informacjami o dostawie i odpowiedziami na częste pytania.</p>
+        <p>Kod skopiujesz przyciskiem „Pokaż kod”, a potem wkleisz go w koszyku, w polu na kod rabatowy. Jeśli oferta nie wymaga kodu, wystarczy przejść do sklepu przez link na tej stronie.</p>
       </div>
   ))}
     {SISTER_CATEGORY[cat.slug] && <div class="km-store-content km-cat-content km-sister" set:html={SISTER_CATEGORY[cat.slug]} />}

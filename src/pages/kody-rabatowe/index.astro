@@ -33,7 +33,7 @@ const faq = [
 ];
 ---
 {bad || notFoundPage ? <NotFound /> : (
-<Base title={`Kupony rabatowe i kody ${monthYear(s.now)} – ${total} ofert${(page ?? 1) > 1 ? ` – strona ${page}` : ''}${t.seo.suffix}`} description={`${total} aktualnych kuponów rabatowych, kodów rabatowych i promocji z polskich sklepów internetowych. Ważność i warunki według sklepu, zakończone oferty ukrywamy.`} noindex={noindex} canonical={noindex ? withParams('/kody-rabatowe/', { typ, strona: page }) : '/kody-rabatowe/'} pageType="coupons">
+<Base title={`Kody rabatowe i promocje ${monthYear(s.now)} – ${total} ofert${(page ?? 1) > 1 ? ` – strona ${page}` : ''}${t.seo.suffix}`} description={`${total} aktualnych kodów rabatowych i promocji polskich sklepów internetowych. Ważność i warunki podajemy tak, jak ustalił je sklep, a zakończone oferty ukrywamy.`} noindex={noindex} canonical={noindex ? withParams('/kody-rabatowe/', { typ, strona: page }) : '/kody-rabatowe/'} pageType="coupons">
   <main><div class="km-container">
     <Breadcrumbs site={s.siteUrl} items={[[t.coupons.title, '']]} />
     <h1 class="km-page-title">Kupony rabatowe i kody rabatowe</h1>
@@ -67,8 +67,8 @@ const faq = [
     </div>
     <section class="km-section">
       <div class="km-seo-block">
-        <h2>Kody promocyjne i kupony rabatowe do zakupów online</h2>
-        <p>Na tej stronie znajdziesz przegląd aktualnych kodów promocyjnych, kuponów rabatowych i ofert promocyjnych polskich sklepów internetowych. Kod promocyjny zwykle wystarczy skopiować, przejść do sklepu i wkleić go w koszyku w polu „Kod rabatowy”, „Kod promocyjny”, „Kupon” lub „Voucher”.</p>
+        <h2>Jak korzystać z kodów rabatowych i promocji</h2>
+        <p>Tu znajdziesz aktualne kody rabatowe i promocje polskich sklepów internetowych. Zwykle wystarczy skopiować kod, przejść do sklepu i wkleić go w koszyku, w polu opisanym jako „Kod rabatowy”, „Kod promocyjny”, „Kupon” albo „Voucher”.</p>
       </div>
     </section>
     <section class="km-section"><div class="km-section-header"><h2>{t.home.faq}</h2></div><Faq items={faq} /></section>

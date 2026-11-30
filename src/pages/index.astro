@@ -11,7 +11,7 @@ import { categoriesCached, letterOf, logoK, logoUrl, popularStores, site, storeI
 import { dedupeOffers, type OfferView } from '../lib/server/repo';
 import { dmy } from '../lib/core/dates';
 import { stripTld } from '../lib/core/text';
-import { cleanTitle, valueStub } from '../lib/core/offer-view';
+import { polishTitle, valueStub } from '../lib/core/offer-view';
 
 const s = site();
 const now = s.now;
@@ -86,7 +86,7 @@ const ld = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'Rabat
                 <a class="km-hero-ticket" href={`/sklep/${h.store_slug}/`}>
                   <span class="km-hero-ticket-store">
                     <img src={logoUrl(h.logo_key)!} width={h.logo_w ?? 120} height={h.logo_h ?? 40} alt={h.store_name} decoding="async" style={`--k:${logoK(h.logo_w, h.logo_h)}`} class="km-logo" />
-                    <span class="km-hero-ticket-title">{cleanTitle(h.title)}</span>
+                    <span class="km-hero-ticket-title">{polishTitle(h)}</span>
                   </span>
                   {h.ends_at && h.ends_at > now && h.ends_at - now <= 7 * 86400 && <span class="km-expire soon" data-expire-ts={h.ends_at}>{t.expiry.soon}</span>}
                   <span class={'km-coupon-value' + (v.kind === 'text' ? ' is-text' : '') + (v.kind === 'type' ? ' is-type' : '')}>{v.small && <small>{v.small}</small>}<strong>{v.big}</strong></span>
@@ -204,10 +204,10 @@ const ld = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'Rabat
 
     <section class="km-section"><div class="km-container">
       <div class="km-seo-block">
-        <h2>Kupony rabatowe</h2>
-        <p><strong>Rabatmat.pl</strong> zbiera aktualne kody rabatowe, kupony i promocje z polskich sklepów internetowych w jednym miejscu, abyś mógł robić zakupy korzystniej.</p>
-        <p>Kupony działają prosto – wybierz kupon dla sklepu, kliknij „Pokaż kod” i przy finalizacji zamówienia wpisz kod w odpowiednie pole. Rabat zostanie odliczony od ceny zakupu.</p>
-        <p>Oferty przejmujemy z sieci afiliacyjnych i sklepów, pokazujemy tylko te, które według ich danych obowiązują w Polsce, a zakończone oferty ukrywamy. Przy każdej ofercie podajemy ważność i warunki według sklepu.</p>
+        <h2>Kody rabatowe i promocje w jednym miejscu</h2>
+        <p><strong>Rabatmat.pl</strong> zbiera aktualne kody rabatowe i promocje polskich sklepów internetowych, żeby zakupy online wychodziły taniej.</p>
+        <p>Korzystanie z kodu jest proste: wybierz ofertę, kliknij „Pokaż kod” i wklej kod w koszyku, w polu na kod rabatowy. Rabat zostanie odliczony od ceny zamówienia.</p>
+        <p>Oferty pobieramy z sieci afiliacyjnych i ze stron sklepów. Pokazujemy tylko te, które według ich danych obowiązują w Polsce, a zakończone od razu ukrywamy. Przy każdej ofercie podajemy ważność i warunki tak, jak ustalił je sklep.</p>
       </div>
     </div></section>
 

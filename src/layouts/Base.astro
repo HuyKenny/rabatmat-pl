@@ -1,4 +1,5 @@
 ---
+import { asset, OG_DEFAULT } from '../lib/core/assets';
 import '../styles/kuponmat.css';
 import '../styles/additions.css';
 import Header from '../components/Header.astro';
@@ -46,13 +47,19 @@ if (!hreflang.length && canonical) {
     hreflang = [];
   }
 }
+// country switcher (30. 11. 2026): the same page in the other countries when the hreflang cluster has it, else their home page
+const countryTargets = new Map(hreflang.filter((a) => a.lang !== 'pl-PL' && a.lang !== 'x-default').map((a) => [a.lang, a.href] as const));
+const countries = [
+  { lang: 'cs-CZ', label: 'Czechy', host: 'kuponmat.cz', home: 'https://kuponmat.cz/', code: 'cs' },
+  { lang: 'sk-SK', label: 'Słowacja', host: 'kuponmat.sk', home: 'https://kuponmat.sk/', code: 'sk' },
+].map((c) => ({ ...c, href: countryTargets.get(c.lang) ?? c.home }));
 const analytics = s.env.ANALYTICS_ENABLED === '1' && !!s.env.GA4_ID;
-const og = ogImage ? (ogImage.startsWith('http') ? ogImage : s.siteUrl + ogImage) : s.siteUrl + '/assets/og-default.png';
+const og = ogImage ? (ogImage.startsWith('http') ? ogImage : s.siteUrl + ogImage) : s.siteUrl + OG_DEFAULT;
 const twitterCard = ogImage ? 'summary' : 'summary_large_image';
 // SERP titles are cut at ~60 characters: drop the trailing " | month" / site suffix instead of letting Google cut mid-word
 const seoTitle = title.length > 62 && title.includes(' | ') ? title.slice(0, title.lastIndexOf(' | ')) : title;
 const organization = isHome
-  ? { '@context': 'https://schema.org', '@type': 'Organization', name: 'Rabatmat.pl', url: s.siteUrl + '/', logo: s.siteUrl + '/assets/icon-512.png', email: 'info@rabatmat.pl', contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: 'info@rabatmat.pl', availableLanguage: 'pl' }, founder: { '@type': 'Person', '@id': 'https://huy.cz/#kenny', name: 'Ha Duy Huy', alternateName: 'Kenny', url: 'https://huy.cz/', jobTitle: 'Konsultant SEO' } }
+  ? { '@context': 'https://schema.org', '@type': 'Organization', name: 'Rabatmat.pl', url: s.siteUrl + '/', logo: s.siteUrl + '/assets/icon-512.png', email: 'info@rabatmat.pl', sameAs: ['https://kuponmat.cz/', 'https://kuponmat.sk/'], contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: 'info@rabatmat.pl', availableLanguage: 'pl' }, founder: { '@type': 'Person', '@id': 'https://huy.cz/#kenny', name: 'Ha Duy Huy', alternateName: 'Kenny', url: 'https://huy.cz/', jobTitle: 'Konsultant SEO' } }
   : null;
 ---
 <!doctype html>
@@ -67,10 +74,10 @@ const organization = isHome
     {hreflang.map((a) => <link rel="alternate" hreflang={a.lang} href={a.href} />)}
     {hreflang.length > 0 && xDefault && <link rel="alternate" hreflang="x-default" href={xDefault} />}
     <link rel="preload" href="/fonts/bricolage-km.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="icon" href="/favicon.ico" sizes="32x32" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
-    <link rel="manifest" href="/assets/site.webmanifest" />
+    <link rel="icon" href={asset('/favicon.ico')} sizes="32x32" />
+    <link rel="icon" href={asset('/favicon.svg')} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={asset('/assets/apple-touch-icon.png')} />
+    <link rel="manifest" href={asset('/assets/site.webmanifest')} />
     <meta name="theme-color" content="#FFF8EE" />
     <script type="speculationrules" is:inline set:html={JSON.stringify({ prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: ['/go/*', '/admin/*', '/api/*', '/szukaj/*', '/*?*'] } }] }, eagerness: 'moderate' }] })}></script>
     <meta property="og:locale" content="pl_PL" />
@@ -97,7 +104,7 @@ const organization = isHome
     {env === 'local' && <div class="km-env-banner">ŚRODOWISKO LOKALNE — dane testowe</div>}
     <Header isHome={isHome} current={current} />
     <slot />
-    <Footer stores={footer.stores} categories={footer.categories} chains={footer.chains} cookieSettings={analytics} />
+    <Footer stores={footer.stores} categories={footer.categories} chains={footer.chains} countries={countries} countriesTitle="Inne kraje" cookieSettings={analytics} />
     <CodeModal />
     {analytics && <Consent />}
     <script>
