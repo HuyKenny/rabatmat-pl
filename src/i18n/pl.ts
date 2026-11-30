@@ -351,6 +351,7 @@ export const t = {
       { href: '/gazetki/', label: 'Gazetki promocyjne' },
       { href: '/black-friday/', label: 'Black Friday' },
       { href: '/blog/', label: 'Magazyn' },
+      { href: '/jak-dzialamy/', label: 'Jak działamy' },
       { href: '/kontakt/', label: 'Kontakt' },
     ],
     legal: [
