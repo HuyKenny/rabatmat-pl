@@ -162,7 +162,7 @@ async function main() {
       report.missing.push(b.root_domain);
       continue;
     }
-    const v = valid(bytes)!;
+    const v = valid(bytes, false)!;
     report.bySource[source]++;
     const sha = createHash('sha256').update(bytes).digest('hex');
     const key = `logos/${sha.slice(0, 12)}-${b.root_domain}.${v.kind}`;
