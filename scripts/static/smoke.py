@@ -6,6 +6,7 @@
 Checks home, robots, sitemaps, search index, a store page, a code-modal JSON, /go/ exits (real 302 to a non-site host),
 the 404 page and an old ?strona= URL. Exits 1 on any failure.
 """
+import time
 import json
 import random
 import re
@@ -41,6 +42,11 @@ waf = []
 
 def check(path, want, test=None, label=""):
     st, h, body = get(path)
+    for _ in range(4):  # a fresh deploy takes a few seconds to reach every edge; retry before calling it a failure
+        if st == want:
+            break
+        time.sleep(8)
+        st, h, body = get(path)
     if st == 403 and (h.get("cf-mitigated") or "").lower() == "challenge":
         # the zone WAF challenges datacenter IPs (GitHub runners); the deploy itself succeeded -> not a site failure
         print(f"WAF {st} {path} (challenge from this IP, not checked)")
