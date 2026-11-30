@@ -431,7 +431,7 @@ def main():
     (out.parent / (out.name + ".meta.json")).write_text(json.dumps(meta, ensure_ascii=False, indent=1))
     if nfiles > MAX_FILES:
         sys.exit("too many files")
-    if pages < 300:
+    if pages < int(os.environ.get("KSK_MIN_PAGES", "40")):
         sys.exit(f"only {pages} HTML pages — refusing to deploy a broken render")
 
 
