@@ -40,6 +40,7 @@ const NEW: Array<[number, string, string, string, string]> = [
   [1760, 'SkyShowtime', 'skyshowtime', 'https://www.skyshowtime.com/pl', 'ksiazki-filmy-i-gry'],
   [1619, 'Autoczescionline24', 'autoczescionline24', 'https://www.autoczescionline24.pl/', 'motoryzacja'],
   [1199, 'Lacoste', 'lacoste', 'https://www.lacoste.pl/', 'moda-damska-i-meska'],
+  [1196, 'Banggood', 'banggood', 'https://www.banggood.com/pl/', 'elektronika-i-agd'],
 ];
 
 const db = openTarget(target);

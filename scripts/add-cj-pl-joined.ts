@@ -56,6 +56,10 @@ const LIST: Array<[string, string, string, string | null, string | null]> = [
   ['7195567', 'lastminute.com', 'https://pl.lastminute.com/', T, 'lastminute-com-int'],
   ['5096493', 'Booking.com', 'https://www.booking.com/index.pl.html', T, null],
   ['8046993', 'Lubiwood', 'https://lubiwood.com/pl/', K, 'lubiwood-world'],
+  // joined 1. 12. 2026 (new vs. the 30. 11. audit); Petkarma CJ 5166171 is skipped — the store already runs on its approved AffiliatePort campaign
+  ['4902089', 'Bonami', 'https://www.bonami.pl/', D, 'bonami'],
+  ['4496922', 'Footshop', 'https://www.footshop.pl/pl/', O, 'footshop'],
+  ['5018714', 'Mixit', 'https://www.mixit.pl/', U, 'mixit'],
 ];
 const host = (u: string) => new URL(u).host.replace(/^www[0-9]?\./, '');
 

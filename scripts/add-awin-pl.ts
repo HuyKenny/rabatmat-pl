@@ -24,7 +24,8 @@ const WANT: Record<number, [string, string, string | null]> = {
   21652: ['Converse', 'obuwie', null],
   28731: ['Faretti', 'obuwie', null],
   122380: ['Omara', 'dodatki-zegarki-i-bizuteria', null],
-  132180: ['Tupolek', 'zdrowie-i-uroda', null],
+  82555: ['Tanie-Opony', 'motoryzacja', null],
+  // 132180 Tupolek (health service) is deliberately kept unpublished — do not re-add
 };
 interface Prog { id: number; name: string; displayUrl: string; clickThroughUrl: string; primaryRegion: { countryCode: string }; logoUrl?: string }
 interface Promo { promotionId: number; type: string; advertiser: { id: number }; title: string; description?: string; terms?: string; startDate?: string; endDate?: string; url?: string; urlTracking?: string; voucher?: { code?: string } | null }
