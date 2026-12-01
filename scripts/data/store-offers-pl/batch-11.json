@@ -1,0 +1,40 @@
+{
+ "offers": [
+  {
+   "slug": "pan-materac",
+   "type": "deal",
+   "code": null,
+   "title": "Darmowa dostawa na terenie całego kraju",
+   "description": "Sklep deklaruje bezpłatną dostawę zamówień na terenie całego kraju. W koszyku wysyłka jest oznaczona jako darmowa.",
+   "percent": null,
+   "ends": null,
+   "evidence_url": "https://www.panmaterac.pl/",
+   "evidence_quote": "Dostawa na terenie całego kraju Gratis!"
+  },
+  {
+   "slug": "suntago",
+   "type": "deal",
+   "code": null,
+   "title": "Bilety online taniej o 30 zł na osobę",
+   "description": "Zakup biletu online jest tańszy o 30 zł na osobę. Warunek: zakup co najmniej 14 dni przed wizytą.",
+   "percent": null,
+   "ends": null,
+   "evidence_url": "https://suntago.com/pl/",
+   "evidence_quote": "Online taniej - 30zł/os. Co najmniej 14 dni przed wizytą!"
+  }
+ ],
+ "unverified": [
+  "adidas: lead 299 zł free delivery only on resellers; adidas.pl blocks fetch/search",
+  "ampul: no threshold on shop page (fetched homepage only)",
+  "ccc: lead 99 zł free delivery only from third-party; homepage shows only -40% bags campaign without end date",
+  "diesel: not checked (no fetchable source)",
+  "eneba: not checked",
+  "geekbuying: not checked",
+  "inpost: homepage shows no discount/benefit with numbers verifiable as customer offer",
+  "libristo: 403, search returned nothing from shop",
+  "mixit: promos (WOJOWNIK 10 %, Black Friday) ended 30.11; no threshold found",
+  "sephora: 403; only expired 2025 lead",
+  "vobis: 405, nothing found",
+  "x-kom: 403; no threshold found"
+ ]
+}

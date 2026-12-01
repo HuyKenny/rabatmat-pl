@@ -1,0 +1,78 @@
+{
+ "offers": [
+  {
+   "slug": "decathlon",
+   "type": "deal",
+   "code": null,
+   "title": "Darmowa dostawa przy zamówieniach z aplikacji",
+   "description": "Zamówienia składane przez aplikację Decathlon są dostarczane bez opłat. Wyłączone są m.in. rowery, produkty niestandardowe i przesyłki gabarytowe.",
+   "percent": null,
+   "ends": null,
+   "evidence_url": "https://www.decathlon.pl/dostarczamy.html",
+   "evidence_quote": "Zamówienia składane przez aplikację Decathlon doręczamy całkowicie za darmo!"
+  },
+  {
+   "slug": "avans",
+   "type": "deal",
+   "code": null,
+   "title": "Darmowa dostawa od 99 zł",
+   "description": "Koszt dostawy zamówień o wartości powyżej 99 zł wynosi 0 zł. Nie dotyczy dodatkowych opłat wynikających z wybranej formy płatności.",
+   "percent": null,
+   "ends": null,
+   "evidence_url": "https://www.avans.pl/darmowa-dostawa-w-avans",
+   "evidence_quote": "Koszt dostawy zamówień o wartości powyżej 99 zł wynosi 0 zł"
+  },
+  {
+   "slug": "electro-pl",
+   "type": "deal",
+   "code": null,
+   "title": "Darmowa dostawa od 99 zł",
+   "description": "Koszt dostawy zamówień o wartości powyżej 99 zł wynosi 0 zł. Nie dotyczy dodatkowych opłat wynikających z wybranej formy płatności.",
+   "percent": null,
+   "ends": null,
+   "evidence_url": "https://www.electro.pl/s,dostawa",
+   "evidence_quote": "Koszt dostawy zamówień o wartości powyżej 99 zł wynosi 0 zł"
+  },
+  {
+   "slug": "media-expert",
+   "type": "deal",
+   "code": null,
+   "title": "Darmowa dostawa od 99 zł",
+   "description": "Sklep oferuje darmową dostawę zamówień od 99 zł. Z programem Media Expert Plus próg obniża się do 40 zł.",
+   "percent": null,
+   "ends": null,
+   "evidence_url": "https://www.mediaexpert.pl/lp,konto-plus",
+   "evidence_quote": "obniżonego progu darmowej dostawy z 99 zł do 40 zł"
+  },
+  {
+   "slug": "sfd",
+   "type": "code",
+   "code": "DOSTAWA99",
+   "title": "Darmowa dostawa od 99 zł z kodem DOSTAWA99",
+   "description": "Darmowa dostawa od kwoty 99 zł po wpisaniu kodu DOSTAWA99, dla każdego przewoźnika. Obowiązuje tylko w Polsce.",
+   "percent": null,
+   "ends": "2026-12-31",
+   "evidence_url": "https://sklep.sfd.pl/Dostawa.aspx",
+   "evidence_quote": "Darmowa dostawa od kwoty 99 zł - na kod: DOSTAWA99 obowiązuje dla: każdego przewoźnika w Sklepie SFD."
+  },
+  {
+   "slug": "amazon",
+   "type": "deal",
+   "code": null,
+   "title": "Darmowa dostawa od 65 zł",
+   "description": "Dostawa standardowa jest bezpłatna dla zamówień powyżej 65 zł realizowanych przez Amazon. Karty podarunkowe i e-booki Kindle nie wliczają się do kwoty.",
+   "percent": null,
+   "ends": null,
+   "evidence_url": "https://www.amazon.pl/gp/help/customer/display.html?nodeId=GNWCU626A4NXEEGJ",
+   "evidence_quote": "Dostawa standardowa jest bezpłatna dla zamówień o wartości powyżej 65 zł realizowanych przez Amazon."
+  }
+ ],
+ "unverified": [
+  "helios: search domain blocked, shop fetch 403; no lead found",
+  "lenovo: no Polish delivery terms found; only generic free-delivery mention on workstation page",
+  "g2a: lead 11 % newsletter code, 3 days, keys under 50 EUR (g2a.com/pl page via search summary) - no verbatim quote fetched",
+  "sportisimo: lead free delivery over 350 zł only from 2018-2020 newsletters, possibly outdated",
+  "vangraaf: lead 20 zł newsletter coupon, min order 100 zł, 4 weeks (vangraaf.com/pl help page via search summary) - fetch failed, no verbatim quote",
+  "lastminute-com-int: no promo or code found"
+ ]
+}

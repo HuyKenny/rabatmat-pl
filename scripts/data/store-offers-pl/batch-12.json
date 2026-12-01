@@ -1,0 +1,47 @@
+{
+ "offers": [
+  {
+   "slug": "eobuwie",
+   "type": "deal",
+   "code": null,
+   "title": "Darmowa dostawa od 199 zł",
+   "description": "Darmowa dostawa przy zamówieniach od 199 zł, a dla członków MODIVOclub już od 99 zł.",
+   "percent": null,
+   "ends": "2027-01-25",
+   "evidence_url": "https://eobuwie.com.pl/b/koszty-dostawy",
+   "evidence_quote": "Darmowa dostawa w MODIVOclub GOLD, już od 99 zł w MODIVOclub, a pozostali Klienci od 199 zł"
+  },
+  {
+   "slug": "ceneo",
+   "type": "code",
+   "code": "free",
+   "title": "Kupon na darmową wysyłkę od 40 zł",
+   "description": "Kupon o kodzie free dotyczy transakcji za min. 40 zł i jest ważny do 31.12.2026.",
+   "percent": null,
+   "ends": "2026-12-31",
+   "evidence_url": "https://www.ceneo.pl/wydarzenia/cfree",
+   "evidence_quote": "Użyj kodu kuponu: free. Kupon dotyczy transakcji za min. 40 zł. data ważności: 31-12-2026"
+  },
+  {
+   "slug": "wittchen",
+   "type": "deal",
+   "code": null,
+   "title": "Darmowa dostawa od 250 zł",
+   "description": "Sklep oferuje darmową dostawę przy zamówieniach od 250 zł.",
+   "percent": null,
+   "ends": null,
+   "evidence_url": "https://www.wittchen.com/galanteria",
+   "evidence_quote": "Darmowa dostawa od 250 zł"
+  }
+ ],
+ "unverified": [
+  "douglas: lead darmowa dostawa od 199 zł (douglas.pl help pages) - pages 403 on fetch, snippet only paraphrased, no verbatim quote",
+  "lidl: lead darmowa dostawa powyżej 199 zł (obsluga-klienta.lidl.pl) - fetch returned no content, no verbatim quote",
+  "temu: lead darmowa dostawa od 40 zł pierwsze / 60 zł kolejne zamówienie (temu.com/pl/shipping-info) - fetch empty, only English paraphrase",
+  "neonet: no general free-delivery threshold found; only expired campaigns",
+  "shein: no Polish threshold on own pages; only per-product inconsistent figures",
+  "joom: no threshold found",
+  "glovo: no verifiable code/first-order amount found",
+  "agoda: no verifiable PL welcome discount found"
+ ]
+}

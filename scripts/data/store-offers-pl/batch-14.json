@@ -1,0 +1,60 @@
+{
+ "offers": [
+  {
+   "slug": "allegro",
+   "type": "deal",
+   "code": null,
+   "title": "Darmowa dostawa z Allegro Smart od 49,90 zł",
+   "description": "Przy zakupach od 49,90 zł od jednego sprzedającego dostawa w ramach Allegro Smart jest bezpłatna.",
+   "percent": null,
+   "ends": null,
+   "evidence_url": "https://allegro.pl/pomoc/aktualnosci/zmienilismy-regulamin-allegro-smart-0AVLRGL6PcZ",
+   "evidence_quote": "Przy zakupach od 49,90 zł od jednego sprzedającego"
+  },
+  {
+   "slug": "ezebra",
+   "type": "deal",
+   "code": null,
+   "title": "Darmowa dostawa od 159 zł",
+   "description": "Sklep podaje, że darmowa dostawa obowiązuje od 159 zł. Dla części form wysyłki, np. InPost, próg jest wyższy.",
+   "percent": null,
+   "ends": null,
+   "evidence_url": "https://www.ezebra.pl/pl/info/black-friday-79.html",
+   "evidence_quote": "W eZebra darmowa dostawa obowiązuje od 159 zł"
+  },
+  {
+   "slug": "reserved",
+   "type": "deal",
+   "code": null,
+   "title": "Darmowa dostawa powyżej 200 PLN",
+   "description": "Darmowa dostawa przy zakupie nieprzecenionych produktów i płatności online powyżej 200 PLN.",
+   "percent": null,
+   "ends": null,
+   "evidence_url": "https://www.reserved.com/pl/pl/help-shipping",
+   "evidence_quote": "Darmowa dostawa przy zakupie nieprzecenionych produktów i płatności online powyżej 200 PLN."
+  },
+  {
+   "slug": "ochnik",
+   "type": "deal",
+   "code": null,
+   "title": "Darmowa wysyłka do punktów GLS i Orlen od 250 zł",
+   "description": "Darmowa wysyłka na wybrane automaty i punkty GLS oraz ORLEN Paczkę od 250 zł; przy niższej wartości koszt to 14 zł.",
+   "percent": null,
+   "ends": null,
+   "evidence_url": "https://ochnik.com/help/67",
+   "evidence_quote": "Darmowa wysyłka na wybrane automaty i punkty GLS oraz na ORLEN Paczkę obowiązuje od 250 zł. W przypadku zamówień o niższej wartości naliczymy koszt wysyłki w wysokości 14 zł."
+  }
+ ],
+ "unverified": [
+  "autoczescionline24: thresholds differ per page (340/350/360 zł); used delivery page 360",
+  "flaconi: free delivery from 99 zł (homepage) vs 129 zł (impresum/search) - conflicting, no verbatim snippet",
+  "hebe: InPost Paczkomat free from 40 zł on homepage banner, delivery page 403, promo dates may have passed",
+  "smyk: only free delivery to stores, no threshold or newsletter % in snippets",
+  "ekster: only USD thresholds ($50), no PL-specific terms",
+  "lucky2go: flight service, nothing found",
+  "uber-eats: Uber One 0 zł delivery with min 50 zł restaurants / 70 zł stores found on ubereats.com/pl/eats-pass but no verbatim snippet",
+  "kinguin: not researched (no lead found in time)",
+  "ezebra: code EZEBRA149 (free shipping from 149 zł) on ezebra.pl/pl/cms/kody-rabatowe-ezebra-39.html, no end date/campaign confirmed",
+  "ochnik: Klub Klienta 30 zł rabat page exists (ochnik.com/centrum-pomocy/kupon-rabatowy-30-zl), terms not verified"
+ ]
+}
