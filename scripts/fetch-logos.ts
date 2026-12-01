@@ -88,7 +88,7 @@ async function putRemote(key: string, bytes: Uint8Array, contentType: string): P
   const acc = process.env.CLOUDFLARE_ACCOUNT_ID!;
   const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${acc}/r2/buckets/${BUCKET}/objects/${key}`, {
     method: 'PUT',
-    headers: { 'X-Auth-Email': process.env.CLOUDFLARE_EMAIL!, 'X-Auth-Key': process.env.CLOUDFLARE_API_KEY!, 'content-type': contentType, 'cache-control': 'public, max-age=31536000, immutable' },
+    headers: { ...(process.env.CLOUDFLARE_R2_TOKEN ? { authorization: `Bearer ${process.env.CLOUDFLARE_R2_TOKEN}` } : { 'X-Auth-Email': process.env.CLOUDFLARE_EMAIL!, 'X-Auth-Key': process.env.CLOUDFLARE_API_KEY! }), 'content-type': contentType, 'cache-control': 'public, max-age=31536000, immutable' },
     body: bytes as unknown as BodyInit,
   });
   if (!res.ok) throw new Error(`R2 PUT ${key}: HTTP ${res.status} ${(await res.text()).slice(0, 120)}`);
