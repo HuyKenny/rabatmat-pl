@@ -1,0 +1,50 @@
+{
+ "offers": [
+  {
+   "slug": "zalando",
+   "type": "deal",
+   "code": null,
+   "title": "Darmowa dostawa od 99 zł",
+   "description": "Standardowa dostawa w Zalando jest bezpłatna przy zamówieniach od 99 zł. Zwrot też jest darmowy.",
+   "percent": null,
+   "ends": null,
+   "evidence_url": "https://www.zalando.pl/",
+   "evidence_quote": "Standardowa dostawa za darmo od 99 zł i darmowy zwrot"
+  },
+  {
+   "slug": "sportroom",
+   "type": "deal",
+   "code": null,
+   "title": "Zniżka 20 zł za zapis do newslettera",
+   "description": "Po dołączeniu do newslettera Sportroom oferuje zniżkę 20 zł na pierwsze zakupy. Warunki podane są w formularzu zapisu na stronie sklepu.",
+   "percent": null,
+   "ends": null,
+   "evidence_url": "https://sportroom.pl/",
+   "evidence_quote": "Dołącz do naszego newslettera i otrzymaj zniżkę -20 zł na pierwsze zakupy!"
+  },
+  {
+   "slug": "bruderland",
+   "type": "deal",
+   "code": null,
+   "title": "Darmowa dostawa od 600 zł",
+   "description": "Bruderland oferuje bezpłatną dostawę przy zamówieniach od 600 zł. Do każdego zamówienia sklep dodaje także prezent.",
+   "percent": null,
+   "ends": null,
+   "evidence_url": "https://www.bruderland.pl/",
+   "evidence_quote": "bezpłatna dostawa od 600,00 zł"
+  }
+ ],
+ "unverified": [
+  "ampul: brak progu ani rabatu na stronie głównej, podstrona dostawy 404",
+  "diesel: 403",
+  "eobuwie: tylko darmowa dostawa dla klubowiczów GOLD, bez progu",
+  "glovo: 403",
+  "joom: tylko wyprzedaż Cyber Monday z kodami, bez daty końca, pominięto",
+  "libristo: 403",
+  "mixit: kod WOJOWNIK i Black Friday wygasły 30.11",
+  "oponeo: blokada Radware, baner bez progu dostawy",
+  "sephora: 403",
+  "uber-eats: brak informacji o promocjach",
+  "x-kom: 403"
+ ]
+}

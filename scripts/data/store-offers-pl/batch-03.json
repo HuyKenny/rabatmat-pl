@@ -1,0 +1,61 @@
+{
+ "offers": [
+  {
+   "slug": "super-pharm",
+   "type": "deal",
+   "code": null,
+   "title": "Darmowa dostawa kurierem od 199 zł",
+   "description": "Przy zamówieniu od 199 zł dostawa kurierem jest bezpłatna. Informacja pochodzi z koszyka w sklepie Super-Pharm.",
+   "percent": null,
+   "ends": null,
+   "evidence_url": "https://www.superpharm.pl/",
+   "evidence_quote": "Darmowa dostawa kurierem od: 199 PLN"
+  },
+  {
+   "slug": "skyshowtime",
+   "type": "deal",
+   "code": null,
+   "title": "Plan na 12 miesięcy: oszczędność 25 %",
+   "description": "Plan na 12 miesięcy kosztuje 25,99 zł miesięcznie. Minimalny okres subskrypcji to 12 miesięcy.",
+   "percent": 25,
+   "ends": null,
+   "evidence_url": "https://www.skyshowtime.com/pl",
+   "evidence_quote": "Plan na 12 miesięcy Minimalny okres subskrypcji: 12 miesięcy Oszczędź 25% 25,99 zł /miesiąc"
+  },
+  {
+   "slug": "skyshowtime",
+   "type": "deal",
+   "code": null,
+   "title": "Plan na 6 miesięcy: oszczędność 20 %",
+   "description": "Plan na 6 miesięcy kosztuje 27,99 zł miesięcznie. Minimalny okres subskrypcji to 6 miesięcy.",
+   "percent": 20,
+   "ends": null,
+   "evidence_url": "https://www.skyshowtime.com/pl",
+   "evidence_quote": "Plan na 6 miesięcy Minimalny okres subskrypcji: 6 miesięcy Oszczędź 20% 27,99 zł /miesiąc"
+  },
+  {
+   "slug": "kuchnia-vikinga",
+   "type": "deal",
+   "code": null,
+   "title": "Zniżka za więcej dni zamówienia, bez kodu",
+   "description": "Kod rabatowy nie jest potrzebny. Zniżka nalicza się w zamówieniu po zaznaczeniu dni w kalendarzu i rośnie wraz z liczbą dni.",
+   "percent": null,
+   "ends": null,
+   "evidence_url": "https://www.kuchniavikinga.pl/",
+   "evidence_quote": "Kod rabatowy nie jest potrzebny. Przejdź do zamówienia, zaznacz dni w kalendarzu, a zniżka naliczy się sama."
+  }
+ ],
+ "unverified": [
+  "airpaz: 403, brak dostępu",
+  "autoczescionline24: 403",
+  "cocolita: 403",
+  "ekster: strona angielska (Cyber Monday), brak polskiej oferty",
+  "flaconi: 403",
+  "helios: nie udało się pobrać",
+  "lucky2go: 403",
+  "notino: 403",
+  "pyszne-pl: strona rabatu powitalnego bez odczytywalnej treści",
+  "vobis: 405",
+  "ezebra: próg darmowej dostawy niepotwierdzony tekstem"
+ ]
+}

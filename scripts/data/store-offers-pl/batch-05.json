@@ -1,0 +1,40 @@
+{
+ "offers": [
+  {
+   "slug": "booking-com",
+   "type": "deal",
+   "code": null,
+   "title": "Genius: 10 % zniżki na pobyty po założeniu konta",
+   "description": "Program Genius daje 10 % zniżki na pobyty w wybranych obiektach.",
+   "percent": 10,
+   "ends": null,
+   "evidence_url": "https://www.booking.com/genius.pl.html",
+   "evidence_quote": "10% zniżki na pobyty"
+  },
+  {
+   "slug": "oneplus",
+   "type": "deal",
+   "code": null,
+   "title": "Nagroda powitalna do 159 zł po założeniu konta OnePlus",
+   "description": "Po dołączeniu do społeczności OPPO za pomocą konta OnePlus można otrzymać nagrodę powitalną o wartości do 159 zł. Szczegóły nagrody podano na stronie sklepu.",
+   "percent": null,
+   "ends": null,
+   "evidence_url": "https://www.oneplus.com/pl",
+   "evidence_quote": "ekskluzywną nagrodę powitalną o wartości do 159 zł"
+  }
+ ],
+ "unverified": [
+  "amazon: amazon.pl 403/503 for fetch",
+  "decathlon: 403, help page 404",
+  "eneba: no numbers on pages reachable",
+  "geekbuying: promo page redirects to 404",
+  "inpost: only parcel prices, no benefit",
+  "lenovo: 403",
+  "media-expert: 403/bot challenge",
+  "sfd: no threshold found, help page 404",
+  "sportisimo: 403",
+  "the-streets: 403",
+  "worldee: page served in Czech, no discount stated",
+  "lastminute-com-int: 403"
+ ]
+}

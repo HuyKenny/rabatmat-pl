@@ -1,0 +1,71 @@
+{
+ "offers": [
+  {
+   "slug": "maczfit",
+   "type": "code",
+   "code": "M35",
+   "title": "Kod rabatowy M35 – rabat 35 %",
+   "description": "Kod M35 daje rabat 35 % i jest ważny do 7 grudnia 2026. Szczegóły i warunki określa sklep.",
+   "percent": 35,
+   "ends": "2026-12-07",
+   "evidence_url": "https://www.maczfit.pl/",
+   "evidence_quote": "Kod M35 ważny do 07.12.2026 r."
+  },
+  {
+   "slug": "lepsi",
+   "type": "deal",
+   "code": null,
+   "title": "Rabat 30 % na trzy miesiące w goNET.TV",
+   "description": "Nowi użytkownicy otrzymują 30 % zniżki na trzy miesiące oglądania dowolnego pakietu goNET.TV. Warunki promocji określa serwis.",
+   "percent": 30,
+   "ends": null,
+   "evidence_url": "https://www.gonet.tv/pl/",
+   "evidence_quote": "Tylko teraz dodatkowo otrzymasz 30% zniżki na trzy miesiące oglądania dowolnego pakietu GONET.TV."
+  },
+  {
+   "slug": "lepsi",
+   "type": "deal",
+   "code": null,
+   "title": "Tydzień goNET.TV za 1 zł",
+   "description": "Nowy użytkownik może wypróbować goNET.TV przez 7 dni za 1 zł. Promocja obowiązuje tylko przy płatności kartą.",
+   "percent": null,
+   "ends": null,
+   "evidence_url": "https://www.gonet.tv/pl/",
+   "evidence_quote": "Promocja GONET.TV przez 7 dni za 1 zł obowiązuje tylko przy płatności kartą."
+  },
+  {
+   "slug": "lego",
+   "type": "deal",
+   "code": null,
+   "title": "Darmowa dostawa od 240 zł",
+   "description": "Zamówienia o wartości powyżej 240 zł są wysyłane z darmową dostawą. Szczegóły dostawy podaje strona sklepu.",
+   "percent": null,
+   "ends": null,
+   "evidence_url": "https://www.lego.com/pl-pl/service/help/shipping-delivery",
+   "evidence_quote": "BEZPŁATNA dostawa zamówień o wartości powyżej 240 zł!"
+  },
+  {
+   "slug": "ikea",
+   "type": "deal",
+   "code": null,
+   "title": "Dostawa kurierska za 7 zł dla IKEA Family",
+   "description": "Członkowie IKEA Family lub IKEA Business Network płacą 7 zł za dostawę kurierską przy zakupach za min. 139 zł.",
+   "percent": null,
+   "ends": null,
+   "evidence_url": "https://www.ikea.com/pl/pl/customer-service/services/delivery/",
+   "evidence_quote": "Cena 7,- dla Klubowiczów IKEA Family lub IKEA Business Network przy zakupach za min. 139,-."
+  }
+ ],
+ "unverified": [
+  "allegro: 403 on Smart page, no data",
+  "avans: 403",
+  "cyfrowe-pl: homepage without figures, delivery page 404",
+  "electro-pl: 403",
+  "g2a: timeout",
+  "ochnik: 404/no data",
+  "reserved: no benefits on fetched pages",
+  "smyk: no figures on homepage, delivery page 404",
+  "temu: empty page",
+  "wittchen: 403"
+ ]
+}

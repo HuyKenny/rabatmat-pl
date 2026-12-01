@@ -1,0 +1,58 @@
+{
+ "offers": [
+  {
+   "slug": "vidaxl",
+   "type": "deal",
+   "code": null,
+   "title": "Darmowa dostawa od 300 zł",
+   "description": "Zamówienia powyżej 300 zł są wysyłane z darmową dostawą. Program vidaXL+ daje większe rabaty przy większych zakupach.",
+   "percent": null,
+   "ends": null,
+   "evidence_url": "https://vidaxl.pl/",
+   "evidence_quote": "Ciesz się darmową dostawą przy wszystkich zamówieniach powyżej 300 zł."
+  },
+  {
+   "slug": "carvertical",
+   "type": "deal",
+   "code": null,
+   "title": "Pakiet raportów z oszczędnością do 40 %",
+   "description": "Przy zakupie pakietu raportów sklep wskazuje oszczędność nawet do 40 %. Cena może zawierać VAT.",
+   "percent": 40,
+   "ends": null,
+   "evidence_url": "https://www.carvertical.com/pl",
+   "evidence_quote": "Pakiet: Oszczędź nawet do 40%"
+  },
+  {
+   "slug": "noble-panacea",
+   "type": "deal",
+   "code": null,
+   "title": "Rabat 20 % na pierwsze zamówienie za zapis do newslettera",
+   "description": "Kod rabatowy 20 % na pierwsze zamówienie przychodzi e-mailem po zapisie do newslettera. Oferta Black Friday trwa do 3 grudnia.",
+   "percent": 20,
+   "ends": "2026-12-03",
+   "evidence_url": "https://noblepanacea.com/en-eu",
+   "evidence_quote": "20% off your first order when you join our newsletter, until 3 December."
+  },
+  {
+   "slug": "super-prezenty",
+   "type": "deal",
+   "code": null,
+   "title": "Klub Lojalnościowy: do 25 zł mniej",
+   "description": "Na stronie głównej sklep zachęca do dołączenia do Klubu Lojalnościowego i zapłaty 25 zł mniej. Warunki opisuje strona klubu.",
+   "percent": null,
+   "ends": null,
+   "evidence_url": "https://superprezenty.pl/",
+   "evidence_quote": "Dołącz do Klubu i zapłać 25 zł mniej!"
+  }
+ ],
+ "unverified": [
+  "agoda: homepage returned no content",
+  "apollostore: 403",
+  "ceneo: no benefits on page",
+  "fc-moto: only German-market info, no PL benefit",
+  "hebe: 403",
+  "lubiwood-world: no benefits found",
+  "pandora: 403",
+  "sinsay: only 'do -50 %' banner, no verifiable conditions"
+ ]
+}

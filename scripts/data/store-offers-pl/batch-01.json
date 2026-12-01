@@ -1,0 +1,61 @@
+{
+ "offers": [
+  {
+   "slug": "zooplus",
+   "type": "deal",
+   "code": null,
+   "title": "Darmowa dostawa od 99 zł",
+   "description": "Standardowa dostawa do domu w zooplus.pl jest bezpłatna przy zamówieniach od 99 zł.",
+   "percent": null,
+   "ends": null,
+   "evidence_url": "https://zooplus.pl/",
+   "evidence_quote": "Tylko w zooplus.pl od 99 zł standardowa dostawa do domu gratis!"
+  },
+  {
+   "slug": "zooplus",
+   "type": "deal",
+   "code": null,
+   "title": "Rabat 10 % na drugie zamówienie",
+   "description": "Nowi klienci zooplus mogą skorzystać z rabatu 10 % na drugie zamówienie. Obowiązują warunki podane przez sklep.",
+   "percent": 10,
+   "ends": null,
+   "evidence_url": "https://zooplus.pl/",
+   "evidence_quote": "10%* rabatu na drugie zamówienie (*dla nowych klientów)"
+  },
+  {
+   "slug": "erli",
+   "type": "deal",
+   "code": null,
+   "title": "Darmowa dostawa od 79 zł",
+   "description": "Erli informuje na stronie głównej o darmowej dostawie przy zamówieniach od 79 zł. Szczegóły na stronie sklepu.",
+   "percent": null,
+   "ends": null,
+   "evidence_url": "https://erli.pl/",
+   "evidence_quote": "Darmowa dostawa od 79 zł"
+  },
+  {
+   "slug": "pan-materac",
+   "type": "deal",
+   "code": null,
+   "title": "Darmowa dostawa na terenie całego kraju",
+   "description": "Pan Materac podaje, że dostawa na terenie całego kraju jest bezpłatna. Sklep zapewnia też 30 dni na zwrot towaru.",
+   "percent": null,
+   "ends": null,
+   "evidence_url": "https://www.panmaterac.pl/",
+   "evidence_quote": "Dostawa na terenie całego kraju Gratis!"
+  }
+ ],
+ "unverified": [
+  "adidas: 403 / only search snippets, thresholds conflict (110 vs 199 zł)",
+  "answear: 403, threshold only via search snippet (280 zł)",
+  "ccc: only undated -40% bags banner, no verifiable terms",
+  "douglas: 403, thresholds conflict (149 vs 199 zł)",
+  "h-m: 403, only stale snippets",
+  "kfc: coupons are fixed-price menus, no verifiable discount/validity",
+  "lidl: fetch error",
+  "neonet: 403",
+  "shein: no benefits visible",
+  "suntago: page in English, online ticket -30 PLN with no verifiable PL quote",
+  "vangraaf: no benefits found"
+ ]
+}
