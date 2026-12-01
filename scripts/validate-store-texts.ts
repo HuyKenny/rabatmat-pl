@@ -27,10 +27,12 @@ for (const t of texts) {
   const all = [t.intro, t.seo_title, t.seo_description, t.description_html, ...t.faq.flatMap((f) => [f.q, f.a])].join(' ');
   const w = words(t.description_html).length;
   if (words(t.intro).length < 30 || words(t.intro).length > 75) err(s, `intro ${words(t.intro).length} words (30–75)`);
-  if (w < 400 || w > 900) err(s, `description_html ${w} words (400–900)`);
+  if (w < 800 || w > 1400) err(s, `description_html ${w} words (800–1400)`);
+  if ((t.description_html.match(/<h2\b/gi) ?? []).length < 5) err(s, 'fewer than 5 h2 sections');
+  if ((t.description_html.match(/<a\b[^>]*href=["']\//gi) ?? []).length < 3) err(s, 'fewer than 3 internal links');
   if (t.seo_title.length < 25 || t.seo_title.length > 62) err(s, `seo_title ${t.seo_title.length} chars (25–62)`);
   if (t.seo_description.length < 100 || t.seo_description.length > 158) err(s, `seo_description ${t.seo_description.length} chars (100–158)`);
-  if (t.faq.length < 5 || t.faq.length > 7) err(s, `faq ${t.faq.length} items (5–7)`);
+  if (t.faq.length < 6 || t.faq.length > 8) err(s, `faq ${t.faq.length} items (6–8)`);
   if (CZ_LETTERS.test(all)) err(s, `Czech letters: ${all.match(CZ_LETTERS)![0]}`);
   const cw = CZ_WORDS.exec(plain(all));
   if (cw) err(s, `Czech word "${cw[0]}"`);
@@ -40,16 +42,17 @@ for (const t of texts) {
   if (/\b(kod|kupon)\s*[:=]?\s*[A-Z0-9]{5,}\b/.test(plain(all))) err(s, 'looks like a coupon code');
   if (/<h1/i.test(t.description_html)) err(s, 'h1 not allowed');
   // every figure must come from the shop's own pages
+  const LEGAL = /\b(14\s?dni|2\s?lata|24\s?miesi\w+)\b/gi; // statutory: withdrawal period, rękojmia
   const fp = join(ROOT, 'tmp/store-facts', `${s}.json`);
   if (!existsSync(fp)) {
     // no facts file (shop blocks bots / unreadable): general knowledge only — no zł / % / time figures at all
-    const m = /(\d+(?:[.,]\d+)?)\s?(zł|pln\b|%|dni|dzień|godzin\w*|miesi\w*|rok\w*|lat\w*)/i.exec(plain(all));
+    const m = /(\d+(?:[.,]\d+)?)\s?(zł|pln\b|%|dni|dzień|godzin\w*|miesi\w*|rok\w*|lat\w*)/i.exec(plain(all).replace(LEGAL, ' '));
     if (m) err(s, `no tmp/store-facts file, so no figures allowed (found "${m[0]}")`);
   } else {
     const src = readFileSync(fp, 'utf8').replace(/\s+/g, ' ');
     const norm = (x: string) => x.replace(/\s|&nbsp;/g, '').replace(/,/g, '.').toLowerCase();
     const srcN = norm(src);
-    for (const m of plain(all).matchAll(/(\d+(?:[.,]\d+)?)\s?(zł|pln\b|%|dni|dzień|godzin\w*|miesi\w*|rok\w*|lat\w*)/gi)) {
+    for (const m of plain(all).replace(LEGAL, ' ').matchAll(/(\d+(?:[.,]\d+)?)\s?(zł|pln\b|%|dni|dzień|godzin\w*|miesi\w*|rok\w*|lat\w*)/gi)) {
       const fig = norm(m[0]);
       const alt = fig.replace('pln', 'zł');
       if (!srcN.includes(fig) && !srcN.includes(alt) && !srcN.includes(norm(m[1]!) + (m[2]!.startsWith('d') ? 'd' : m[2]![0]!.toLowerCase()))) err(s, `figure "${m[0]}" not found in source`);
