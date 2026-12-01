@@ -25,6 +25,7 @@ const WANT: Record<number, [string, string, string | null]> = {
   28731: ['Faretti', 'obuwie', null],
   122380: ['Omara', 'dodatki-zegarki-i-bizuteria', null],
   82555: ['Tanie-Opony', 'motoryzacja', null],
+  98677: ['Neonail', 'zdrowie-i-uroda', null],
   // 132180 Tupolek (health service) is deliberately kept unpublished — do not re-add
 };
 interface Prog { id: number; name: string; displayUrl: string; clickThroughUrl: string; primaryRegion: { countryCode: string }; logoUrl?: string }
