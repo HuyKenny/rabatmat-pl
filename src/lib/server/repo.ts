@@ -178,7 +178,7 @@ export class Repo {
 
   async recentlyEnded(where: string, params: Param[], limit = 6): Promise<OfferView[]> {
     const rows = await this.db.all<OfferView>(
-      `SELECT ${OFFER_COLS} ${OFFER_FROM} WHERE o.market = ? AND o.publish_status IN ('published', 'removed') AND o.ends_at <= ? AND o.ends_at > ? AND ${where} ORDER BY o.ends_at DESC LIMIT 60`,
+      `SELECT ${OFFER_COLS} ${OFFER_FROM} WHERE o.market = ? AND o.publish_status IN ('published', 'removed') AND o.ends_at <= ? AND o.ends_at > ? AND o.title NOT GLOB '*[ľĺŕôäĽĹŔ]*' AND o.title NOT LIKE '%zdarma%' AND o.title NOT LIKE '%zadarmo%' AND o.title NOT LIKE '%sleva%' AND ${where} ORDER BY o.ends_at DESC LIMIT 60`,
       [this.market, this.now, this.now - 14 * 86400, ...params],
     );
     const seen = new Set<string>();
