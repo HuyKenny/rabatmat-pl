@@ -170,6 +170,8 @@ def main() -> int:
     adapters = load_adapters(a.only)
     print(f"adapters: {', '.join(m.SLUG for m in adapters)}  (dry={a.dry}, today={today})")
     known = {r["source"].removesuffix(":derived") for r in cf.d1("SELECT source FROM flyers WHERE market = 'pl'")}
+    # second dedup key: some feeds (Dino) hand out a new external id per run, which changes the hash and re-imported the same leaflet
+    known_dates = {(r["chain_id"], r["title"], r["valid_from"], r["valid_to"]) for r in cf.d1("SELECT chain_id, title, valid_from, valid_to FROM flyers WHERE market = 'pl'")}
     done = errors = 0
     status = []
     for m in adapters:
@@ -196,6 +198,11 @@ def main() -> int:
             if src in known:
                 print(f"  = {l.titul_zobrazeny} {l.od}..{l.do} already imported")
                 continue
+            if chain_id is None:
+                chain_id = setup_chain(cf, m) if not a.dry else None
+            if chain_id is not None and (chain_id, l.titul_zobrazeny, l.od.isoformat(), l.do.isoformat()) in known_dates:
+                print(f"  = {l.titul_zobrazeny} {l.od}..{l.do} already imported (same title and dates)")
+                continue
             if a.limit and done >= a.limit:
                 break
             work = Path(tempfile.mkdtemp(prefix="flyer-"))
@@ -212,6 +219,7 @@ def main() -> int:
                     chain_id = setup_chain(cf, m)
                 slug = upload_leaflet(cf, m, chain_id, l, imgs)
                 known.add(src)
+                known_dates.add((chain_id, l.titul_zobrazeny, l.od.isoformat(), l.do.isoformat()))
                 n_new += 1
                 done += 1
                 print(f"      ok /gazetka/{slug}/")
