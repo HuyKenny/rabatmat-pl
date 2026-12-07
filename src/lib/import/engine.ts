@@ -31,6 +31,8 @@ export interface RunOptions {
   secrets: Record<string, string | undefined>;
   adapters?: Record<string, Adapter>;
   sleep?: (ms: number) => Promise<void>;
+  /** HTTP timeout per request (default 15 s / 20 s); the nightly Actions run raises it because the CJ API is slow */
+  timeoutMs?: number;
 }
 
 export interface RunReport {
@@ -159,7 +161,7 @@ export async function runImport(db: Db, opts: RunOptions): Promise<RunReport> {
     }
     report.runId = runId;
 
-    const http = new Http(opts.transport, { allowedHosts: adapter.hosts, timeoutMs: 15_000, retries: 2, backoffMs: 800, ...(opts.sleep ? { sleep: opts.sleep } : {}) });
+    const http = new Http(opts.transport, { allowedHosts: adapter.hosts, timeoutMs: opts.timeoutMs ?? 15_000, retries: 2, backoffMs: 800, ...(opts.sleep ? { sleep: opts.sleep } : {}) });
     const ctx = { http, secrets: opts.secrets, now: t0 };
     const maxPages = opts.maxPages ?? 10;
     let done = false;
@@ -456,7 +458,7 @@ async function runCatalog(db: Db, source: SourceRow, adapter: Adapter, opts: Run
   try {
     if (write) runId = (await db.run('INSERT INTO import_runs (source_id, market, trigger, triggered_by, dry_run, status, started_at) VALUES (?, ?, ?, ?, 0, ?, ?)', [source.id, source.market, opts.trigger, opts.actor ?? null, 'running', t0])).lastRowId;
     report.runId = runId;
-    const http = new Http(opts.transport, { allowedHosts: adapter.hosts, timeoutMs: 20_000, retries: 2, backoffMs: 800, ...(opts.sleep ? { sleep: opts.sleep } : {}) });
+    const http = new Http(opts.transport, { allowedHosts: adapter.hosts, timeoutMs: opts.timeoutMs ?? 20_000, retries: 2, backoffMs: 800, ...(opts.sleep ? { sleep: opts.sleep } : {}) });
     const { entries, skipped } = await adapter.fetchCatalog({ http, secrets: opts.secrets, now: t0 });
     report.fetched = entries.length + skipped.length;
     report.skipped = skipped.length;

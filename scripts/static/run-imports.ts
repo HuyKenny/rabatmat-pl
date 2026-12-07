@@ -54,7 +54,7 @@ for (const { id } of rows) {
   await db.run('UPDATE import_sources SET lock_owner = NULL, lock_until = NULL WHERE id = ?', [id]);
   const t0 = Date.now();
   for (let round = 0; round < 30; round++) {
-    const r = await runImport(db, { sourceId: id, trigger: 'cron', owner: `actions-${process.pid}`, transport, secrets, maxPages: 50 });
+    const r = await runImport(db, { sourceId: id, trigger: 'cron', timeoutMs: 60_000, owner: `actions-${process.pid}`, transport, secrets, maxPages: 50 });
     if (r.status === 'in_progress') continue;
     console.log(`${id}: ${r.status} — fetched ${r.fetched}, new ${r.inserted}, updated ${r.updated}, review ${r.toReview}, retired ${r.deactivated}${r.message ? ` (${r.message})` : ''} ${Math.round((Date.now() - t0) / 1000)} s`);
     if (r.status === 'failed') failed++;
