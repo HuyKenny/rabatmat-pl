@@ -6,7 +6,7 @@ ERRORS: wrong <html lang>, missing/duplicate-in-page title|canonical|h1, canonic
         noindex page listed in a sitemap, sitemap URL that does not exist, internal link to a page that does not exist, Slovak/Czech words in
         visible text, robots.txt without Sitemap, indexable pages sharing the same <title>.
 WARNS:  title/description length, more than one h1, <img> without alt or width/height, canonical that is not the page itself."""
-import argparse, json, re, sys
+import argparse, datetime, json, re, sys
 from collections import defaultdict
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -66,6 +66,11 @@ for p in files:
     for m in re.finditer(r'<script type="application/ld\+json"[^>]*>(.*?)</script>', h, re.S):
         try: json.loads(m.group(1))
         except Exception as e: err(u, f'invalid JSON-LD ({str(e)[:40]})')
+    if u.startswith('/sklep/'):   # FAQ answers that promise a time-limited offer lapse silently: flag explicit dates in the past
+        MON = {'stycznia': 1, 'lutego': 2, 'marca': 3, 'kwietnia': 4, 'maja': 5, 'czerwca': 6, 'lipca': 7, 'sierpnia': 8, 'września': 9, 'października': 10, 'listopada': 11, 'grudnia': 12}
+        for m in re.finditer(r'"acceptedAnswer"[^}]*?"text":\s*"([^"]*)"', h):
+            for d, mon, y in re.findall(r'(?:do|ważn\w+ do)\s+(\d{1,2})\.?\s+(' + '|'.join(MON) + r')\s+(20\d\d)', m.group(1)):
+                if datetime.date(int(y), MON[mon], int(d)) < datetime.date.today(): warn(u, f'FAQ mentions a passed deadline: {d} {mon} {y}')
     for m in re.finditer(r'<img\b[^>]*>', body):
         tag = m.group(0)
         if ' alt=' not in tag: warn(u, 'img without alt')
