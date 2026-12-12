@@ -23,6 +23,8 @@ const [current, upcoming, archive] = chain
   : [[], [], []];
 const store = chain?.store_id ? (await s.repo.storesByIds([chain.store_id]))[0] : null;
 const dm = (ymd: string) => { const [, m, d] = ymd.split('-'); return `${Number(d)}. ${Number(m)}.`; };
+const others = chain ? (await s.repo.flyerChains()).filter((c) => c.slug !== chain.slug && c.current > 0).slice(0, 12) : [];
+const overview = [...current, ...upcoming].slice(0, 8);
 const cur = current[0] ?? null;
 const next = upcoming[0] ?? null;
 // SERP: chain + "leták" + validity of the running flyer (freshness is what ranks flyer pages)
@@ -59,6 +61,10 @@ const faq = chain
     </section>
     {upcoming.length > 0 && <section class="km-section"><div class="km-section-header"><h2>{t.flyers.upcoming}</h2></div><div class="km-letak-mrizka">{upcoming.map((f) => <FlyerTile flyer={f} today={today} />)}</div></section>}
     {archive.length > 0 && <section class="km-section"><div class="km-section-header"><h2>{t.flyers.archive}</h2></div><p class="km-letak-archiv-popis">Starsze gazetki zostawiamy online do porównania cen; ich ceny już nie obowiązują.</p><div class="km-letak-mrizka">{archive.map((f) => <FlyerTile flyer={f} today={today} />)}</div></section>}
+    {overview.length > 0 && <section class="km-section"><div class="km-section-header"><h2>Gazetki {chain.name}: terminy ważności</h2></div>
+      <div class="km-table-wrap"><table class="km-table"><thead><tr><th scope="col">Gazetka</th><th scope="col">Ważna</th><th scope="col">Stron</th></tr></thead><tbody>{overview.map((f) => <tr><td><a href={`/gazetka/${f.slug}/`}>{f.title}</a></td><td>{flyerSpan(f.valid_from, f.valid_to, f.end_derived)} {f.valid_from.slice(0, 4)}</td><td>{f.page_count || '–'}</td></tr>)}</tbody></table></div>
+    </section>}
+    {others.length > 0 && <section class="km-section"><div class="km-section-header"><h2>Aktualne gazetki innych sieci</h2></div><p class="km-letak-archiv-popis">Porównaj promocje w kilku sklepach przed zakupami:</p><ul class="km-store-links">{others.map((c) => <li><a href={`/gazetki/${c.slug}/`}>Gazetka {c.name}</a></li>)}</ul></section>}
     {faq.length > 0 && <section class="km-section"><div class="km-section-header"><h2>Najczęstsze pytania o gazetkę {chain.name}</h2></div><Faq items={faq} /></section>}
   </div></main>
 </Base>
