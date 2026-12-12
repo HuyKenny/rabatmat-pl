@@ -123,5 +123,6 @@ export function nowUnix(): number {
 /** Flyer validity text: "14. 10. – 20. 10." or, when the chain gives only a start date (Lidl), "od 12. 10." — never an invented end. */
 export function flyerSpan(from: string, to: string, derived: boolean | number): string {
   const dm = (ymd: string) => { const [, m, d] = ymd.split('-'); return `${Number(d)}. ${Number(m)}.`; };
-  return derived ? `od ${dm(from)}` : `${dm(from)} – ${dm(to)}`;
+  if (derived) return `od ${dm(from)}`;
+  return from === to ? dm(from) : `${dm(from)} – ${dm(to)}`;
 }
