@@ -9,7 +9,7 @@ const argv = process.argv.slice(2);
 const target = parseTarget(argv);
 const apply = argv.includes('--apply');
 if (apply && target === 'production' && process.env.KSK_PRODUCTION_APPROVED !== 'yes') throw new Error('production needs KSK_PRODUCTION_APPROVED=yes');
-const SLUGS = 'allegro zalando rossmann media-expert empik decathlon answear reserved sinsay hebe douglas notino ccc eobuwie modivo x-kom morele neonet booking temu aliexpress shein bolt wolt ikea leroy-merlin castorama'.split(' ');
+const SLUGS = 'media-expert zalando zalando-lounge eobuwie notino reserved empik inpost aliexpress zooplus kuchnia-vikinga pyszne-pl douglas temu ikea glovo sephora maczfit eneba adidas sinsay hebe answear carvertical amazon allegro decathlon'.split(' ');
 const db = openTarget(target);
 const rows = await db.all<{ id: number; slug: string }>(`SELECT id, slug FROM stores WHERE market = 'pl' AND status = 'published' AND slug IN (${SLUGS.map(() => '?').join(',')})`, SLUGS);
 const ids = SLUGS.map((s) => rows.find((r) => r.slug === s)?.id).filter((x): x is number => !!x);
