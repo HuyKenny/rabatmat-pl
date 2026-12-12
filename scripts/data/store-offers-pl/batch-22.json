@@ -1,0 +1,103 @@
+{
+ "offers": [
+  {
+   "slug": "dermacol",
+   "type": "deal",
+   "code": null,
+   "title": "Darmowa dostawa od 180 zł",
+   "description": "Dermacol podaje na stronie głównej, że dostawa jest bezpłatna przy zakupach powyżej 180 zł.",
+   "percent": null,
+   "ends": null,
+   "evidence_url": "https://www.dermacol.pl/",
+   "evidence_quote": "Darmowa dostawa przy zakupach powyżej 180 zł"
+  },
+  {
+   "slug": "dermacol",
+   "type": "deal",
+   "code": null,
+   "title": "Kupon 10 % za rejestrację w Klubie Piękna",
+   "description": "Po rejestracji w Klubie Piękna Dermacol klient otrzymuje kupon na 10 % zniżki na towary nieprzecenione, ważny przy pierwszym zamówieniu.",
+   "percent": 10,
+   "ends": null,
+   "evidence_url": "https://www.dermacol.pl/korzysci-z-klubu-piekna",
+   "evidence_quote": "Kupon rabatowy na 10 % zniżki na towary nieprzecenione Obowiązuje przy pierwszym zamówieniu"
+  },
+  {
+   "slug": "dermacol",
+   "type": "deal",
+   "code": null,
+   "title": "Ceny klubowe do 30 % niższe",
+   "description": "Członkowie Klubu Piękna Dermacol mają co miesiąc do wyboru produkty w cenach klubowych, niższych nawet o 30 %.",
+   "percent": 30,
+   "ends": null,
+   "evidence_url": "https://www.dermacol.pl/korzysci-z-klubu-piekna",
+   "evidence_quote": "co miesiąc do wyboru produkty w cenach klubowych, które są bardziej korzystne nawet o 30 %"
+  },
+  {
+   "slug": "dedoles",
+   "type": "deal",
+   "code": null,
+   "title": "100 dni na zwrot",
+   "description": "Dedoles podaje możliwość zwrotu zamówienia w ciągu 100 dni.",
+   "percent": null,
+   "ends": null,
+   "evidence_url": "https://www.dedoles.pl/",
+   "evidence_quote": "Możliwość zwrotu w ciągu 100 dni"
+  },
+  {
+   "slug": "neonail",
+   "type": "deal",
+   "code": null,
+   "title": "Darmowa dostawa w klubie od 79 zł",
+   "description": "Neonail informuje o bezpłatnej dostawie dla członków klubu przy zamówieniach od 79 zł.",
+   "percent": null,
+   "ends": null,
+   "evidence_url": "https://www.neonail.pl/",
+   "evidence_quote": "Darmowa dostawa w klubie od 79 zł"
+  },
+  {
+   "slug": "neonail",
+   "type": "deal",
+   "code": null,
+   "title": "Rabat 15 % za zapis do newslettera",
+   "description": "Po zapisie do newslettera Neonail klient otrzymuje jednorazowy kod rabatowy na zamówienie, z rabatem powitalnym 15 %.",
+   "percent": 15,
+   "ends": null,
+   "evidence_url": "https://www.neonail.pl/",
+   "evidence_quote": "Zapisz się do newslettera i zgarnij -15% rabatu powitalnego"
+  },
+  {
+   "slug": "neonail",
+   "type": "deal",
+   "code": null,
+   "title": "Dostawa przed świętami przy zamówieniu do 20.12.2026",
+   "description": "Neonail informuje, że dostawa przed Świętami obejmuje zamówienia złożone do 20.12.2026.",
+   "percent": null,
+   "ends": "2026-12-20",
+   "evidence_url": "https://www.neonail.pl/",
+   "evidence_quote": "dostawa przed Świętami przy zamówieniach złożonych do 20.12.2026"
+  },
+  {
+   "slug": "lacoste",
+   "type": "deal",
+   "code": null,
+   "title": "Darmowa dostawa od 400 zł",
+   "description": "Lacoste Polska podaje, że dostawa jest bezpłatna przy zamówieniach od 400 zł.",
+   "percent": null,
+   "ends": null,
+   "evidence_url": "https://www.lacoste.pl/",
+   "evidence_quote": "Darmowa dostawa od 400 zł!"
+  },
+  {
+   "slug": "lacoste",
+   "type": "deal",
+   "code": null,
+   "title": "10 % rabatu na pierwsze zakupy po założeniu konta",
+   "description": "Lacoste informuje o rabacie 10 % na pierwsze zakupy dla osób, które dołączą do programu i utworzą konto.",
+   "percent": 10,
+   "ends": null,
+   "evidence_url": "https://www.lacoste.pl/",
+   "evidence_quote": "10% rabatu na pierwsze zakupy"
+  }
+ ]
+}

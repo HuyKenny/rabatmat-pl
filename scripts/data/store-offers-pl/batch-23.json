@@ -1,0 +1,103 @@
+{
+ "offers": [
+  {
+   "slug": "fc-moto",
+   "type": "code",
+   "code": "TOP15",
+   "title": "Kod TOP15: 15 % rabatu na TopBrands",
+   "description": "FC-Moto podaje na stronie głównej rabat 15 % na marki TopBrands z kodem TOP15. Obowiązują warunki sklepu.",
+   "percent": 15,
+   "ends": null,
+   "evidence_url": "https://fc-moto.com/",
+   "evidence_quote": "15% RABATU na nasze TopBrands !* Kod: TOP15"
+  },
+  {
+   "slug": "fc-moto",
+   "type": "deal",
+   "code": null,
+   "title": "10 % rabatu na bony podarunkowe",
+   "description": "FC-Moto informuje o rabacie 10 % na bony podarunkowe. Szczegóły i warunki akcji znajdują się na stronie sklepu.",
+   "percent": 10,
+   "ends": null,
+   "evidence_url": "https://fc-moto.com/",
+   "evidence_quote": "10% rabatu na bony podarunkowe *"
+  },
+  {
+   "slug": "fc-moto",
+   "type": "deal",
+   "code": null,
+   "title": "100 dni na zwrot",
+   "description": "FC-Moto podaje na stronie głównej, że na zwrot zakupów przysługuje 100 dni.",
+   "percent": null,
+   "ends": null,
+   "evidence_url": "https://fc-moto.com/",
+   "evidence_quote": "100 dni na zwrot WhatsApp Bon Podarunkowy FC-Moto"
+  },
+  {
+   "slug": "suunto",
+   "type": "deal",
+   "code": null,
+   "title": "Kod 5 % za zapis do newslettera",
+   "description": "Po zapisaniu się do newslettera Suunto sklep wysyła kod 5 %, ważny przy następnym zakupie.",
+   "percent": 5,
+   "ends": null,
+   "evidence_url": "https://www.suunto.com/pl-pl/",
+   "evidence_quote": "Otrzymaj kod 5% ważny przy następnym zakupie"
+  },
+  {
+   "slug": "libristo",
+   "type": "deal",
+   "code": null,
+   "title": "Darmowa dostawa od 299 zł",
+   "description": "Libristo podaje, że dostawa InPost oraz Orlen jest bezpłatna przy zamówieniach od 299 zł.",
+   "percent": null,
+   "ends": null,
+   "evidence_url": "https://www.libristo.pl/",
+   "evidence_quote": "Darmowa dostawa z usługą Inpost oraz Orlen od 299.00 zł"
+  },
+  {
+   "slug": "libristo",
+   "type": "deal",
+   "code": null,
+   "title": "Zwrot produktów do 90 dni",
+   "description": "Libristo informuje, że produkty można zwrócić nawet do 90 dni.",
+   "percent": null,
+   "ends": null,
+   "evidence_url": "https://www.libristo.pl/",
+   "evidence_quote": "Możesz zwrócić produkty nawet do 90 dni"
+  },
+  {
+   "slug": "govee",
+   "type": "deal",
+   "code": null,
+   "title": "Darmowa dostawa od 59 €",
+   "description": "Govee podaje, że standardowa dostawa jest bezpłatna od 59 €, a próg liczony jest po uwzględnieniu rabatów.",
+   "percent": null,
+   "ends": null,
+   "evidence_url": "https://eu.govee.com/",
+   "evidence_quote": "Free standard shipping from €59."
+  },
+  {
+   "slug": "govee",
+   "type": "deal",
+   "code": null,
+   "title": "Kampania świąteczna do 50 % taniej do 14 grudnia",
+   "description": "Govee prowadzi akcję Holiday Encore z obniżkami do 50 % w dniach 9–14 grudnia 2026.",
+   "percent": 50,
+   "ends": "2026-12-14",
+   "evidence_url": "https://eu.govee.com/",
+   "evidence_quote": "Dec. 9th - Dec. 14th, 2026 CET Holiday Encore: Bring the Magic Home Up to 50% OFF"
+  },
+  {
+   "slug": "govee",
+   "type": "deal",
+   "code": null,
+   "title": "5 € rabatu na pierwsze zamówienie po zapisie",
+   "description": "Govee oferuje 5 € rabatu na pierwsze zamówienie po zapisie do newslettera.",
+   "percent": null,
+   "ends": null,
+   "evidence_url": "https://eu.govee.com/",
+   "evidence_quote": "Enjoy €5 off your first order when you subscribe"
+  }
+ ]
+}

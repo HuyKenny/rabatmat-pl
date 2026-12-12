@@ -1,0 +1,81 @@
+{
+ "offers": [
+  {
+   "slug": "converse",
+   "type": "code",
+   "code": "GIVE30",
+   "title": "Kod GIVE30 na wybrane modele Converse",
+   "description": "Converse.pl podaje kod GIVE30, który daje 30% zniżki na wybrane modele. Warunki i lista modeli są w sklepie.",
+   "percent": 30,
+   "ends": null,
+   "evidence_url": "https://www.converse.pl/",
+   "evidence_quote": "Z kodem GIVE30 zyskaj 30% na wybrane modele!"
+  },
+  {
+   "slug": "converse",
+   "type": "deal",
+   "code": null,
+   "title": "15% rabatu za zapis do newslettera",
+   "description": "Po zapisaniu się do newslettera Converse oferuje 15% zniżki na zakupy, a w miesiącu urodzin nawet 25%.",
+   "percent": 15,
+   "ends": null,
+   "evidence_url": "https://www.converse.pl/",
+   "evidence_quote": "Zapisz się i otrzymaj 15% zniżki na zakupy oraz nawet 25% zniżki na zakupy w miesiącu Twoich urodzin."
+  },
+  {
+   "slug": "converse",
+   "type": "deal",
+   "code": null,
+   "title": "Darmowa wysyłka od 300 zł",
+   "description": "Zamówienia powyżej 300 zł Converse wysyła bezpłatnie. Zwroty są darmowe przez 14 dni.",
+   "percent": null,
+   "ends": null,
+   "evidence_url": "https://www.converse.pl/",
+   "evidence_quote": "Zamówienia o wartości powyżej 300 zł wysyłamy za darmo."
+  },
+  {
+   "slug": "myprotein",
+   "type": "code",
+   "code": "PL35",
+   "title": "Kod PL35 na prawie cały asortyment Myprotein",
+   "description": "Myprotein podaje kod PL35 dający 35% zniżki na prawie wszystko. Akcja trwa do odwołania lub wyczerpania zasobów, a rabaty mogą wykluczać nowości.",
+   "percent": 35,
+   "ends": null,
+   "evidence_url": "https://www.myprotein.pl/",
+   "evidence_quote": "35% ZNIŻKI NA PRAWIE WSZYSTKO | KOD: PL35"
+  },
+  {
+   "slug": "myprotein",
+   "type": "deal",
+   "code": null,
+   "title": "Darmowa dostawa do domu od 229 zł",
+   "description": "Myprotein informuje na stronie głównej o darmowej dostawie do domu przy zamówieniach od 229 zł.",
+   "percent": null,
+   "ends": null,
+   "evidence_url": "https://www.myprotein.pl/",
+   "evidence_quote": "Darmowa dostawa do domu od 229zł"
+  },
+  {
+   "slug": "footshop",
+   "type": "deal",
+   "code": null,
+   "title": "Dostawa przed świętami: zamów do 19.12.",
+   "description": "Footshop informuje, że aby otrzymać standardową dostawę przed świętami, zamówienie trzeba złożyć do 19.12.",
+   "percent": null,
+   "ends": "2026-12-19",
+   "evidence_url": "https://www.footshop.pl/pl/",
+   "evidence_quote": "Standardowa dostawa przed świętami: zamów do 19.12."
+  },
+  {
+   "slug": "zalando-lounge",
+   "type": "deal",
+   "code": null,
+   "title": "Codzienne oferty do -75% w Lounge by Zalando",
+   "description": "Lounge by Zalando prezentuje codzienne oferty do -75% w porównaniu z sugerowaną ceną detaliczną. Rejestracja jest bezpłatna.",
+   "percent": null,
+   "ends": null,
+   "evidence_url": "https://www.zalando-lounge.pl/",
+   "evidence_quote": "Dołącz i odkrywaj Codzienne oferty do -75%* Zobacz więcej"
+  }
+ ]
+}
