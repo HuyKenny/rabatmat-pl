@@ -71,13 +71,16 @@ export function normalizeTitle(raw: string, ctx: TitleCtx = {}): string {
   t = t.replace(/^(?:kod rabatowy|kupon(?: rabatowy)?)\s*[-–:]\s*(?=\S)/i, '');
 
   // discount wording: "30% zniżki na …" / "zniżka do 30 %" / leading "-35% na …" → "rabat …"
+  t = t.replace(/\b(?:aż\s+)?do\s+(\d{1,2}(?:[.,]\d)?)\s*%\s*zniżk\w+/gi, 'rabat do $1 %'); // "Do 25 % zniżki" must not become "Do rabat 25 %"
+  t = t.replace(/\bdo\s*[-−–]\s?(\d{1,2}(?:[.,]\d)?)\s?%/gi, 'do $1 %'); // "do -90%" → "do 90 %"
   t = t.replace(/(\d{1,2}(?:[.,]\d)?)\s*%\s*zniżk\w+/gi, 'rabat $1 %');
   t = t.replace(/zniżk\w+\s*(do\s+)?(\d{1,2}(?:[.,]\d)?)\s*%/gi, (_m, d, n) => `rabat ${d ?? ''}${n} %`);
   t = t.replace(/^[-−–]\s?(\d{1,2}(?:[.,]\d)?)\s?%/, 'Rabat $1 %');
+  t = t.replace(/^(?:aż\s+)?do\s+(\d{1,2}(?:[.,]\d)?)\s?%\s+(\p{Lu})/u, (_m, n, c) => `Rabat do ${n} % ${c.toLocaleLowerCase('pl')}`);
   t = t.replace(new RegExp(`(Week|Friday|Monday)\\s*-\\s*(\\d{1,2}(?:[.,]\\d)?)\\s?%`, 'gi'), '$1: rabat $2 %');
   t = t.replace(/(\d)\s?%/g, '$1 %').replace(/(\d)\s?(?:zł|pln)\b/gi, '$1 zł').replace(/\bpln\b/gi, 'zł');
   t = t.replace(/(?:bezpłatn\w+|darmow\w+)\s+(?:wysyłk\w+|dostaw\w+)/gi, 'darmowa dostawa');
-  t = t.replace(/cała kategorie/gi, 'całą kategorię');
+  t = t.replace(/cała kategorie/gi, 'całą kategorię').replace(/niesobjęt/gi, 'nieobjęt');
 
   // event prefix: "Oferta Black Friday - rabat 30 %" → "Black Friday: rabat 30 %"
   t = t.replace(new RegExp(`^(?:oferta\\s+)?${EVENT_RX}\\s*[-–:]\\s*(?=\\S)`, 'i'), (_m, ev: string) => `${fix(ev)}: `);
@@ -87,7 +90,7 @@ export function normalizeTitle(raw: string, ctx: TitleCtx = {}): string {
   t = t.replace(/\s+z kodem\s+[A-Z0-9]{3,}\b/g, '');
   t = t.replace(/(\d)-(\d)/g, '$1–$2');
   t = t.replace(/„([^”]*)”|"([^"]+)"/g, (_m, a, b) => `„${a ?? b}”`).replace(/(^|[\s(])([^„”]*?)”/g, (m, pre, mid) => (m.includes('„') ? m : `${pre}${mid}`));
-  t = t.replace(/\s[-−]\s/g, ' – ').replace(/\s{2,}/g, ' ').replace(/[\s.,;:–-]+$/, '').trim();
+  t = t.replace(/\s[-−]\s/g, ' – ').replace(/\s{2,}/g, ' ').replace(/[\s.,;:!?–-]+$/, '').trim();
   t = cap(t);
 
   // too thin or still messy → rebuild from the structured offer data (never invents anything)

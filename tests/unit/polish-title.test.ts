@@ -34,6 +34,11 @@ describe('normalizeTitle (real production titles)', () => {
     expect(n('Black Week-20 % na WSZYSTKO z kodem BW20 do 23-30 listopada')).toBe('Black Week: rabat 20 % na wszystko do 23–30 listopada');
     expect(n('Zniżka 10% w klasie Economy w taryfie Dorośli')).toBe('Rabat 10 % w klasie Economy w taryfie Dorośli');
   });
+  it('keeps "do X %" ranges readable (production defects 12. 12.)', () => {
+    expect(n('Purina Week: Do 25 % zniżki')).toBe('Purina Week: rabat do 25 %');
+    expect(n('Do -30 % Na wybrane produkty, przy zakupie min. 2 rzeczy')).toBe('Rabat do 30 % na wybrane produkty, przy zakupie min. 2 rzeczy');
+    expect(n('DOSTAWA PRZED ŚWIĘTAMI I DO -90%!')).toBe('Dostawa przed świętami i do 90 %');
+  });
   it('leaves clean titles alone', () => {
     expect(n('Darmowa dostawa przy zakupach od 250 zł')).toBe('Darmowa dostawa przy zakupach od 250 zł');
     expect(n('Prezent (prezerwatywę) do każdego zamówienia')).toBe('Prezent (prezerwatywę) do każdego zamówienia');
