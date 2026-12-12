@@ -82,6 +82,12 @@ jobs:
         run: |
           pnpm exec tsx scripts/audit-ended-affiliate.ts --target production --apply
           pnpm exec tsx scripts/unlink-ended-affiliate.ts --target production --apply
+      - name: Evidence-backed offers still on the shop page? (production D1)
+        if: github.event_name == 'schedule' || inputs.mode == 'full'
+        continue-on-error: true
+        env:
+          KSK_PRODUCTION_APPROVED: 'yes'
+        run: pnpm exec tsx scripts/recheck-evidence-offers.ts --target production --apply
       - name: Render stats
         if: always()
         run: cat dist-static.meta.json 2>/dev/null || true
