@@ -7,6 +7,7 @@ KEY = [l.split('=', 1)[1].strip().strip('"\'') for l in open('/home/kenny/ai/cre
 OUT = 'tmp/covers'; os.makedirs(OUT, exist_ok=True)
 meta = {}
 for f in sorted(glob.glob('scripts/data/articles-pl/*.json')):
+    if len(sys.argv) > 1 and not f.endswith(sys.argv[1]): continue
     for a in json.load(open(f)):
         q = urllib.parse.quote(a['cover_query'])
         req = urllib.request.Request(f'https://api.pexels.com/v1/search?query={q}&per_page=4&orientation=landscape&size=large', headers={'Authorization': KEY, 'User-Agent': 'rabatmat-pl'})
