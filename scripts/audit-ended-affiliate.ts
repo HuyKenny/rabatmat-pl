@@ -11,7 +11,7 @@
  * to switch the offers of those stores to the shop's own URL.
  *   tsx scripts/audit-ended-affiliate.ts --target production [--apply] [--report path.md]
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { apCatalogEntry } from '../src/lib/import/adapters/affiliateport';
 import { ehubCatalogEntry } from '../src/lib/import/adapters/ehub';
 import { openTarget, parseTarget } from './lib/target';
@@ -22,13 +22,17 @@ const apply = argv.includes('--apply');
 const reportPath = argv.includes('--report') ? argv[argv.indexOf('--report') + 1] : null;
 if (apply && target === 'production' && process.env.KSK_PRODUCTION_APPROVED !== 'yes') throw new Error('production needs KSK_PRODUCTION_APPROVED=yes');
 
-const env: Record<string, string> = {};
+// credentials: process env first (GitHub Actions secrets), then the local credentials folder on Kenny's machine
+const env: Record<string, string> = Object.fromEntries(Object.entries(process.env).filter((e): e is [string, string] => typeof e[1] === 'string'));
 for (const f of ['.kuponmat-credentials.env', '.rabatmat-pl-credentials.env', '.kakapo-credentials.env', '.affiliateport-credentials.env']) {
+  if (!existsSync(`/home/kenny/ai/credentials/${f}`)) continue;
   for (const l of readFileSync(`/home/kenny/ai/credentials/${f}`, 'utf8').split('\n')) {
     const m = /^([A-Z0-9_]+)=(.*)$/.exec(l.trim());
-    if (m) env[m[1]!] = m[2]!.replace(/^["']|["']$/g, '');
+    if (m && !env[m[1]!]) env[m[1]!] = m[2]!.replace(/^["']|["']$/g, '');
   }
 }
+env.CJ_CID ??= '4867607';
+env.DOGNET_CHANNEL_CODE_PL ??= env.DOGNET_CHANNEL_CODE ?? '';
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const getJson = async (url: string, init?: RequestInit): Promise<any> => {

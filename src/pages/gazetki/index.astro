@@ -14,7 +14,7 @@ const [current, upcoming, chains] = await Promise.all([
   s.repo.flyerChains(),
 ]);
 const names = [...new Set(current.map((f) => f.chain_name))];
-const hubDesc = `Gazetki promocyjne na ${monthYear(s.now)}: ${names.length ? names.slice(0, 8).join(', ') : 'gazetki polskich sieci handlowych'}. Aktualne ceny i promocje w jednym miejscu, ważność według sieci.`;
+const hubDesc = `Gazetki promocyjne na ${monthYear(s.now)}: ${names.length ? names.slice(0, 6).join(', ') : 'gazetki polskich sieci handlowych'}. Aktualne ceny i promocje w jednym miejscu, ważność według sieci.`;
 ---
 <Base title={`Gazetki promocyjne ${monthYear(s.now)} – wszystkie sieci${t.seo.suffix}`} description={hubDesc} pageType="flyer" current="/gazetki/">
   <main><div class="km-container">

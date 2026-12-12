@@ -17,7 +17,7 @@ const faq = [
   { q: 'Jak znaleźć prawdziwy rabat na wyprzedaży?', a: 'Porównaj cenę ze zwykłą ceną produktu i sprawdź warunki sklepu. Przy towarach z wyprzedaży często obowiązują ograniczenia zwrotu lub ilości, dlatego przeczytaj je przed zamówieniem.' },
 ];
 ---
-<Base title={`Wyprzedaż ${monthYear(s.now)} – sklepy z wyprzedażą i rabatami | Rabatmat.pl`} description={`Wyprzedaż w polskich sklepach internetowych: ${list.slice(0, 6).map((x) => x.store).join(', ')} i kolejne. Linki do sekcji wyprzedażowych i aktualnych promocji sklepów.`} noindex={list.length < 5} pageType="sale">
+<Base title={`Wyprzedaż ${monthYear(s.now)} – sklepy z wyprzedażą i rabatami | Rabatmat.pl`} description={`Wyprzedaż w polskich sklepach internetowych: ${list.slice(0, 4).map((x) => x.store).join(', ')} i kolejne. Linki do sekcji wyprzedażowych i aktualnych promocji sklepów.`} noindex={list.length < 5} pageType="sale">
   <main><div class="km-container">
     <Breadcrumbs site={s.siteUrl} items={[['Wyprzedaż', '']]} />
     <div class="km-letak-obchod-header"><h1>Wyprzedaż i rabaty w sklepach internetowych</h1><p class="km-store-intro">Sklepy, które mają na swojej stronie wyprzedaż, outlet lub sekcję rabatów. Przy każdym znajdziesz link do naszej strony sklepu z aktualnymi kuponami i promocjami.</p></div>

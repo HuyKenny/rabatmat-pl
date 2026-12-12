@@ -74,6 +74,14 @@ jobs:
           CLOUDFLARE_R2_TOKEN: ${{ secrets.CLOUDFLARE_R2_TOKEN }}
           KSK_PRODUCTION_APPROVED: 'yes'
         run: pnpm exec tsx scripts/fetch-logos.ts --target production --apply --only-published
+      - name: Ended affiliate programmes -> plain shop links (production D1)
+        if: github.event_name == 'schedule' || inputs.mode == 'full'
+        continue-on-error: true
+        env:
+          KSK_PRODUCTION_APPROVED: 'yes'
+        run: |
+          pnpm exec tsx scripts/audit-ended-affiliate.ts --target production --apply
+          pnpm exec tsx scripts/unlink-ended-affiliate.ts --target production --apply
       - name: Render stats
         if: always()
         run: cat dist-static.meta.json 2>/dev/null || true

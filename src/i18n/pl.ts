@@ -243,7 +243,7 @@ export const t = {
   categories: {
     title: 'Kategorie',
     h1: 'Kategorie sklepów',
-    intro: 'Kody rabatowe i promocje według tego, co kupujesz.',
+    intro: 'Kody rabatowe i promocje według tego, co kupujesz: moda, uroda, elektronika, dom i podróże. Wybierz kategorię i zobacz aktualne oferty sklepów.',
     count: (n: number) => `${n} ${plural(n, 'oferta', 'oferty', 'ofert')}`,
     h1cat: (name: string) => `${name}: kody rabatowe i promocje`,
     stores: (name: string) => `Sklepy w kategorii ${name}`,
