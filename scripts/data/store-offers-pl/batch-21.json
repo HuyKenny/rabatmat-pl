@@ -15,17 +15,6 @@
    "slug": "converse",
    "type": "deal",
    "code": null,
-   "title": "15% rabatu za zapis do newslettera",
-   "description": "Po zapisaniu się do newslettera Converse oferuje 15% zniżki na zakupy, a w miesiącu urodzin nawet 25%.",
-   "percent": 15,
-   "ends": null,
-   "evidence_url": "https://www.converse.pl/",
-   "evidence_quote": "Zapisz się i otrzymaj 15% zniżki na zakupy oraz nawet 25% zniżki na zakupy w miesiącu Twoich urodzin."
-  },
-  {
-   "slug": "converse",
-   "type": "deal",
-   "code": null,
    "title": "Darmowa wysyłka od 300 zł",
    "description": "Zamówienia powyżej 300 zł Converse wysyła bezpłatnie. Zwroty są darmowe przez 14 dni.",
    "percent": null,
