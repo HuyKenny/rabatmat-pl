@@ -43,12 +43,13 @@ const row = await db.first<{ value: string }>("SELECT value FROM settings WHERE 
 const misses: Record<string, number> = row ? (JSON.parse(row.value) as Record<string, number>) : {};
 const next: Record<string, number> = {};
 let ok = 0, gone = 0, unknown = 0, hidden = 0;
+const okKeys: string[] = [];
 const queue = items.filter((i) => !i.ends);
 for (let i = 0; i < queue.length; i += 6) {
   await Promise.all(queue.slice(i, i + 6).map(async (it) => {
     const key = `manual:facts:${it.slug}:${normalize(it.code ?? it.title).replace(/\s+/g, '-').slice(0, 60)}`;
     const v = await check(it);
-    if (v === 'ok') { ok++; return; }
+    if (v === 'ok') { ok++; okKeys.push(key); return; }
     if (v === 'unknown') { unknown++; if (misses[key]) next[key] = misses[key]!; return; }
     gone++;
     const n = (misses[key] ?? 0) + 1;
@@ -62,6 +63,8 @@ for (let i = 0; i < queue.length; i += 6) {
   }));
 }
 if (apply) {
+  // the quote was found on the shop page just now → show "Sprawdzono <date>" on the offer
+  for (const k of okKeys) await db.run("UPDATE offers SET verify_status = 'verified', verified_at = ? WHERE market = 'pl' AND dedup_key = ? AND publish_status = 'published'", [now, k]);
   await db.run("INSERT INTO settings (market, key, value, updated_at) VALUES ('pl', 'evidence_miss', ?, ?) ON CONFLICT (market, key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at", [JSON.stringify(next), now]);
 }
 console.log(`${apply ? 'APPLIED' : 'DRY RUN'}: ${queue.length} checked — ok ${ok}, quote gone ${gone}, unverifiable ${unknown}, hidden ${hidden}`);
