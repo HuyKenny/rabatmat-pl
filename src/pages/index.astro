@@ -48,6 +48,15 @@ const latest = perStore(latestRaw, 2, 12);
 const hero = top.filter((o) => o.logo_key).slice(0, 3);
 // demand brands are linked even without a live offer: the homepage link is what gets them crawled and indexed
 const topDemand = (await s.repo.storesByIds(topDemandIds)).filter((x) => !x.adult);
+// best live percent offer per high-demand store (offers come best-first); shown as a short hint on the card
+const hintBy = new Map<number, string>();
+if (topDemand.length > 0) {
+  const ids = topDemand.map((x) => Number(x.id)).filter(Number.isInteger).join(',');
+  for (const o of await s.repo.offers(`o.store_id IN (${ids})`, [], 400)) {
+    if (hintBy.has(o.store_id) || o.discount_kind !== 'percent' || !o.discount_value || o.discount_value > 80) continue;
+    hintBy.set(o.store_id, `${o.has_code ? 'Kod: rabat' : 'Rabat'} ${o.discount_value} %`);
+  }
+}
 const newStores = [...all].filter((x) => x.kind !== 'casino' && x.logo_key && x.active > 0).sort((a, b) => b.created_at - a.created_at).slice(0, 18);
 const prio = all.filter((x) => x.active > 0 && x.kind !== 'casino').slice(0, 80);
 const letters = [...new Set(all.map((x) => letterOf(x.name)))].sort((a, b) => (a === '#' ? 1 : b === '#' ? -1 : a.localeCompare(b)));
@@ -129,7 +138,7 @@ const ld = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'Rabat
     {topDemand.length > 0 && (
       <section class="km-section"><div class="km-container">
         <div class="km-section-header"><h2>{t.home.topDemand}</h2><a href="/sklepy/">{t.home.allStores}</a></div>
-        <div class="km-store-grid">{topDemand.map((st) => <StoreCard store={st} />)}</div>
+        <div class="km-store-grid">{topDemand.map((st) => <StoreCard store={st} hint={hintBy.get(st.id)} />)}</div>
       </div></section>
     )}
 

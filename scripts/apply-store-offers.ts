@@ -32,7 +32,6 @@ for (const it of items) {
      WHERE s.market = 'pl' AND s.status = 'published' AND s.slug = ?`, [it.slug]);
   const why: string[] = [];
   if (!s) why.push('store not published');
-  const q = normalize(it.evidence_quote ?? '');
   let host = '';
   try { host = new URL(it.evidence_url).host.replace(/^www\./, ''); } catch { why.push('bad evidence_url'); }
   if (s && host) {

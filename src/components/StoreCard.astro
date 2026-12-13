@@ -2,8 +2,8 @@
 import { plural } from '../lib/core/text';
 import type { StoreView } from '../lib/server/repo';
 import StoreLogo from './StoreLogo.astro';
-interface Props { store: StoreView; unit?: 'coupon' | 'offer' }
-const { store, unit = 'offer' } = Astro.props;
+interface Props { store: StoreView; unit?: 'coupon' | 'offer'; hint?: string | undefined }
+const { store, unit = 'offer', hint } = Astro.props;
 const n = store.active;
 const label = n > 0 ? `${n} ${unit === 'coupon' ? plural(n, 'oferta', 'oferty', 'ofert') : plural(n, 'oferta', 'oferty', 'ofert')}` : 'Śledzimy oferty';
 ---
@@ -12,5 +12,6 @@ const label = n > 0 ? `${n} ${unit === 'coupon' ? plural(n, 'oferta', 'oferty', 
   <div>
     <div class="store-name">{store.name}</div>
     <div class="store-count">{label}</div>
+    {hint && <div class="store-count">{hint}</div>}
   </div>
 </a>
