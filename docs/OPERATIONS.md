@@ -139,3 +139,11 @@ Seznam: `src/lib/core/blocked-brands.ts` (`BLOCKED_BRANDS`, klíč = značka z d
 (status 301) pro `/sklep/<slug>/`, `/go/s/<slug>/` a `/go/<id nabídky>/` → statický build je zapíše do `_redirects` (bez Workeru).
 Nová značka: klíč do `BLOCKED_BRANDS`, skrýt v D1, redirect řádky na nejbližšího konkurenta se schválenou kampaní, quick build.
 Zatím: **Mixit** (e-mail 22. 12. 2026) → `/sklep/brainmarket/` (zdravá/funkční výživa, schválená CJ kampaň; totéž na kuponmat.cz → Svět plodů).
+
+## 404 → 301 (22. 12. 2026)
+Statický build sám přidává do `_redirects` 301 pro URL, které dřív existovaly a teď by vrátily 404 (`gone_rules` ve `scripts/static/freeze.py`):
+- leták, který se už nerenderuje (skrytý/smazaný úklidem) → stránka řetězce `/gazetki/<řetězec>/` (nejnovější první, max. 600 pravidel),
+- stránkování mimo rozsah (`/…/strona/N/` do max(20, poslední + 5) a `/strona/1/`) u výpisů kody-rabatowe, sklepy, kategoria, blog → strana 1 výpisu.
+Pravidlo se zapíše jen pro cestu, která v buildu NEMÁ stránku (`_redirects` má přednost před assety). Huby bez odkazů
+(`/swiateczne-promocje/`, `/cyber-monday/`, …) se renderují vždy (`HUB_SEEDS`). Jednotlivé URL (např. `/shop/mixit-pl/`) → řádek
+v D1 `redirects` (301) na nejrelevantnější obchod/výpis, ne na homepage. Bot skeny (`/api/`, `.php`, `/.well-known/…`) zůstávají 404.

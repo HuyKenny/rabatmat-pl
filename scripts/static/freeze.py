@@ -12,7 +12,10 @@ The app runs with `wrangler dev --local` over a copy of the production D1 (env "
   * saves the code-modal JSON for every offer on a page (/api/offer/{id}.json) and the search index (/api/index.json),
   * turns /go/ affiliate exits into `_redirects` rules (real 302) plus an HTML redirect page as fallback,
   * copies /media/ files (logos, flyer pages) from the local cache, the live site, or R2 (REST API),
-  * writes `_redirects` (editorial redirects from D1 + /go/), `_headers` (security + cache) and 404.html.
+  * writes `_redirects` (editorial redirects from D1 + /go/), `_headers` (security + cache) and 404.html,
+  * adds 301s for URLs that used to exist and would now 404 (`gone_rules`): flyers that are no longer rendered
+    → their chain's /gazetki/<chain>/, out-of-range listing pages (/…/strona/N/) → page 1 of that listing.
+    `_redirects` rules win over assets, so a rule is only ever written for a path that has NO page in this build.
 Nothing here talks to the production D1; the output is deployed as an assets-only Worker (no script runs per request).
 """
 import argparse
@@ -38,6 +41,10 @@ QUERY_KEYS = ["kategoria", "typ", "strona"]          # same order as km-ux.ts qu
 SKIP_PREFIX = ("/admin", "/api/", "/cdn-cgi/")
 MAX_FILES = 19_500                                   # Free plan: 20 000 files per Worker version
 MAX_REDIRECTS = 1_900                                # Workers static assets: 2 000 static redirect rules
+# hub pages that no page links to while they are thin (noindex, not in the sitemap) but that exist and get visits
+HUB_SEEDS = ["/swiateczne-promocje/", "/cyber-monday/", "/black-friday/", "/darmowa-dostawa/", "/wyprzedaz/", "/najlepsze-rabaty/"]
+PAGE_HORIZON = 20       # out-of-range pagination: 301 for /strona/N/ up to page max(20, last + 5) of every listing
+MAX_FLYER_RULES = 600   # newest gone flyers first; the rest falls back to the 404 page
 UA = "rabatmat-pl-freeze/1.0"
 
 
@@ -301,6 +308,47 @@ class Freezer:
                     f'<p><a href="{t}" rel="nofollow sponsored">Przejdź do sklepu</a></p></html>')
             self.save(self.rel_html(path), page.encode("utf-8"))
 
+    def has_page(self, path):
+        return self.rel_html(path) in self.files
+
+    def gone_rules(self, db_path):
+        """301s for former URLs that this build no longer renders (never for a path that has a page)."""
+        out = []
+        if db_path:
+            db = sqlite3.connect(db_path)
+            rows = db.execute(
+                "SELECT f.slug, c.slug FROM flyers f LEFT JOIN flyer_chains c ON c.id = f.chain_id WHERE f.market = 'pl' "
+                "ORDER BY f.valid_from DESC, f.id DESC").fetchall()
+            db.close()
+            n = 0
+            for slug, chain in rows:
+                src = f"/gazetka/{slug}/"
+                if not slug or not slug.isascii() or " " in slug or self.has_page(src):
+                    continue
+                tgt = f"/gazetki/{chain}/" if chain and self.has_page(f"/gazetki/{chain}/") else "/gazetki/"
+                out.append(f"{src} {tgt} 301")
+                n += 1
+                if n >= MAX_FLYER_RULES:
+                    break
+        last = {}
+        for f in self.files:
+            m = re.fullmatch(r"(.*/)strona/(\d+)/index\.html", f)
+            if m:
+                last[m.group(1)] = max(last.get(m.group(1), 1), int(m.group(2)))
+        for f in self.files:      # paginated listings that have a single page today (e.g. /kody-rabatowe/typ/kod/)
+            m = re.fullmatch(r"((?:kody-rabatowe|sklepy|kategoria|blog)/(?:[^/]+/)*)index\.html", f)
+            if m and "/strona/" not in "/" + m.group(1) and "/litera/" not in "/" + m.group(1):
+                last.setdefault(m.group(1), 1)
+        for base, n in sorted(last.items()):
+            b = "/" + base
+            if not self.has_page(b):
+                continue
+            for i in range(n + 1, max(PAGE_HORIZON, n + 5) + 1):
+                out.append(f"{b}strona/{i}/ {b} 301")
+            if not self.has_page(f"{b}strona/1/"):
+                out.append(f"{b}strona/1/ {b} 301")
+        return out
+
     def write_redirects(self, db_path):
         lines = []
         if db_path:
@@ -310,6 +358,9 @@ class Freezer:
                     continue
                 lines.append(f"{f} {t} {st}")
             db.close()
+        for line in self.gone_rules(db_path):
+            if not any(l.startswith(line.split(" ", 1)[0] + " ") for l in lines):
+                lines.append(line)
         for p, (st, loc) in sorted(self.redirects.items()):
             u = urllib.parse.urlsplit(loc)
             tgt = (u.path + (("?" + u.query) if u.query else "")) if (not u.netloc or u.hostname in SITE_HOSTS) else loc
@@ -419,7 +470,7 @@ def main():
         if p.is_file():
             fz.files.add(str(p.relative_to(out)))
     t0 = time.time()
-    start = [("/", ""), ("/robots.txt", ""), ("/sitemap.xml", ""), ("/szukaj/", ""), ("/api/index.json", "")]
+    start = [("/", ""), ("/robots.txt", ""), ("/sitemap.xml", ""), ("/szukaj/", ""), ("/api/index.json", "")] + [(h, "") for h in HUB_SEEDS]
     if a.db:
         # store exits that no page links to (store without a tracked link -> SSR sent them to the store page / homepage)
         # still answer, e.g. for links from sister sites
