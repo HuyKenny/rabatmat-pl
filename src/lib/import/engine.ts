@@ -16,6 +16,7 @@ import { ADAPTERS } from './adapters';
 import { Http, type Transport } from './http';
 import type { Adapter, CampaignDraft, OfferDraft } from './types';
 import { restrictedReason } from '../core/restricted';
+import { isBlockedBrand } from '../core/blocked-brands';
 import { displayName } from '../core/store-name';
 
 export interface RunOptions {
@@ -174,6 +175,13 @@ export async function runImport(db: Db, opts: RunOptions): Promise<RunReport> {
         page.offers = page.offers.filter((o) => !isBannerTitle(o.title));
         page.skipped = [...page.skipped, ...banners.map((o) => ({ externalId: o.externalId, reason: `banner creative, not an offer: ${o.title.slice(0, 80)}` }))];
       }
+      // brands that asked to be left out (src/lib/core/blocked-brands.ts): no campaign, store or offer row, not even in review
+      const blocked = page.offers.filter((o) => isBlockedBrand(o.campaign.name, o.campaign.webUrl, o.targetUrl));
+      if (blocked.length) {
+        page.offers = page.offers.filter((o) => !blocked.includes(o));
+        page.skipped = [...page.skipped, ...blocked.map((o) => ({ externalId: o.externalId, reason: 'brand opted out (blocked-brands.ts)' }))];
+      }
+      if (page.campaigns?.length) page.campaigns = page.campaigns.filter((c) => !isBlockedBrand(c.name, c.webUrl));
       report.pages++;
       report.fetched += page.offers.length + page.skipped.length;
       report.skipped += page.skipped.length;
@@ -472,6 +480,7 @@ async function runCatalog(db: Db, source: SourceRow, adapter: Adapter, opts: Run
     for (const e of entries) {
       const host = hostOf(e.homepage);
       if (!host) continue;
+      if (isBlockedBrand(e.name, host, e.campaign.name, e.campaign.webUrl)) { report.skipped++; continue; } // brand opted out (blocked-brands.ts)
       const ex = camps.get(e.campaign.externalId);
       const lk = ex ? locked(ex.locked_fields) : new Set<string>();
       const approval = ex && (lk.has('approval_status') || e.campaign.approval === 'unknown') ? ex.approval_status : e.campaign.approval;

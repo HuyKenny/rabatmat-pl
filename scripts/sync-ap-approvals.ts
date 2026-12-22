@@ -8,6 +8,7 @@
  *   tsx scripts/sync-ap-approvals.ts --target production [--apply]   (run from a machine whose IP Scaleo accepts)
  */
 import { readFileSync } from 'node:fs';
+import { isBlockedBrand } from '../src/lib/core/blocked-brands';
 import { normalize, slugify } from '../src/lib/core/text';
 import { openTarget, parseTarget } from './lib/target';
 
@@ -69,6 +70,7 @@ for (const c of camps) {
 const cats = new Map((await db.all<{ id: number; slug: string }>("SELECT id, slug FROM categories WHERE market = 'pl'")).map((c) => [c.slug, c.id]));
 const account = (await db.first<{ id: number }>("SELECT id FROM network_accounts WHERE network_id = 'affiliateport' ORDER BY id LIMIT 1"))!.id;
 for (const [id, name, slug, home, cat] of NEW) {
+  if (isBlockedBrand(name, home)) { console.log(`- ${name}: brand opted out (blocked-brands.ts), skipped`); continue; }
   const o = byId.get(String(id));
   if (!o || avail(o) !== 'approved') { console.log(`- ${name}: not approved in AP, skipped`); continue; }
   if (!couponOk(o)) { console.log(`- ${name}: programme closed to coupon sites, skipped`); continue; }

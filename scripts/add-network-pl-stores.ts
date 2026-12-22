@@ -8,6 +8,7 @@
  *   tsx scripts/add-network-pl-stores.ts --target production [--apply]
  */
 import { readFileSync } from 'node:fs';
+import { isBlockedBrand } from '../src/lib/core/blocked-brands';
 import { normalize, slugify } from '../src/lib/core/text';
 import { openTarget, parseTarget } from './lib/target';
 
@@ -64,6 +65,7 @@ for (const n of ['ehub', 'affiliateport']) {
 }
 let done = 0;
 for (const [net, ext, name, home, cat, exSlug] of ROWS) {
+  if (isBlockedBrand(name, home)) { console.log(`- ${name}: brand opted out (blocked-brands.ts), skipped`); continue; }
   const click = net === 'ehub' ? ehub.get(ext) : `https://tracking.affiliateport.eu/click?o=${ext}&a=${partner}`;
   if (!click) { console.log(`! ${name}: no tracking link`); continue; }
   const deep = net === 'ehub' && /click\.php\?/.test(click) ? `${click}&desturl={url}` : null;

@@ -2,6 +2,7 @@
  *   tsx scripts/apply-store-texts.ts --target staging|production [--apply] [file.json …]   (dry run by default) */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { isBlockedBrand } from '../src/lib/core/blocked-brands';
 import { sanitizeHtml } from '../src/lib/core/sanitize';
 import { locked } from '../src/lib/import/engine';
 import type { StoreText } from './validate-store-texts';
@@ -21,6 +22,7 @@ const db = openTarget(target);
 const now = Math.floor(Date.now() / 1000);
 let n = 0;
 for (const t of texts) {
+  if (isBlockedBrand(t.slug)) { console.log(`skip ${t.slug}: brand opted out (blocked-brands.ts)`); continue; }
   const row = await db.first<{ id: number; locked_fields: string; intro: string | null }>("SELECT id, locked_fields, intro FROM stores WHERE market = 'pl' AND slug = ?", [t.slug]);
   if (!row) {
     console.log(`skip ${t.slug}: not found`);

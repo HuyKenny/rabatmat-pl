@@ -7,6 +7,7 @@
  *   tsx scripts/add-cj-pl-joined.ts --target production [--apply] [--only 7174533]
  */
 import { readFileSync } from 'node:fs';
+import { isBlockedBrand } from '../src/lib/core/blocked-brands';
 import { normalize, slugify } from '../src/lib/core/text';
 import { openTarget, parseTarget } from './lib/target';
 
@@ -59,7 +60,6 @@ const LIST: Array<[string, string, string, string | null, string | null]> = [
   // joined 1. 12. 2026 (new vs. the 30. 11. audit); Petkarma CJ 5166171 is skipped — the store already runs on its approved AffiliatePort campaign
   ['4902089', 'Bonami', 'https://www.bonami.pl/', D, 'bonami'],
   ['4496922', 'Footshop', 'https://www.footshop.pl/pl/', O, 'footshop'],
-  ['5018714', 'Mixit', 'https://www.mixit.pl/', U, 'mixit'],
 ];
 const host = (u: string) => new URL(u).host.replace(/^www[0-9]?\./, '');
 
@@ -83,6 +83,7 @@ let done = 0;
 const only = argv.includes('--only') ? new Set((argv[argv.indexOf('--only') + 1] ?? '').split(',')) : null;
 for (const [adv, name, home, cat, slug] of LIST) {
   if (only && !only.has(adv)) continue;
+  if (isBlockedBrand(name, home)) { console.log(`- ${name}: brand opted out (blocked-brands.ts), skipped`); continue; }
   const plHost = host(home);
   const link = await plLink(adv, plHost);
   await new Promise((r) => setTimeout(r, 500));

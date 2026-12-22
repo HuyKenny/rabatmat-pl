@@ -5,6 +5,7 @@
  *   tsx scripts/add-awin-pl.ts --target production [--apply]
  */
 import { readFileSync } from 'node:fs';
+import { isBlockedBrand } from '../src/lib/core/blocked-brands';
 import { normalize, slugify } from '../src/lib/core/text';
 import { parseDiscount } from '../src/lib/core/money';
 import { decideOffer } from '../src/lib/admin/save';
@@ -51,6 +52,7 @@ for (const p of progs) {
   if (!want || p.primaryRegion.countryCode !== 'PL') continue;
   const [name, cat, exSlug] = want;
   const home = p.displayUrl.replace(/\/?$/, '/');
+  if (isBlockedBrand(name, home)) continue; // brand opted out (blocked-brands.ts)
   const dom = new URL(home).host.replace(/^www\./, '');
   const slug = exSlug ?? slugify(name);
   const tpl = `https://www.awin1.com/cread.php?awinmid=${p.id}&awinaffid=${PID}&ued={url}`;

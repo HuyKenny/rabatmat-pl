@@ -129,3 +129,13 @@ Ověření: `gh workflow run flyers.yml -R HuyKenny/rabatmat-pl -f dry=true` (st
 
 ## Čítače „Użyto N razy“ + hlasy „Działa / Nie działa“ (1. 12. 2026)
 Web je statický, proto čítače běží v samostatném Workeru `rabatmat-pl-votes` (`workers/votes/`, route `rabatmat.pl/api/v/*`, vlastní D1 `rabatmat-pl-votes`, secret `IP_HASH_SALT`). Endpointy `GET /api/v/stats/` (cache 5 min), `POST /api/v/use {o}` (odkrytí kódu), `POST /api/v/vote {o,v}`; dedup 1×/návštěvník/offer/den, 30 požadavků/min/IP, boti ignorováni. Front-end `km-ux.ts` (`initStats`, `postCounter`), statistika se zobrazí od ≥ 5 použití / ≥ 5 hlasů. „Użyto“ = odkrytí kódu na Rabatmatu, ne nákup. Nasazení Workeru: `wrangler deploy -c workers/votes/wrangler.jsonc --env production` (CF API občas vrací 503 → opakovat). Vynulování: `wrangler d1 execute rabatmat-pl-votes --remote --command "DELETE FROM offer_stats"`.
+
+## Značky, které si nepřejí být uvedeny (22. 12. 2026)
+Seznam: `src/lib/core/blocked-brands.ts` (`BLOCKED_BRANDS`, klíč = značka z domény, např. `mixit` pro mixit.pl/.cz). Importní engine
+(nabídky i katalog) a skripty zakládající/publikující obchody (`add-cj-pl-joined`, `add-network-pl-stores`, `add-awin-pl`,
+`sync-ap-approvals`, `publish-stores`, `apply-store-texts`) takovou značku přeskočí. Stávající záznamy: obchod `hidden` + zamčený
+`status`, texty vymazané, nabídky `hidden` + zamčený `publish_status`, kampaň `rejected` + zámek, hreflang pár `rejected`,
+řádek `redirects` se stavem 410. Statický web neumí 410 z assetů, proto má Worker `rabatmat-pl` skript `workers/static/gone.ts`,
+který Cloudflare spouští **jen** pro cesty v `assets.run_worker_first` (`wrangler.static.jsonc`) — ostatní požadavky jsou dál
+čisté statické assety (0 $). Nová značka: klíč do `BLOCKED_BRANDS`, cesty do `GONE` v `gone.ts` i do `run_worker_first`,
+skrýt v D1, quick build. Zatím: **Mixit** (e-mail 22. 12. 2026; totéž na kuponmat.cz a kuponmat.sk).

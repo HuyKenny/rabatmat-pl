@@ -5,6 +5,7 @@
  *   tsx scripts/publish-stores.ts --target production            dry run (prints groups)
  *   tsx scripts/publish-stores.ts --target production --apply
  */
+import { isBlockedBrand } from '../src/lib/core/blocked-brands';
 import { locked } from '../src/lib/import/engine';
 import { openTarget, parseTarget } from './lib/target';
 
@@ -32,7 +33,8 @@ const rows = await db.all<{ id: number; name: string; domain: string | null; loc
 const out = { publish: [] as typeof rows, forbids: [] as string[], rejected: [] as string[], notPl: [] as string[], locked: [] as string[] };
 for (const s of rows) {
   const camps = (s.camps ?? '').split('|').filter(Boolean).map((c) => c.split('/'));
-  if ((RESTRICT.has(s.domain ?? '') && !(withAdult && RESTRICT.get(s.domain ?? '') === 'treści dla dorosłych')) || SKIP.has(s.domain ?? '')) out.notPl.push(`${s.name} (excluded)`);
+  if (isBlockedBrand(s.name, s.domain)) out.notPl.push(`${s.name} (brand opted out)`);
+  else if ((RESTRICT.has(s.domain ?? '') && !(withAdult && RESTRICT.get(s.domain ?? '') === 'treści dla dorosłych')) || SKIP.has(s.domain ?? '')) out.notPl.push(`${s.name} (excluded)`);
   else if (locked(s.locked_fields).has('status')) out.locked.push(s.name);
   else if (camps.some((c) => c[1] === 'no') && !withForbidden) out.forbids.push(s.name);
   else if (camps.length && camps.every((c) => c[0] === 'rejected')) out.rejected.push(s.name);
