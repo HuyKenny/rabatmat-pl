@@ -134,8 +134,8 @@ Web je statický, proto čítače běží v samostatném Workeru `rabatmat-pl-vo
 Seznam: `src/lib/core/blocked-brands.ts` (`BLOCKED_BRANDS`, klíč = značka z domény, např. `mixit` pro mixit.pl/.cz). Importní engine
 (nabídky i katalog) a skripty zakládající/publikující obchody (`add-cj-pl-joined`, `add-network-pl-stores`, `add-awin-pl`,
 `sync-ap-approvals`, `publish-stores`, `apply-store-texts`) takovou značku přeskočí. Stávající záznamy: obchod `hidden` + zamčený
-`status`, texty vymazané, nabídky `hidden` + zamčený `publish_status`, kampaň `rejected` + zámek, hreflang pár `rejected`,
-řádek `redirects` se stavem 410. Statický web neumí 410 z assetů, proto má Worker `rabatmat-pl` skript `workers/static/gone.ts`,
-který Cloudflare spouští **jen** pro cesty v `assets.run_worker_first` (`wrangler.static.jsonc`) — ostatní požadavky jsou dál
-čisté statické assety (0 $). Nová značka: klíč do `BLOCKED_BRANDS`, cesty do `GONE` v `gone.ts` i do `run_worker_first`,
-skrýt v D1, quick build. Zatím: **Mixit** (e-mail 22. 12. 2026; totéž na kuponmat.cz a kuponmat.sk).
+`status`, texty vymazané, nabídky `hidden` + zamčený `publish_status`, kampaň `rejected` + zámek, hreflang pár `rejected`.
+**Staré URL se přesměrují 301 na stránku konkurenčního obchodu, nikdy 410/404** (pokyn Kennyho 22. 12.): řádky v D1 `redirects`
+(status 301) pro `/sklep/<slug>/`, `/go/s/<slug>/` a `/go/<id nabídky>/` → statický build je zapíše do `_redirects` (bez Workeru).
+Nová značka: klíč do `BLOCKED_BRANDS`, skrýt v D1, redirect řádky na nejbližšího konkurenta se schválenou kampaní, quick build.
+Zatím: **Mixit** (e-mail 22. 12. 2026) → `/sklep/brainmarket/` (zdravá/funkční výživa, schválená CJ kampaň; totéž na kuponmat.cz → Svět plodů).
