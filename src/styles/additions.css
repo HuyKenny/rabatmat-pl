@@ -85,3 +85,10 @@ button.coupon-action-button { -webkit-appearance: none; appearance: none; }
 .km-search-offers small { opacity: .7; }
 .km-store-links { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 10px; }
 .km-store-links a { display: inline-block; padding: 6px 12px; border: var(--bw) solid var(--ink); border-radius: var(--r-md); background: var(--paper); text-decoration: none; font-size: 15px; }
+
+/* Tables in magazine articles (27. 12. 2026) */
+.km-article-body table { width: 100%; margin: 16px 0 24px; border-collapse: collapse; font-size: 15px; line-height: 1.45; background: var(--paper); }
+.km-article-body caption { padding: 0 0 8px; text-align: left; font-size: 14px; color: var(--ink-2); }
+.km-article-body th, .km-article-body td { padding: 9px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.km-article-body th { background: var(--sand); font-weight: 700; }
+@media (max-width: 480px) { .km-article-body table { font-size: 13.5px; } .km-article-body th, .km-article-body td { padding: 8px 5px; } }
