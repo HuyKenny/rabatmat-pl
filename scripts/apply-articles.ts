@@ -1,5 +1,5 @@
 /** Publishes Magazyn articles from scripts/data/articles-pl/*.json with Pexels covers (tmp/covers/<slug>-<n>.webp, see article-cover.py).
- *   tsx scripts/apply-articles.ts --target production --picks '{"slug":2,…}' [--apply]   (dry run by default) */
+ *   tsx scripts/apply-articles.ts --target production --picks '{"slug":2,…}' [--apply]   (dry run by default); pick -1 = update the text only */
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -35,6 +35,11 @@ let i = 0;
 for (const a of arts) {
   const n = picks[a.slug];
   if (n === undefined) { console.log(`skip ${a.slug}: no cover pick`); continue; }
+  if (n < 0) {   // text-only update of a live article, cover stays
+    console.log(`${apply ? '→' : '·'} ${a.slug} text only`);
+    if (apply) await db.run("UPDATE articles SET title=?, excerpt=?, body_html=?, seo_title=?, seo_description=?, updated_at=? WHERE market='pl' AND slug=?", [a.title, a.excerpt, sanitizeHtml(a.body_html), a.seo_title, a.seo_description, now, a.slug]);
+    continue;
+  }
   const m = meta[`${a.slug}-${n}`]!;
   const bytes = readFileSync(join(ROOT, `tmp/covers/${a.slug}-${n}.webp`));
   const sha = createHash('sha256').update(bytes).digest('hex');
@@ -46,7 +51,7 @@ for (const a of arts) {
   const media = await db.first<{ id: number }>('SELECT id FROM media WHERE r2_key = ?', [key]);
   const cat = await db.first<{ id: number }>("SELECT id FROM article_categories WHERE market = 'pl' AND slug = ?", [a.category]);
   const body = sanitizeHtml(a.body_html);
-  const pub = now - 3600 * 24 * (arts.length - i++);
+  const pub = now - 3600 * (Object.keys(picks).length - i++);   // new articles only: spaced one hour apart
   const row = await db.first<{ id: number }>("SELECT id FROM articles WHERE market = 'pl' AND slug = ?", [a.slug]);
   if (row) await db.run("UPDATE articles SET title=?, excerpt=?, body_html=?, cover_media_id=?, category_id=?, author='Redakcja Rabatmat.pl', seo_title=?, seo_description=?, status='published', updated_at=? WHERE id=?", [a.title, a.excerpt, body, media!.id, cat?.id ?? null, a.seo_title, a.seo_description, now, row.id]);
   else await db.run("INSERT INTO articles (market, slug, title, excerpt, body_html, cover_media_id, category_id, author, seo_title, seo_description, status, published_at, created_at, updated_at) VALUES ('pl', ?, ?, ?, ?, ?, ?, 'Redakcja Rabatmat.pl', ?, ?, 'published', ?, ?, ?)", [a.slug, a.title, a.excerpt, body, media!.id, cat?.id ?? null, a.seo_title, a.seo_description, pub, now, now]);
