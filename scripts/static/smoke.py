@@ -43,8 +43,8 @@ waf = []
 def check(path, want, test=None, label=""):
     st, h, body = get(path)
     for _ in range(4):  # a fresh deploy takes a few seconds to reach every edge; retry before calling it a failure
-        if st == want:
-            break
+        if st == want and (test is None or test(st, h, body)):
+            break  # a changed /go/ target also needs the retry: an edge may still serve the previous deploy
         time.sleep(8)
         st, h, body = get(path)
     if st == 403 and (h.get("cf-mitigated") or "").lower() == "challenge":
