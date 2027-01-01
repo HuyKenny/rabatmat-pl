@@ -28,7 +28,7 @@ const overview = [...current, ...upcoming].slice(0, 8);
 const cur = current[0] ?? null;
 const next = upcoming[0] ?? null;
 // SERP: chain + "leták" + validity of the running flyer (freshness is what ranks flyer pages)
-const title = chain ? (cur ? `Aktualna gazetka ${chain.name} ${flyerSpan(cur.valid_from, cur.valid_to, cur.end_derived)} ${cur.valid_from.slice(0, 4)}` : `Aktualna gazetka ${chain.name} i gazetki promocyjne`) : '';
+const title = chain ? (cur ? `Aktualna gazetka ${chain.name} ${flyerSpan(cur.valid_from, cur.valid_to, cur.end_derived)} ${(cur.end_derived ? cur.valid_from : cur.valid_to).slice(0, 4)}` : `Aktualna gazetka ${chain.name} i gazetki promocyjne`) : '';
 const desc = chain
   ? cur
     ? `Aktualna gazetka ${chain.name} ważna ${cur.end_derived ? `od ${ymdToPl(cur.valid_from)}` : cur.valid_from === cur.valid_to ? ymdToPl(cur.valid_from) : `${ymdToPl(cur.valid_from)} – ${ymdToPl(cur.valid_to)}`}: przeglądaj ${cur.page_count} ${plural(cur.page_count, 'stronę', 'strony', 'stron')} online, sprawdź ceny promocyjne${next ? ` i zobacz gazetkę od ${dm(next.valid_from).replace(/\.$/, '')}` : ''}.`
